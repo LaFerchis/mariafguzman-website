@@ -1163,6 +1163,22 @@ main {
   .realm-literary .realm-hairline {
     margin-left: 0;
   }
+  .realm-research .realm-title { color: var(--gold); }
+  .realm-literary .realm-title { color: var(--rose-quartz); }
+  .realm-digital  .realm-title { color: var(--sea-teal); }
+  .realm::before {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  .realm-hairline::after {
+    transform: scaleX(1);
+  }
+  .realm-emblem {
+    filter: drop-shadow(0 0 8px rgba(235, 208, 140, 0.42));
+  }
+  .realm-cta {
+    color: var(--gold);
+  }
   .realm-literary .realm-hairline::after {
     transform-origin: left;
   }

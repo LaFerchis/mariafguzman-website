@@ -115,6 +115,14 @@
     { type: 'section', nx: 0.34, ny: 0.16, gold: true,  scale: 1.08, angle:  0.00 },
     { type: 'section', nx: 0.84, ny: 0.76, gold: true,  scale: 1.06, angle:  0.00 }
   ];
+
+  // Lighter mobile layout (<= 720px): 4 well-spaced emblems near edges, scaled down
+  const EMBLEM_SEEDS_MOBILE = [
+    { type: 'feather', nx: 0.14, ny: 0.18, gold: true,  scale: 0.78, angle: -0.42 },
+    { type: 'gamepad', nx: 0.85, ny: 0.22, gold: true,  scale: 0.76, angle:  0.06 },
+    { type: 'gba',     nx: 0.15, ny: 0.84, gold: true,  scale: 0.76, angle: -0.05 },
+    { type: 'section', nx: 0.86, ny: 0.76, gold: true,  scale: 0.82, angle:  0.00 }
+  ];
   
   // Small silent 4-point guiding star on mid-left horizon
   const GUIDING_STAR = { nx: 0.13, ny: 0.62 };
@@ -135,8 +143,10 @@
   const pointer = { x: -999, y: -999, vx: 0, vy: 0, lastX: -999, lastY: -999, active: false, impulse: 0, wakeCooldown: 0 };
   
   function initSky() {
+    const isMobile = cw <= 720;
+    const starCount = isMobile ? 52 : 105;
     stars = [];
-    for (let i = 0; i < 105; i++) {
+    for (let i = 0; i < starCount; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 2.6 + Math.random() * 2.8;
       stars.push({
@@ -155,7 +165,8 @@
     }
   
     glyphs = [];
-    const gCols = 10, gRows = 9;
+    const gCols = isMobile ? 5 : 10;
+    const gRows = isMobile ? 6 : 9;
     let idx = 0;
     for (let r = 0; r < gRows; r++) {
       for (let c = 0; c < gCols; c++) {
@@ -179,9 +190,13 @@
           baseRot: (Math.random() - 0.5) * 0.42,
           rotOffset: 0,
           vRot: 0,
-          size: isSection ? Math.round(17 + Math.random() * 4) : Math.round(12 + Math.random() * 5),
+          size: isSection
+            ? Math.round((isMobile ? 14 : 17) + Math.random() * 3)
+            : Math.round((isMobile ? 10 : 12) + Math.random() * (isMobile ? 4 : 5)),
           color: isSection ? '#ebd08c' : STAR_PALETTE[Math.floor(Math.random() * STAR_PALETTE.length)],
-          alpha: isSection ? 0.56 + Math.random() * 0.22 : 0.36 + Math.random() * 0.26,
+          alpha: isSection
+            ? (isMobile ? 0.42 : 0.56) + Math.random() * 0.18
+            : (isMobile ? 0.26 : 0.36) + Math.random() * 0.20,
           phase: Math.random() * Math.PI * 2,
           energy: 0
         });
@@ -189,7 +204,8 @@
       }
     }
   
-    emblems = EMBLEM_SEEDS.map(s => ({
+    const activeSeeds = isMobile ? EMBLEM_SEEDS_MOBILE : EMBLEM_SEEDS;
+    emblems = activeSeeds.map(s => ({
       ...s,
       baseAngle: s.angle,
       homeX: s.nx * cw,
@@ -617,6 +633,39 @@
   let lastTime = performance.now();
   let t = 0;
   
+  /* Smooth dimming helper: lowers opacity/glow when sky items pass behind titles or subtitles */
+  const TEXT_ZONE_SELECTOR = '.hero-block, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta';
+  let textZones = [];
+
+  function refreshTextZones() {
+    const els = document.querySelectorAll(TEXT_ZONE_SELECTOR);
+    const out = [];
+    for (let i = 0; i < els.length; i++) {
+      const r = els[i].getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (r.bottom < -40 || r.top > ch + 40) continue;
+      out.push(r);
+    }
+    textZones = out;
+  }
+
+  function textDimFactor(x, y, pad = 22, minFactor = 0.22) {
+    let f = 1.0;
+    for (let i = 0; i < textZones.length; i++) {
+      const r = textZones[i];
+      if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) {
+        // Compute distance inside the outer pad margin for a smooth fade edge
+        const dx = Math.min(x - (r.left - pad), (r.right + pad) - x);
+        const dy = Math.min(y - (r.top - pad), (r.bottom + pad) - y);
+        const d = Math.min(dx, dy);
+        const t = Math.min(Math.max(d / pad, 0), 1);
+        const local = 1.0 - t * (1.0 - minFactor);
+        if (local < f) f = local;
+      }
+    }
+    return f;
+  }
+
   function tick(now) {
     const dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
@@ -627,6 +676,7 @@
     applyScrollVisuals(scrollRatio);
   
     ctx.clearRect(0, 0, cw, ch);
+    refreshTextZones();
   
     /* 1. Expanding Nebula Click Ripples */
     for (let i = ripples.length - 1; i >= 0; i--) {
@@ -687,6 +737,7 @@
   
       let a = s.alpha * (0.68 + Math.sin(t * 1.1 + s.phase) * 0.32) + s.energy * 0.2;
       if (scrollRatio < 0.2 && s.x < cw * 0.68 && s.y > ch * 0.50) a *= 0.55;
+      a *= textDimFactor(s.x, s.y, 20, s.sparkle ? 0.24 : 0.38);
       a = Math.min(a, 0.98);
   
       if (s.sparkle) {
@@ -735,6 +786,8 @@
       const rot = g.baseRot + Math.sin(t * 0.22 + g.phase) * 0.24 + g.rotOffset;
       let a = g.alpha * (0.76 + Math.sin(t * 0.8 + g.phase) * 0.24) + g.energy * 0.26;
       if (scrollRatio < 0.2 && g.x < cw * 0.68 && g.y > ch * 0.50) a *= 0.42;
+      const gDim = textDimFactor(g.x, g.y, 22, g.isSection ? 0.22 : 0.30);
+      a *= gDim;
       a = Math.min(a, 0.96);
   
       ctx.save();
@@ -745,9 +798,9 @@
       ctx.textBaseline = 'middle';
       ctx.globalAlpha = a;
       ctx.fillStyle = g.color;
-      if (g.energy > 0.2 || g.isSection) {
+      if ((g.energy > 0.2 || g.isSection) && gDim > 0.55) {
         ctx.shadowColor = g.color;
-        ctx.shadowBlur = 9;
+        ctx.shadowBlur = 9 * gDim;
       }
       ctx.fillText(g.char, 0, 0);
       ctx.restore();
@@ -786,7 +839,8 @@
         (STATE.activeRealm === 'literary' && (e.type === 'feather' || e.type === 'section')) ||
         (STATE.activeRealm === 'digital' && (e.type === 'gamepad' || e.type === 'gba'));
   
-      const alpha = Math.min((e.gold ? (goldBalanced ? 0.84 : 0.48) : (goldBalanced ? 0.68 : 0.40)) + (matched ? 0.22 : 0) + e.energy * 0.18, 0.96);
+      const eDim = textDimFactor(e.x, e.y, 26, 0.20);
+      const alpha = Math.min((e.gold ? (goldBalanced ? 0.84 : 0.48) : (goldBalanced ? 0.68 : 0.40)) + (matched ? 0.22 : 0) + e.energy * 0.18, 0.96) * eDim;
       const stroke = e.gold ? '#ebd08c' : '#c7bef5';
       const sc = e.scale * (matched ? (e.type === 'gba' || e.type === 'gamepad' ? 1.12 + Math.sin(t * 3.8) * 0.04 : 1.1) : 1.0);
       const angle = e.baseAngle + Math.sin(t * 0.42 + e.phase) * 0.08 + e.rotOffset;
@@ -810,23 +864,26 @@
       }
     });
   
-    /* 5. INTERMEDIATE Constellations (max 10 closest, max 2/node, max 12 total, d < 115px) */
+    /* 5. INTERMEDIATE Constellations (desktop: 10/12/115px, mobile: 6/5/95px) */
     if (nearCandidates.length > 1) {
       nearCandidates.sort((a, b) => a.dist - b.dist);
-      const pool = nearCandidates.slice(0, 10);
+      const poolCap = isMobileFrame ? 6 : 10;
+      const maxLines = isMobileFrame ? 5 : 12;
+      const maxDist = isMobileFrame ? 95 : 115;
+      const pool = nearCandidates.slice(0, poolCap);
       const deg = new Array(pool.length).fill(0);
       let totalDrawn = 0;
   
       ctx.save();
       ctx.lineWidth = 0.65;
-      for (let i = 0; i < pool.length && totalDrawn < 12; i++) {
-        for (let j = i + 1; j < pool.length && totalDrawn < 12; j++) {
+      for (let i = 0; i < pool.length && totalDrawn < maxLines; i++) {
+        for (let j = i + 1; j < pool.length && totalDrawn < maxLines; j++) {
           if (deg[i] >= 2 || deg[j] >= 2) continue;
           const aN = pool[i].node;
           const bN = pool[j].node;
           const d = Math.hypot(aN.x - bN.x, aN.y - bN.y);
-          if (d < 115) {
-            const alpha = (1 - d / 115) * 0.30;
+          if (d < maxDist) {
+            const alpha = (1 - d / maxDist) * 0.30;
             const mod = totalDrawn % 3;
             ctx.strokeStyle = mod === 0
               ? `rgba(188, 210, 245, ${alpha.toFixed(3)})`
@@ -849,7 +906,9 @@
     /* 6. Small Silent Guiding Star (mid-left horizon) */
     const gStarY = (GUIDING_STAR.ny * ch) - scrollRatio * 42;
     const gPulse = 0.85 + Math.sin(t * 1.4) * 0.15;
-    drawFourPointStar(ctx, GUIDING_STAR.nx * cw, gStarY, 6 * gPulse, '#ebd08c', (goldBalanced ? 0.82 : 0.48) * gPulse);
+    const gStarX = GUIDING_STAR.nx * cw;
+    const gStarDim = textDimFactor(gStarX, gStarY, 24, 0.20);
+    drawFourPointStar(ctx, gStarX, gStarY, (isMobileFrame ? 4.8 : 6) * gPulse, '#ebd08c', (goldBalanced ? 0.82 : 0.48) * gPulse * gStarDim);
   
     /* 7. Single Open Golden Book near Research Conservatory (scroll > 0.52, unified physics) */
     const bookReveal = Math.min(Math.max((scrollRatio - 0.52) / 0.14, 0), 1);
@@ -883,8 +942,8 @@
         openBook.x,
         openBook.y,
         -0.06 + Math.sin(t * 0.35) * 0.05 + openBook.rotOffset,
-        isRes ? 1.18 : 1.04,
-        Math.min(((goldBalanced ? 0.86 : 0.52) + (isRes ? 0.16 : 0) + openBook.energy * 0.16), 0.98) * bookReveal
+        (isRes ? 1.18 : 1.04) * (isMobileFrame ? 0.8 : 1.0),
+        Math.min(((goldBalanced ? 0.86 : 0.52) + (isRes ? 0.16 : 0) + openBook.energy * 0.16), 0.98) * bookReveal * textDimFactor(openBook.x, openBook.y, 28, 0.18)
       );
     }
   
@@ -899,7 +958,18 @@
     ptero.dipVel *= 0.88;
     ptero.dipOffset += ptero.dipVel * dt;
     if (pteroReveal > 0.01) {
-      drawPterodactyl(ctx, ptero.progress * cw, ch * 0.72 + Math.sin(t * 0.36) * 9 + ptero.dipOffset, ptero.wingPhase, (goldBalanced ? 0.68 : 0.4) * pteroReveal);
+      const px = ptero.progress * cw;
+      const py = ch * 0.72 + Math.sin(t * 0.36) * 9 + ptero.dipOffset;
+      const pAlpha = (goldBalanced ? 0.68 : 0.4) * pteroReveal * textDimFactor(px, py, 24, 0.24);
+      if (isMobileFrame) {
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.scale(0.8, 0.8);
+        drawPterodactyl(ctx, 0, 0, ptero.wingPhase, pAlpha);
+        ctx.restore();
+      } else {
+        drawPterodactyl(ctx, px, py, ptero.wingPhase, pAlpha);
+      }
     }
   
     /* 9. Multi-Tone Shooting Stars Array */
