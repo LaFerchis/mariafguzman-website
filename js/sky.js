@@ -634,7 +634,7 @@
   let t = 0;
   
   /* Smooth dimming helper: lowers opacity/glow when sky items pass behind titles or subtitles */
-  const TEXT_ZONE_SELECTOR = '.hero-block, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta';
+  const TEXT_ZONE_SELECTOR = '.hero-title, .hero-subtitle, .hero-tagline, .hero-cta, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta';
   let textZones = [];
 
   function refreshTextZones() {
@@ -735,17 +735,21 @@
         if (s.y > ch + 12) s.y = -12;
       }
   
-      let a = s.alpha * (0.68 + Math.sin(t * 1.1 + s.phase) * 0.32) + s.energy * 0.2;
-      if (scrollRatio < 0.2 && s.x < cw * 0.68 && s.y > ch * 0.50) a *= 0.55;
-      a *= textDimFactor(s.x, s.y, 20, s.sparkle ? 0.24 : 0.38);
+      const heroBoost = scrollRatio < 0.26 ? (1 + (1 - scrollRatio / 0.26) * 0.28) : 1;
+      let a = (s.alpha * (0.72 + Math.sin(t * 1.15 + s.phase) * 0.28) + s.energy * 0.2) * heroBoost;
+      a *= textDimFactor(s.x, s.y, 16, s.sparkle ? 0.36 : 0.52);
       a = Math.min(a, 0.98);
   
       if (s.sparkle) {
-        drawFourPointStar(ctx, s.x, s.y, s.r * 3.0, s.color, a * 0.85);
+        drawFourPointStar(ctx, s.x, s.y, s.r * 3.1, s.color, a * 0.92);
       } else {
         ctx.save();
         ctx.globalAlpha = a;
         ctx.fillStyle = s.color;
+        if (scrollRatio < 0.26 && s.r > 1.2) {
+          ctx.shadowColor = s.color;
+          ctx.shadowBlur = 5;
+        }
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
@@ -785,8 +789,7 @@
   
       const rot = g.baseRot + Math.sin(t * 0.22 + g.phase) * 0.24 + g.rotOffset;
       let a = g.alpha * (0.76 + Math.sin(t * 0.8 + g.phase) * 0.24) + g.energy * 0.26;
-      if (scrollRatio < 0.2 && g.x < cw * 0.68 && g.y > ch * 0.50) a *= 0.42;
-      const gDim = textDimFactor(g.x, g.y, 22, g.isSection ? 0.22 : 0.30);
+      const gDim = textDimFactor(g.x, g.y, 18, g.isSection ? 0.24 : 0.32);
       a *= gDim;
       a = Math.min(a, 0.96);
   

@@ -43,7 +43,7 @@
           title: 'Literary Wing',
           body: 'Home of S. Samuels, author of Arcángel: Los niños elegidos (Libros del Marqués, 2019), Arcángel: Ian (in progress), short stories, poetry, and original visual artwork.',
           links: [
-            { label: 'Arcángel \u00b7 Textofilia \u2197', url: 'https://textofilia.mx/pages/autor/samardo-samuels' }
+            { label: 'Arcángel \u00b7 Textofilia \u2197', url: 'https://textofilia.mx/pages/autor/s-samuels' }
           ]
         },
         digital: {
@@ -92,7 +92,7 @@
           title: 'Literary Wing',
           body: 'Hogar de S. Samuels, autora de Arcángel: Los niños elegidos (Libros del Marqués, 2019), Arcángel: Ian (en progreso), narrativa breve, poesía y obra visual original.',
           links: [
-            { label: 'Arcángel \u00b7 Textofilia \u2197', url: 'https://textofilia.mx/pages/autor/samardo-samuels' }
+            { label: 'Arcángel \u00b7 Textofilia \u2197', url: 'https://textofilia.mx/pages/autor/s-samuels' }
           ]
         },
         digital: {
