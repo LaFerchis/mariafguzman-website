@@ -79,9 +79,11 @@
     rootStyle.setProperty('--amber-alpha', amber.toFixed(3));
     rootStyle.setProperty('--teal-alpha', teal.toFixed(3));
   
-    const heroOut = Math.min(Math.max(p / 0.34, 0), 1);
-    heroBlock.style.transform = `translateY(${(-heroOut * 38).toFixed(1)}px)`;
-    heroBlock.style.opacity = (1 - heroOut * 0.65).toFixed(3);
+    if (heroBlock) {
+      const heroOut = Math.min(Math.max(p / 0.34, 0), 1);
+      heroBlock.style.transform = `translateY(${(-heroOut * 38).toFixed(1)}px)`;
+      heroBlock.style.opacity = (1 - heroOut * 0.65).toFixed(3);
+    }
   
     const activeScene = p < 0.24 ? 'hero' : (p < 0.54 ? 'bridge' : 'archive');
     if (railDots.length) railDots.forEach(dot => dot.classList.toggle('active', dot.dataset.scene === activeScene));
@@ -93,13 +95,19 @@
   const canvas = document.getElementById('sky');
   const ctx = canvas.getContext('2d');
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SKY_MODE = document.body.dataset.sky || 'default';
+  const IS_RESEARCH_SKY = SKY_MODE === 'research';
+  const SHOW_RESEARCH_GAMEPAD = true;
   
   const STAR_PALETTE = [
     '#eef4ff', '#eef4ff', '#eef4ff', '#bcd2f5', '#bcd2f5', '#bcd2f5', '#e4ecf9',
     '#ebd08c', '#e8b8cb', '#c7bef5', '#9fd9e0'
   ];
   const PUNCTUATION = ['.', ',', ';', ':', '\u2014', '\u2026', '\u00ab', '\u00bb', '\u00bf', '?', '\u00a1', '!', '\u00b7', '\u2423', '\u00b6', '\u2020', '*'];
-  const LETTERS = ['a', 'e', 's', 'r', 'm', 'n', 'l', 'o', 'i', 'c'];
+  const PUNCTUATION_RESEARCH = ['—', '…', '«', '»', '¿', '¡', '§', '¶', '⁂', '†', '‡', '№', '·', 'p.', 'cf.'];
+  const LETTERS_RESEARCH = ['ñ', 'Ñ', 'á', 'é', 'í', 'ó', 'ú', 'ü', 'ª', 'º', 'I', 'V', 'X'];
+  const LETTERS = IS_RESEARCH_SKY ? LETTERS_RESEARCH : ['a', 'e', 's', 'r', 'm', 'n', 'l', 'o', 'i', 'c'];
+  const ACTIVE_PUNCT = IS_RESEARCH_SKY ? PUNCTUATION_RESEARCH : PUNCTUATION;
   const SPARK_GLYPHS = ['\u2726', '\u00b7', '\u00a7', '\u2014'];
   const SPARK_COLORS = ['#eef4ff', '#ebd08c', '#e8b8cb', '#c7bef5', '#9fd9e0'];
   
@@ -114,6 +122,24 @@
     { type: 'gba',     nx: 0.12, ny: 0.82, gold: true,  scale: 0.92, angle: -0.05 },
     { type: 'section', nx: 0.34, ny: 0.16, gold: true,  scale: 1.08, angle:  0.00 },
     { type: 'section', nx: 0.84, ny: 0.76, gold: true,  scale: 1.06, angle:  0.00 }
+  ];
+
+  // Research Conservatory custom sky seeds
+  const EMBLEM_SEEDS_RESEARCH = [
+    { type: 'voluta',       nx: 0.09, ny: 0.18, gold: true,  scale: 1.00, angle: -0.08 },
+    { type: 'quetzalhead',  nx: 0.88, ny: 0.19, gold: true,  scale: 1.00, angle: -0.04 },
+    { type: 'pyramid',      nx: 0.08, ny: 0.35, gold: true,  scale: 0.92, angle:  0.00 },
+    { type: 'elote',        nx: 0.89, ny: 0.56, gold: false, scale: 0.96, angle:  0.22 },
+    { type: 'volcano',      nx: 0.09, ny: 0.76, gold: true,  scale: 1.02, angle:  0.00 },
+    { type: 'cordillera',   nx: 0.87, ny: 0.76, gold: true,  scale: 0.94, angle:  0.00 },
+    { type: 'feather',      nx: 0.76, ny: 0.89, gold: true,  scale: 0.86, angle: -0.42 },
+    { type: 'gamepad',      nx: 0.89, ny: 0.39, gold: true,  scale: 0.84, angle:  0.06 }
+  ];
+  const EMBLEM_SEEDS_RESEARCH_MOBILE = [
+    { type: 'quetzalhead',  nx: 0.85, ny: 0.16, gold: true, scale: 0.82, angle: -0.04 },
+    { type: 'pyramid',      nx: 0.14, ny: 0.20, gold: true, scale: 0.78, angle:  0.00 },
+    { type: 'elote',        nx: 0.14, ny: 0.84, gold: true, scale: 0.78, angle:  0.20 },
+    { type: 'gamepad',      nx: 0.86, ny: 0.78, gold: true, scale: 0.76, angle: -0.06 }
   ];
 
   // Lighter mobile layout (<= 720px): 4 well-spaced emblems near edges, scaled down
@@ -132,13 +158,23 @@
   let stars = [];
   let glyphs = [];
   let emblems = [];
-  let openBook = { nx: 0.11, ny: 0.46, x: 0, y: 0, vx: 0, vy: 0, rotOffset: 0, vAngle: 0, energy: 0, phase: 1.2 };
+  let openBook = { nx: IS_RESEARCH_SKY ? 0.05 : 0.11, ny: IS_RESEARCH_SKY ? 0.59 : 0.46, x: 0, y: 0, vx: 0, vy: 0, rotOffset: 0, vAngle: 0, energy: 0, phase: 1.2 };
   let shootingStars = [];
   let ripples = [];
   let sparks = [];
   let footprints = [];
   let nextAutoMeteor = 12 + Math.random() * 6;
+  let nebulaDust = [];
   
+  // Cohesive migrating monarch flock moving together from bottom-left to top-right
+  const monarchMigration = { progress: 0.18, duration: 52, baseLaneX: 0.56 };
+  const monarchFlock = [
+    { dx:   0, dy:  -8, phase: 0.0, scale: 0.78 },
+    { dx: -36, dy:  16, phase: 1.1, scale: 0.66 },
+    { dx:  38, dy:  14, phase: 2.3, scale: 0.70 },
+    { dx: -18, dy:  44, phase: 3.4, scale: 0.58 },
+    { dx:  26, dy:  48, phase: 4.6, scale: 0.62 }
+  ];
   const ptero = { progress: 0.14, duration: 50, wingPhase: 0, dipOffset: 0, dipVel: 0 };
   const pointer = { x: -999, y: -999, vx: 0, vy: 0, lastX: -999, lastY: -999, active: false, impulse: 0, wakeCooldown: 0 };
   
@@ -176,7 +212,7 @@
         const isLetter = !isSection && idx % 2 === 1;
         const char = isSection
           ? '\u00a7'
-          : (isLetter ? LETTERS[idx % LETTERS.length] : PUNCTUATION[idx % PUNCTUATION.length]);
+          : (isLetter ? LETTERS[idx % LETTERS.length] : PUNCTUATION[idx % ACTIVE_PUNCT.length]);
         glyphs.push({
           char,
           isSection,
@@ -204,7 +240,9 @@
       }
     }
   
-    const activeSeeds = isMobile ? EMBLEM_SEEDS_MOBILE : EMBLEM_SEEDS;
+    const activeSeeds = IS_RESEARCH_SKY
+      ? (isMobile ? EMBLEM_SEEDS_RESEARCH_MOBILE : EMBLEM_SEEDS_RESEARCH)
+      : (isMobile ? EMBLEM_SEEDS_MOBILE : EMBLEM_SEEDS);
     emblems = activeSeeds.map(s => ({
       ...s,
       baseAngle: s.angle,
@@ -225,6 +263,26 @@
   
     openBook.x = openBook.nx * cw;
     openBook.y = openBook.ny * ch;
+
+    // Crisp twinkling golden stars drawn over the bottom nebula on research.html
+    nebulaDust = [];
+    if (IS_RESEARCH_SKY) {
+      const dustCount = isMobile ? 20 : 38;
+      for (let i = 0; i < dustCount; i++) {
+        nebulaDust.push({
+          x: Math.random() * cw,
+          // Positioned in the lower 58% of the viewport when at the bottom
+          yFrac: 0.42 + Math.random() * 0.54,
+          r: 0.85 + Math.random() * 1.45,
+          isSpark: Math.random() < 0.34,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.8 + Math.random() * 1.25,
+          driftX: (Math.random() - 0.5) * 10,
+          driftY: (Math.random() - 0.5) * 6,
+          baseAlpha: 0.42 + Math.random() * 0.45
+        });
+      }
+    }
   }
   
   function spawnShootingStar() {
@@ -419,6 +477,462 @@
     c.restore();
   }
   
+  function drawSingleScroll(c, ox, oy, rot, s, fillColor) {
+    c.save();
+    c.translate(ox, oy);
+    c.rotate(rot);
+    c.scale(s, s);
+    // Authentic codex speech-scroll ribbon (vírgula de la palabra):
+    // tapered stem rising into a curled spiral hook with delicate outer edge bumps
+    c.beginPath();
+    c.moveTo(0, 12);
+    c.bezierCurveTo(-1.5, 5, -3.5, 0, -6.5, -4.5);
+    c.bezierCurveTo(-9.5, -9, -6.5, -14.5, -1.5, -14);
+    c.bezierCurveTo(3.2, -13.5, 4.5, -8.5, 1.5, -6.2);
+    c.bezierCurveTo(-0.5, -4.8, -2.5, -6.5, -1.8, -8.4);
+    c.bezierCurveTo(-1.2, -9.8, 0.2, -9.6, 0.1, -8.5);
+    c.bezierCurveTo(0.8, -8.8, 1.0, -10.8, -1.2, -11.4);
+    c.bezierCurveTo(-4.0, -12.0, -5.8, -8.8, -3.8, -5.8);
+    c.bezierCurveTo(-0.8, -1.2, 2.2, 4.2, 3.6, 11.4);
+    c.quadraticCurveTo(1.8, 12.6, 0, 12);
+    c.closePath();
+    c.fillStyle = fillColor;
+    c.fill();
+    c.stroke();
+
+    // Subtle outer codex ticks (small tufts along the crest)
+    c.lineWidth = 0.85;
+    c.beginPath();
+    c.moveTo(-6.2, -11.8); c.lineTo(-7.6, -13.2);
+    c.moveTo(-2.6, -14.0); c.lineTo(-2.8, -15.8);
+    c.moveTo(1.8, -12.4);  c.lineTo(3.1, -13.8);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawVoluta(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.strokeStyle = stroke;
+    c.lineWidth = 1.05;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.globalAlpha = alpha;
+    const fillColor = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.16)' : 'rgba(199, 190, 245, 0.14)';
+    // Grouped cluster of 3 codex speech-scrolls (inspired by classic manuscript clusters)
+    drawSingleScroll(c, -12,  5, -1.05, 0.72, fillColor);
+    drawSingleScroll(c,   1,  0, -0.22, 1.02, fillColor);
+    drawSingleScroll(c,  13,  4,  0.18, 0.82, fillColor);
+    c.restore();
+  }
+
+  // Original minimal geometric stepped temple (Calli-inspired, fine 1px lines)
+  function drawCalli(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.strokeStyle = stroke;
+    c.lineWidth = 1.05;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.globalAlpha = alpha;
+    // Stepped base platform
+    c.beginPath();
+    c.moveTo(-13, 10); c.lineTo(13, 10);
+    c.moveTo(-10, 6);  c.lineTo(10, 6);
+    c.moveTo(-10, 6);  c.lineTo(-10, 10);
+    c.moveTo(10, 6);   c.lineTo(10, 10);
+    // Outer wall & doorway
+    c.rect(-8, -4, 16, 10);
+    c.moveTo(-3, 6); c.lineTo(-3, 0); c.lineTo(3, 0); c.lineTo(3, 6);
+    // Sloped trapezoidal roof
+    c.moveTo(-10.5, -4); c.lineTo(-7.5, -10); c.lineTo(7.5, -10); c.lineTo(10.5, -4); c.closePath();
+    c.stroke();
+    // Roof ornament line
+    c.lineWidth = 0.75;
+    c.beginPath();
+    c.moveTo(-5, -7); c.lineTo(5, -7);
+    c.stroke();
+    c.restore();
+  }
+
+  // Original minimal crossed bands & center eye (Ollin / movement-inspired, fine 1px lines)
+  function drawOllin(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke;
+    c.lineWidth = 1.0;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.globalAlpha = alpha;
+    // Crossed diagonal ribbons
+    c.beginPath();
+    c.moveTo(-11, -10); c.quadraticCurveTo(0, -1, 11, 10);
+    c.moveTo(-7, -12);  c.quadraticCurveTo(3, -3, 13, 7);
+    c.moveTo(11, -10);  c.quadraticCurveTo(0, -1, -11, 10);
+    c.moveTo(7, -12);   c.quadraticCurveTo(-3, -3, -13, 7);
+    c.stroke();
+    // Center medallion ring & dot
+    c.beginPath();
+    c.arc(0, 0, 3.6, 0, Math.PI * 2);
+    c.stroke();
+    c.beginPath();
+    c.arc(0, 0, 1.1, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+  // 1) Minimalist Quetzalcóatl head in profile (Aztec/Mexica stone-carving style, fine 1px lines)
+  function drawQuetzalHead(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke;
+    c.lineWidth = 1.1;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.globalAlpha = alpha;
+    // Upper jaw / snout
+    c.beginPath();
+    c.moveTo(4, -5);
+    c.lineTo(-9, -4);
+    c.quadraticCurveTo(-13, -3.5, -13, -0.5);
+    c.lineTo(-10.5, 0.2);
+    c.lineTo(-3, 0);
+    // Fang
+    c.moveTo(-9, 0); c.lineTo(-8.2, 3.2); c.lineTo(-7, 0);
+    // Lower jaw
+    c.moveTo(-2.5, 3.5);
+    c.lineTo(-10.5, 3.5);
+    c.lineTo(-11.5, 5.2);
+    c.quadraticCurveTo(-6, 6.8, 3, 5.5);
+    c.stroke();
+    // Brow ridge & eye
+    c.beginPath();
+    c.moveTo(-5, -5.8);
+    c.quadraticCurveTo(-1, -8.2, 3.5, -5.8);
+    c.stroke();
+    c.beginPath();
+    c.arc(-0.5, -3.2, 1.4, 0, Math.PI * 2);
+    c.stroke();
+    c.beginPath();
+    c.arc(-0.5, -3.2, 0.5, 0, Math.PI * 2);
+    c.fill();
+    // Crown of 5 swept quetzal plumes (fanning back)
+    c.lineWidth = 0.95;
+    c.beginPath();
+    c.moveTo(3.5, -5.5); c.quadraticCurveTo(8, -11, 13.5, -10.5);
+    c.moveTo(4.2, -3.2); c.quadraticCurveTo(10, -7.2, 15.5, -5.8);
+    c.moveTo(4.5, -0.6); c.quadraticCurveTo(10.5, -2.5, 16, -0.4);
+    c.moveTo(4.2,  2.0); c.quadraticCurveTo(10,  1.8, 14.8,  4.2);
+    c.moveTo(3.4,  4.4); c.quadraticCurveTo(8.5,  5.6, 12.2,  8.2);
+    // Plume collar arc
+    c.moveTo(3.2, -6.2); c.quadraticCurveTo(5.8, 0, 3.2, 5.8);
+    c.stroke();
+    // Tiny bifurcated tongue / speech scroll
+    c.lineWidth = 0.8;
+    c.beginPath();
+    c.moveTo(-11.5, 1.8);
+    c.lineTo(-15.8, 2.0);
+    c.lineTo(-17.4, 0.6);
+    c.moveTo(-15.8, 2.0);
+    c.lineTo(-17.2, 3.5);
+    c.stroke();
+    c.restore();
+  }
+
+  // 2) Minimalist Mesoamerican stepped pyramid (Teotihuacán / Tajín style, fine 1px lines)
+  function drawPyramid(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.strokeStyle = stroke;
+    c.lineWidth = 1.05;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.globalAlpha = alpha;
+    // 3 stepped tiers
+    c.beginPath();
+    c.moveTo(-16, 10); c.lineTo(16, 10);
+    c.moveTo(-15, 10); c.lineTo(-12.5, 4); c.lineTo(12.5, 4); c.lineTo(15, 10);
+    c.moveTo(-11.5, 4); c.lineTo(-9, -2); c.lineTo(9, -2); c.lineTo(11.5, 4);
+    c.moveTo(-8, -2); c.lineTo(-5.8, -7.5); c.lineTo(5.8, -7.5); c.lineTo(8, -2);
+    // Small sanctuary temple on top
+    c.moveTo(-4, -7.5); c.lineTo(-4, -11.5); c.lineTo(4, -11.5); c.lineTo(4, -7.5);
+    c.stroke();
+    // Central staircase
+    c.lineWidth = 0.85;
+    c.beginPath();
+    c.moveTo(-2.6, 10); c.lineTo(-1.4, -7.5);
+    c.moveTo( 2.6, 10); c.lineTo( 1.4, -7.5);
+    c.moveTo(-2.2, 7); c.lineTo(2.2, 7);
+    c.moveTo(-1.9, 4); c.lineTo(1.9, 4);
+    c.moveTo(-1.7, 1); c.lineTo(1.7, 1);
+    c.moveTo(-1.5, -2); c.lineTo(1.5, -2);
+    c.moveTo(-1.4, -5); c.lineTo(1.4, -5);
+    c.stroke();
+    c.restore();
+  }
+
+  // 3) Minimalist elotito / corn cob with soft husk leaves (fine 1px lines)
+  function drawElote(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.strokeStyle = stroke;
+    c.lineWidth = 1.05;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.globalAlpha = alpha;
+    // Cob outline
+    c.beginPath();
+    c.ellipse(0, -1.5, 4.4, 9.5, 0, 0, Math.PI * 2);
+    c.stroke();
+    // Subtle criss-cross kernel grid
+    c.lineWidth = 0.65;
+    c.beginPath();
+    c.moveTo(-3.6, -5.5); c.lineTo(3.6, -5.5);
+    c.moveTo(-4.2, -1.5); c.lineTo(4.2, -1.5);
+    c.moveTo(-3.8,  2.5); c.lineTo(3.8,  2.5);
+    c.moveTo(-1.6, -9.8); c.lineTo(-1.6, 6.2);
+    c.moveTo( 1.6, -9.8); c.lineTo( 1.6, 6.2);
+    c.stroke();
+    // Open husk leaves cradling the base
+    c.lineWidth = 1.0;
+    c.beginPath();
+    c.moveTo(0, 8.2);
+    c.quadraticCurveTo(-7.5, 6.5, -8.8, -1.0);
+    c.quadraticCurveTo(-5.5, 3.0, -3.2, 6.8);
+    c.moveTo(0, 8.2);
+    c.quadraticCurveTo( 7.5, 6.5,  8.8, -1.0);
+    c.quadraticCurveTo( 5.5, 3.0,  3.2, 6.8);
+    // Tiny stem
+    c.moveTo(0, 8.2); c.lineTo(0, 11.2);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawMonarch(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.globalAlpha = alpha;
+
+    // Slender butterfly body + head
+    c.beginPath();
+    c.ellipse(0, 1.5, 1.35, 7.2, 0, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.arc(0, -6.2, 1.4, 0, Math.PI * 2);
+    c.fill();
+
+    // Gently curved antennae
+    c.lineWidth = 0.85;
+    c.beginPath();
+    c.moveTo(-0.5, -7.2);
+    c.quadraticCurveTo(-3.2, -11.5, -6.0, -11.8);
+    c.moveTo(0.5, -7.2);
+    c.quadraticCurveTo(3.2, -11.5, 6.0, -11.8);
+    c.stroke();
+
+    // Draw mirrored left & right wings
+    [-1, 1].forEach(dir => {
+      c.save();
+      c.scale(dir, 1);
+
+      // Upper forewing (broad angled monarch silhouette)
+      c.lineWidth = 1.25;
+      c.beginPath();
+      c.moveTo(1.1, -3.6);
+      c.bezierCurveTo(6.5, -9.8, 15.5, -13.2, 19.6, -11.2);
+      c.bezierCurveTo(21.4, -10.2, 19.8, -5.8, 17.6, -2.0);
+      c.bezierCurveTo(15.6, 1.4, 12.2, 2.8, 7.5, 2.0);
+      c.quadraticCurveTo(3.6, 1.4, 1.1, -0.4);
+      c.closePath();
+      c.stroke();
+
+      // Lower hindwing (classic rounded monarch wing)
+      c.beginPath();
+      c.moveTo(1.1, 0.2);
+      c.bezierCurveTo(6.8, 1.2, 13.0, 2.8, 14.0, 7.0);
+      c.bezierCurveTo(14.8, 10.6, 10.8, 13.6, 6.6, 12.8);
+      c.bezierCurveTo(2.8, 12.0, 1.6, 8.6, 1.1, 5.4);
+      c.closePath();
+      c.stroke();
+
+      // Iconic radiating monarch cell veins
+      c.lineWidth = 0.68;
+      c.beginPath();
+      // Forewing central veins
+      c.moveTo(1.5, -2.8); c.quadraticCurveTo(8.5, -7.0, 16.2, -9.2);
+      c.moveTo(1.5, -2.0); c.quadraticCurveTo(8.8, -4.4, 16.0, -4.6);
+      c.moveTo(1.5, -1.2); c.quadraticCurveTo(7.4, -1.6, 13.4, -0.6);
+      c.moveTo(1.5, -0.6); c.lineTo(10.0, 1.6);
+      // Forewing sub-marginal band curve
+      c.moveTo(15.6, -9.6); c.quadraticCurveTo(14.2, -4.6, 11.4, 1.4);
+      // Hindwing central veins
+      c.moveTo(1.4, 1.6); c.quadraticCurveTo(6.8, 3.0, 11.6, 5.6);
+      c.moveTo(1.4, 2.8); c.quadraticCurveTo(6.2, 5.6, 9.8, 9.6);
+      c.moveTo(1.4, 4.0); c.quadraticCurveTo(4.4, 7.8, 5.8, 11.6);
+      // Hindwing inner margin curve
+      c.moveTo(11.4, 4.4); c.quadraticCurveTo(10.8, 8.6, 6.2, 10.8);
+      c.stroke();
+
+      // Tiny white/gold monarch border spots
+      c.beginPath();
+      [[18.2, -9.8], [17.4, -7.0], [16.2, -4.2], [14.6, -1.8],
+       [12.6, 6.6], [11.6, 9.4], [9.2, 11.4], [6.2, 11.8]].forEach(([px, py]) => {
+        c.moveTo(px + 0.6, py);
+        c.arc(px, py, 0.58, 0, Math.PI * 2);
+      });
+      c.fill();
+
+      c.restore();
+    });
+
+    c.restore();
+  }
+
+  function drawVolcano(c, x, y, angle, scale, stroke, alpha, time = 0) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.strokeStyle = stroke;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.globalAlpha = alpha;
+
+    // 1. Subtle warm crater glow (soft breathing pulse)
+    const glowPulse = 0.72 + Math.sin(time * 2.1) * 0.28;
+    const grad = c.createRadialGradient(0, -8.5, 1, 0, -8.5, 12);
+    grad.addColorStop(0, `rgba(235, 150, 118, ${(0.34 * glowPulse).toFixed(3)})`);
+    grad.addColorStop(0.55, `rgba(235, 208, 140, ${(0.14 * glowPulse).toFixed(3)})`);
+    grad.addColorStop(1, 'rgba(235, 208, 140, 0)');
+    c.fillStyle = grad;
+    c.beginPath();
+    c.arc(0, -8.5, 12, 0, Math.PI * 2);
+    c.fill();
+
+    // 2. Concave stratovolcano slopes & distinct open crater rim
+    c.lineWidth = 1.15;
+    c.beginPath();
+    c.moveTo(-22, 11);
+    c.quadraticCurveTo(-10, 4, -5.2, -7.2);
+    c.quadraticCurveTo(0, -5.6, 5.2, -7.2);
+    c.quadraticCurveTo(10, 4, 22, 11);
+    c.stroke();
+
+    // Back lip of crater
+    c.lineWidth = 0.85;
+    c.beginPath();
+    c.moveTo(-5.2, -7.2);
+    c.quadraticCurveTo(0, -8.8, 5.2, -7.2);
+    c.stroke();
+
+    // Base ridge texture lines
+    c.lineWidth = 0.75;
+    c.globalAlpha = alpha * 0.65;
+    c.beginPath();
+    c.moveTo(-14, 11); c.quadraticCurveTo(-8, 6.5, -5.5, 2);
+    c.moveTo( 14, 11); c.quadraticCurveTo( 8, 6.5,  5.5, 2);
+    c.moveTo(-23, 11); c.lineTo(23, 11);
+    c.stroke();
+
+    // 3. Fine delicate lava trickle down upper slopes
+    c.globalAlpha = alpha * (0.78 + Math.sin(time * 2.6) * 0.18);
+    c.strokeStyle = '#e8b8cb';
+    c.lineWidth = 0.95;
+    c.beginPath();
+    c.moveTo(-2.6, -6.5);
+    c.quadraticCurveTo(-3.4, -2.5, -5.2, 0.8);
+    c.moveTo( 2.2, -6.5);
+    c.quadraticCurveTo( 3.2, -2.0,  4.4, 2.2);
+    c.moveTo( 0.0, -6.2);
+    c.quadraticCurveTo( 0.6, -3.5, -0.4, -1.2);
+    c.stroke();
+
+    // 4. Rising fine-line smoke plume curls
+    const drift1 = Math.sin(time * 1.1) * 1.8;
+    const drift2 = Math.cos(time * 0.95 + 1.2) * 2.4;
+    c.strokeStyle = stroke;
+    c.lineWidth = 0.78;
+    c.globalAlpha = alpha * 0.58;
+    c.beginPath();
+    c.moveTo(-2.0, -9.2);
+    c.bezierCurveTo(-5 + drift1, -14, -1 + drift2, -18, -6 + drift2, -23);
+    c.moveTo( 1.6, -9.2);
+    c.bezierCurveTo( 5 + drift1, -13,  2 + drift2, -17,  7 + drift2, -22);
+    c.stroke();
+
+    // 5. Drifting tiny eruption embers floating upward from crater
+    c.fillStyle = '#ebd08c';
+    for (let i = 0; i < 4; i++) {
+      const p = (time * 0.42 + i * 0.25) % 1;
+      const ex = (i % 2 === 0 ? -1 : 1) * (1.8 + p * 6.5) + Math.sin(time * 2 + i * 2.1) * 1.6;
+      const ey = -9.5 - p * 16.5;
+      const ea = (1 - p) * 0.85 * alpha;
+      c.globalAlpha = Math.max(0, ea);
+      c.beginPath();
+      c.arc(ex, ey, 0.85 + (1 - p) * 0.45, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    c.restore();
+  }
+
+  function drawCordillera(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.strokeStyle = stroke;
+    c.lineWidth = 1.05;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.globalAlpha = alpha;
+    // Layered mountain range silhouette (Sierra Madre / Andes)
+    c.beginPath();
+    c.moveTo(-34, 8);
+    c.lineTo(-24, -1);
+    c.lineTo(-17, 4);
+    c.lineTo(-7, -9);
+    c.lineTo(1, -2);
+    c.lineTo(8, -11);
+    c.lineTo(18, 2);
+    c.lineTo(25, -3);
+    c.lineTo(34, 8);
+    c.stroke();
+    // Subtle ridge highlights on main peaks
+    c.lineWidth = 0.72;
+    c.beginPath();
+    c.moveTo(-7, -9); c.lineTo(-5, -1); c.lineTo(-1, 5);
+    c.moveTo(8, -11); c.lineTo(10, -2); c.lineTo(14, 5);
+    c.stroke();
+    // Faint horizon base line
+    c.globalAlpha = alpha * 0.45;
+    c.beginPath();
+    c.moveTo(-36, 10);
+    c.lineTo(36, 10);
+    c.stroke();
+    c.restore();
+  }
+
   function drawOpenBook(c, x, y, angle, scale, alpha) {
     c.save();
     c.translate(x, y);
@@ -472,6 +986,78 @@
     c.quadraticCurveTo(-4, 2.2, 0, 1.4);
     c.quadraticCurveTo(5, 2.0, 14, -1.5 + wingY * 0.7);
     c.stroke();
+    c.restore();
+  }
+
+  function drawMigratingMonarch(c, x, y, angle, flap, scale, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = '#ebd08c';
+    c.fillStyle = 'rgba(235, 208, 140, 0.14)';
+    c.shadowColor = 'rgba(235, 208, 140, 0.30)';
+    c.shadowBlur = 5;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+
+    const flapScale = 0.35 + 0.65 * Math.abs(Math.sin(flap));
+
+    // Body + head + curved antennae
+    c.lineWidth = 1.0;
+    c.beginPath();
+    c.ellipse(0, 1.0, 1.1, 6.2, 0, 0, Math.PI * 2);
+    c.fillStyle = '#ebd08c';
+    c.fill();
+    c.lineWidth = 0.75;
+    c.beginPath();
+    c.moveTo(-0.4, -5.2); c.quadraticCurveTo(-3.2, -9.6, -5.6, -10.2);
+    c.moveTo( 0.4, -5.2); c.quadraticCurveTo( 3.2, -9.6,  5.6, -10.2);
+    c.stroke();
+
+    // Left & right monarch wings (characteristic forewing + rounded hindwing + veins)
+    [-1, 1].forEach(dir => {
+      c.save();
+      c.scale(dir * flapScale, 1);
+      c.fillStyle = 'rgba(235, 208, 140, 0.12)';
+
+      // Forewing
+      c.lineWidth = 1.15;
+      c.beginPath();
+      c.moveTo(1.0, -2.8);
+      c.bezierCurveTo(6.2, -8.8, 14.8, -11.8, 18.2, -9.6);
+      c.bezierCurveTo(19.6, -8.4, 17.8, -4.4, 15.6, -1.2);
+      c.bezierCurveTo(13.4, 1.6, 9.6, 2.4, 5.2, 1.4);
+      c.quadraticCurveTo(2.4, 0.8, 1.0, -0.4);
+      c.closePath();
+      c.fill();
+      c.stroke();
+
+      // Hindwing
+      c.lineWidth = 1.0;
+      c.beginPath();
+      c.moveTo(1.0, 0.2);
+      c.bezierCurveTo(6.2, 1.2, 11.8, 2.8, 12.6, 6.6);
+      c.bezierCurveTo(13.2, 9.8, 9.6, 12.4, 5.6, 11.4);
+      c.bezierCurveTo(2.4, 10.6, 1.5, 7.6, 1.0, 4.8);
+      c.closePath();
+      c.fill();
+      c.stroke();
+
+      // Radiating monarch cell veins
+      c.lineWidth = 0.65;
+      c.beginPath();
+      c.moveTo(1.4, -2.0); c.quadraticCurveTo(7.8, -6.0, 14.8, -7.8);
+      c.moveTo(1.4, -1.2); c.quadraticCurveTo(8.0, -3.4, 14.2, -3.4);
+      c.moveTo(1.4, -0.5); c.lineTo(9.8, 1.2);
+      c.moveTo(1.3,  1.6); c.quadraticCurveTo(6.4, 3.0, 10.4, 5.4);
+      c.moveTo(1.3,  2.8); c.quadraticCurveTo(5.6, 5.6,  8.4, 9.2);
+      c.stroke();
+
+      c.restore();
+    });
+
     c.restore();
   }
   
@@ -634,7 +1220,7 @@
   let t = 0;
   
   /* Smooth dimming helper: lowers opacity/glow when sky items pass behind titles or subtitles */
-  const TEXT_ZONE_SELECTOR = '.hero-title, .hero-subtitle, .hero-tagline, .hero-cta, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta';
+  const TEXT_ZONE_SELECTOR = '.hero-title, .hero-subtitle, .hero-tagline, .hero-cta, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta, .res-eyebrow, .res-title, .res-subtitle, .res-subnav, .sec-heading, .sec-subheading, .about-prose, .interests-list, .interests-list li, .cv-year, .cv-entry, .cv-note, .pub-list li, .contact-form, .direct-emails, .site-footer';
   let textZones = [];
 
   function refreshTextZones() {
@@ -702,6 +1288,34 @@
     const springK = STATE.activeRealm === 'digital' ? 0.020 : 0.016;
     const damping = STATE.activeRealm === 'digital' ? 0.885 : 0.905;
   
+    /* 1b. Crisp Twinkling Golden Stars over the Bottom Nebula (research.html only) */
+    if (IS_RESEARCH_SKY && nebulaDust.length) {
+      const bottomReveal = Math.min(Math.max((scrollRatio - 0.58) / 0.28, 0), 1);
+      if (bottomReveal > 0.02) {
+        for (let i = 0; i < nebulaDust.length; i++) {
+          const d = nebulaDust[i];
+          const dx = d.x + Math.sin(t * 0.24 + d.phase) * d.driftX;
+          const dy = d.yFrac * ch + Math.cos(t * 0.20 + d.phase) * d.driftY;
+          const wave = Math.pow(0.5 + 0.5 * Math.sin(t * d.speed + d.phase), 2.1);
+          const da = d.baseAlpha * (0.24 + 0.95 * wave) * bottomReveal * textDimFactor(dx, dy, 18, 0.28);
+          if (da <= 0.015) continue;
+          if (d.isSpark) {
+            drawFourPointStar(ctx, dx, dy, d.r * (2.4 + wave * 1.7), '#fff4d6', da);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = da;
+            ctx.fillStyle = wave > 0.68 ? '#fffaf0' : '#ebd08c';
+            ctx.shadowColor = '#ebd08c';
+            ctx.shadowBlur = 5 + wave * 7;
+            ctx.beginPath();
+            ctx.arc(dx, dy, d.r * (0.9 + wave * 0.38), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+    }
+
     /* 2. Zero-Gravity Multi-Tone Stars (~105) */
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
@@ -789,7 +1403,7 @@
   
       const rot = g.baseRot + Math.sin(t * 0.22 + g.phase) * 0.24 + g.rotOffset;
       let a = g.alpha * (0.76 + Math.sin(t * 0.8 + g.phase) * 0.24) + g.energy * 0.26;
-      const gDim = textDimFactor(g.x, g.y, 18, g.isSection ? 0.24 : 0.32);
+      const gDim = textDimFactor(g.x, g.y, 26, g.isSection ? 0.08 : 0.14);
       a *= gDim;
       a = Math.min(a, 0.96);
   
@@ -842,7 +1456,7 @@
         (STATE.activeRealm === 'literary' && (e.type === 'feather' || e.type === 'section')) ||
         (STATE.activeRealm === 'digital' && (e.type === 'gamepad' || e.type === 'gba'));
   
-      const eDim = textDimFactor(e.x, e.y, 26, 0.20);
+      const eDim = textDimFactor(e.x, e.y, 32, 0.10);
       const alpha = Math.min((e.gold ? (goldBalanced ? 0.84 : 0.48) : (goldBalanced ? 0.68 : 0.40)) + (matched ? 0.22 : 0) + e.energy * 0.18, 0.96) * eDim;
       const stroke = e.gold ? '#ebd08c' : '#c7bef5';
       const sc = e.scale * (matched ? (e.type === 'gba' || e.type === 'gamepad' ? 1.12 + Math.sin(t * 3.8) * 0.04 : 1.1) : 1.0);
@@ -851,6 +1465,15 @@
       if (e.type === 'feather') drawFeather(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'gamepad') drawGamepad(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'gba') drawGBA(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'voluta') drawVoluta(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'calli') drawCalli(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'quetzalhead') drawQuetzalHead(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'pyramid') drawPyramid(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'elote') drawElote(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'monarch') drawMonarch(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'volcano') drawVolcano(ctx, e.x, e.y, angle, sc, stroke, alpha, t);
+      else if (e.type === 'cordillera') drawCordillera(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'book') drawOpenBook(ctx, e.x, e.y, angle, sc * 0.72, alpha);
       else {
         ctx.save();
         ctx.translate(e.x, e.y);
@@ -950,28 +1573,56 @@
       );
     }
   
-    /* 8. Slow-Gliding Golden Pterodactyl (scroll > 0.22) */
-    const pteroReveal = Math.min(Math.max((scrollRatio - 0.22) / 0.14, 0), 1);
-    if (!prefersReduced) {
-      ptero.progress += dt / ptero.duration;
-      if (ptero.progress > 1.08) { ptero.progress = -0.08; ptero.duration = 46 + Math.random() * 10; }
-      ptero.wingPhase += dt * ((Math.PI * 2) / 5.2);
-    }
-    ptero.dipVel += (0 - ptero.dipOffset) * 4.6 * dt;
-    ptero.dipVel *= 0.88;
-    ptero.dipOffset += ptero.dipVel * dt;
-    if (pteroReveal > 0.01) {
-      const px = ptero.progress * cw;
-      const py = ch * 0.72 + Math.sin(t * 0.36) * 9 + ptero.dipOffset;
-      const pAlpha = (goldBalanced ? 0.68 : 0.4) * pteroReveal * textDimFactor(px, py, 24, 0.24);
-      if (isMobileFrame) {
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.scale(0.8, 0.8);
-        drawPterodactyl(ctx, 0, 0, ptero.wingPhase, pAlpha);
-        ctx.restore();
-      } else {
-        drawPterodactyl(ctx, px, py, ptero.wingPhase, pAlpha);
+    /* 8. Research sky: cohesive migrating monarch flock (bottom-left to top-right); index & contact: classic pterodactyl */
+    if (IS_RESEARCH_SKY) {
+      if (!prefersReduced) {
+        monarchMigration.progress += dt / monarchMigration.duration;
+        if (monarchMigration.progress > 1.18) {
+          monarchMigration.progress = -0.18;
+          monarchMigration.baseLaneX = 0.24 + Math.random() * 0.50;
+        }
+      }
+      const p = monarchMigration.progress;
+      // Shared flock center gliding gently upward & slightly diagonally
+      const cx = cw * monarchMigration.baseLaneX + (p - 0.5) * (isMobileFrame ? 90 : 180) + Math.sin(t * 0.45) * 18;
+      const cy = (1.14 - p * 1.28) * ch;
+
+      const activeFlock = isMobileFrame ? monarchFlock.slice(0, 3) : monarchFlock;
+      for (let i = 0; i < activeFlock.length; i++) {
+        const m = activeFlock[i];
+        const mx = cx + m.dx * (isMobileFrame ? 0.72 : 1.0) + Math.sin(t * 0.95 + m.phase) * 7;
+        const my = cy + m.dy * (isMobileFrame ? 0.72 : 1.0) + Math.cos(t * 0.85 + m.phase) * 6;
+        const flap = t * 6.0 + m.phase;
+        const glideAngle = Math.sin(t * 0.95 + m.phase) * 0.12 + 0.18;
+        const dim = textDimFactor(mx, my, 52, 0.06);
+        const mAlpha = (goldBalanced ? 0.48 : 0.34) * dim;
+        if (mAlpha > 0.015) {
+          drawMigratingMonarch(ctx, mx, my, glideAngle, flap, m.scale * (isMobileFrame ? 0.74 : 1.0), mAlpha);
+        }
+      }
+    } else {
+      const pteroReveal = Math.min(Math.max((scrollRatio - 0.22) / 0.14, 0), 1);
+      if (!prefersReduced) {
+        ptero.progress += dt / ptero.duration;
+        if (ptero.progress > 1.08) { ptero.progress = -0.08; ptero.duration = 46 + Math.random() * 10; }
+        ptero.wingPhase += dt * ((Math.PI * 2) / 5.2);
+      }
+      ptero.dipVel += (0 - ptero.dipOffset) * 4.6 * dt;
+      ptero.dipVel *= 0.88;
+      ptero.dipOffset += ptero.dipVel * dt;
+      if (pteroReveal > 0.01) {
+        const px = ptero.progress * cw;
+        const py = ch * 0.72 + Math.sin(t * 0.36) * 9 + ptero.dipOffset;
+        const pAlpha = (goldBalanced ? 0.68 : 0.4) * pteroReveal * textDimFactor(px, py, 24, 0.24);
+        if (isMobileFrame) {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.scale(0.8, 0.8);
+          drawPterodactyl(ctx, 0, 0, ptero.wingPhase, pAlpha);
+          ctx.restore();
+        } else {
+          drawPterodactyl(ctx, px, py, ptero.wingPhase, pAlpha);
+        }
       }
     }
   

@@ -1,0 +1,720 @@
+/* =========================================================================
+   RESEARCH CONSERVATORY & CONTACT — Editorial Open-Sky Layout
+   Inherits palette, fonts, backdrop & canvas from css/styles.css
+   NO card boxes, NO rounded containers, NO accordions — hairlines only.
+   ========================================================================= */
+
+.research-shell {
+  position: relative;
+  z-index: 2;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(96px, 13vh, 136px) clamp(22px, 5vw, 36px) 72px;
+}
+
+/* Header & top navigation adjustments */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--slate);
+  transition: color 0.25s ease;
+}
+.back-link:hover {
+  color: var(--gold);
+}
+
+/* Quiet editorial hero */
+.res-hero {
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--gold-hairline);
+}
+
+.res-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: end;
+}
+
+.res-hero-grid > div {
+  padding-bottom: 34px;
+}
+
+@media (min-width: 680px) {
+  .res-hero-grid.has-photo {
+    grid-template-columns: 1fr 220px;
+    gap: 32px;
+    align-items: end;
+  }
+}
+
+.res-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+  opacity: 0.92;
+}
+
+.res-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5.2vw, 3.55rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--gold);
+  margin-bottom: 22px;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .res-title {
+    white-space: normal;
+  }
+}
+
+/* Matches the exact literary serif feel of the homepage subtitles */
+.res-subtitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.22rem, 2.2vw, 1.48rem);
+  line-height: 1.48;
+  font-weight: 400;
+  color: var(--silver);
+  max-width: 52ch;
+  margin-bottom: 12px;
+}
+
+.res-meta {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.04rem;
+  color: var(--slate);
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.res-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 26px;
+}
+
+.cv-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 18px;
+  border: 1px solid var(--gold-hairline);
+  border-radius: 2px;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.cv-link:hover {
+  background-color: rgba(235, 208, 140, 0.08);
+  border-color: var(--gold);
+  color: var(--ivory);
+}
+
+.sky-variant-link {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--slate);
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+.sky-variant-link:hover {
+  color: var(--ivory);
+  border-color: var(--hairline-strong);
+}
+
+/* Frameless transparent cutout with elbow resting cleanly on the gold hairline */
+.res-portrait {
+  margin: 0 0 -1px 0;
+  width: 100%;
+  max-width: 238px;
+  justify-self: center;
+  align-self: end;
+  line-height: 0;
+  position: relative;
+  padding: 0;
+  isolation: isolate;
+}
+.res-portrait::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 108%;
+  height: 82%;
+  transform: translateX(-50%);
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgba(235, 208, 140, 0.14) 0%, rgba(199, 190, 245, 0.05) 45%, transparent 72%);
+  pointer-events: none;
+}
+.res-portrait::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 82%;
+  height: 2px;
+  transform: translateX(-50%);
+  z-index: 2;
+  background: linear-gradient(90deg, transparent, rgba(235, 208, 140, 0.78), transparent);
+  box-shadow: 0 0 10px rgba(235, 208, 140, 0.45);
+  pointer-events: none;
+}
+.res-portrait img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: bottom center;
+  border: none;
+  border-radius: 0;
+  filter: drop-shadow(0 6px 18px rgba(3, 6, 15, 0.72));
+}
+.res-portrait.is-hidden {
+  display: none;
+}
+
+/* Quiet single-line section anchor nav */
+.res-subnav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px 28px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+@media (max-width: 620px) {
+  .res-subnav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: start;
+    gap: 12px 18px;
+  }
+}
+
+.res-subnav a {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--slate);
+  transition: color 0.25s ease;
+}
+.res-subnav a:hover,
+.res-subnav a.is-current {
+  color: var(--gold);
+}
+
+/* Editorial sections — open breathing room directly on the starry sky */
+.res-section {
+  padding: 46px 0;
+  border-bottom: 1px solid var(--hairline);
+  scroll-margin-top: 84px;
+}
+
+.res-section:last-of-type {
+  border-bottom: none;
+}
+
+.sec-heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3.8vw, 2.25rem);
+  color: var(--ivory);
+  letter-spacing: 0.015em;
+  margin-bottom: 22px;
+}
+
+.sec-subheading {
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 30px 0 14px;
+  opacity: 0.9;
+}
+.sec-subheading:first-of-type {
+  margin-top: 8px;
+}
+
+/* Prose (About) — warm Cormorant Garamond matching the homepage */
+.about-prose {
+  font-family: var(--font-display);
+  font-size: clamp(1.18rem, 1.9vw, 1.32rem);
+  line-height: 1.66;
+  font-weight: 400;
+  color: var(--silver);
+  max-width: 60ch;
+}
+.about-prose p + p {
+  margin-top: 16px;
+}
+
+/* Subtle inline interests list */
+.interests-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 8px 24px;
+  margin-top: 8px;
+}
+.interests-list li {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 400;
+  color: var(--ivory);
+  opacity: 0.9;
+  padding-left: 14px;
+  position: relative;
+}
+.interests-list li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+}
+
+/* Two-column editorial CV entries (Year on left, content on right) */
+.cv-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cv-row {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 6px 20px;
+  align-items: baseline;
+}
+
+@media (max-width: 560px) {
+  .cv-row {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}
+
+.cv-year {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  opacity: 0.88;
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-entry {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  line-height: 1.52;
+  font-weight: 400;
+  color: var(--silver);
+}
+.cv-entry strong {
+  color: var(--ivory);
+  font-weight: 500;
+}
+.cv-entry em {
+  font-style: italic;
+  color: var(--ivory);
+}
+.cv-note {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 300;
+  line-height: 1.58;
+  color: var(--slate);
+}
+
+/* Compact bibliography lines (Publications) */
+.pub-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pub-list li {
+  font-family: var(--font-display);
+  font-size: 1.16rem;
+  line-height: 1.54;
+  font-weight: 400;
+  color: var(--silver);
+  padding-left: 16px;
+  text-indent: -16px;
+}
+.pub-list em {
+  font-style: italic;
+  color: var(--ivory);
+}
+.pub-tag {
+  display: inline-block;
+  margin-left: 6px;
+  font-family: var(--font-ui);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.88;
+  text-indent: 0;
+}
+
+/* =========================================================================
+   CONTACT PAGE — Open Editorial Form + Direct Email List
+   ========================================================================= */
+.contact-layout {
+  display: block;
+  max-width: 600px;
+  padding-top: 40px;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.92;
+}
+
+.field-input,
+.field-select,
+.field-textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hairline-strong);
+  padding: 10px 2px;
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  line-height: 1.45;
+  outline: none;
+  transition: border-color 0.25s ease;
+}
+
+.field-select option {
+  background: #081228;
+  color: var(--ivory);
+}
+
+.field-input:focus,
+.field-select:focus,
+.field-textarea:focus {
+  border-bottom-color: var(--gold);
+}
+
+.field-textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+
+.field-input::placeholder,
+.field-textarea::placeholder {
+  color: var(--slate);
+  opacity: 0.72;
+  font-style: italic;
+}
+
+.contact-submit {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 24px;
+  border: 1px solid var(--gold-hairline);
+  border-radius: 2px;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.contact-submit:hover {
+  background-color: rgba(235, 208, 140, 0.1);
+  border-color: var(--gold);
+  color: var(--ivory);
+}
+
+.contact-feedback {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--gold);
+  min-height: 1.4em;
+}
+
+.direct-emails {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 4px;
+}
+
+.direct-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+.direct-item:last-child {
+  border-bottom: none;
+}
+
+.direct-role {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+.direct-note {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--silver);
+  opacity: 0.85;
+}
+
+.direct-email {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  color: var(--ivory);
+  border-bottom: 1px solid transparent;
+  width: fit-content;
+  margin-top: 2px;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+.direct-email:hover {
+  color: var(--gold);
+  border-color: var(--gold-hairline);
+}
+
+/* AcademicRex Research size — matches homepage so cap & ruler are clearly legible */
+.rex-widget {
+  position: fixed;
+  right: clamp(18px, 3.2vw, 38px);
+  bottom: 20px;
+  z-index: 85;
+}
+.rex-svg {
+  width: 48px;
+  height: 46px;
+}
+@media (max-width: 720px) {
+  .rex-svg {
+    width: 38px;
+    height: 36px;
+  }
+}
+
+/* Subtle fade for bilingual swap */
+body.lang-fading [data-rcopy] {
+  opacity: 0;
+}
+[data-rcopy] {
+  transition: opacity 0.2s ease;
+}
+
+/* =========================================================================
+   RIGHT-EDGE SECTION PROGRESS RAIL & BACK-TO-TOP BUTTON (research.html)
+   Matches index.html .progress-rail aesthetic
+   ========================================================================= */
+.res-progress-rail {
+  position: fixed;
+  right: clamp(14px, 2.2vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.res-rail-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 1px solid rgba(188, 210, 245, 0.42);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.res-rail-dot::before {
+  content: attr(data-label);
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%) translateX(4px);
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ivory);
+  background: rgba(5, 10, 22, 0.86);
+  border: 1px solid var(--hairline);
+  padding: 3px 8px;
+  border-radius: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.res-rail-dot:hover::before,
+.res-rail-dot:focus-visible::before {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.res-rail-dot:hover {
+  transform: scale(1.35);
+  border-color: var(--ivory);
+}
+
+.res-rail-dot.is-current {
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 9px rgba(235, 208, 140, 0.72);
+  transform: scale(1.25);
+}
+
+@media (max-width: 980px) {
+  .res-progress-rail {
+    display: none;
+  }
+}
+
+.back-to-top {
+  position: fixed;
+  left: clamp(18px, 3vw, 34px);
+  bottom: 24px;
+  z-index: 84;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--gold-hairline);
+  border-radius: 2px;
+  background: rgba(5, 10, 22, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.back-to-top:hover,
+.back-to-top:focus-visible {
+  background-color: rgba(235, 208, 140, 0.12);
+  border-color: var(--gold);
+  color: var(--ivory);
+}
+
+/* =========================================================================
+   RESEARCH BOTTOM-RIGHT DIFFUSED MULTI-TONED NEBULA (v29)
+   Airy, soft, gold/ivory/rose/blue stardust veil that never interferes with reading
+   ========================================================================= */
+body[data-sky="research"] {
+  position: relative;
+}
+
+body[data-sky="research"] .research-nebula {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: min(740px, 82vw);
+  height: min(470px, 60vh);
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 88% 84% at 62% 58%, #000 32%, transparent 94%);
+  mask-image: radial-gradient(ellipse 88% 84% at 62% 58%, #000 32%, transparent 94%);
+}
+
+body[data-sky="research"] .res-neb-img {
+  position: absolute;
+  inset: 0;
+  background: url('../assets/golden-nebula.png') right bottom / contain no-repeat;
+  opacity: 0.78;
+  will-change: transform, opacity;
+  animation: resNebSwirl 18s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+body[data-sky="research"] #sky {
+  z-index: 1;
+}
+
+body[data-sky="research"] .research-shell,
+body[data-sky="research"] .site-footer {
+  z-index: 2;
+}
+
+@keyframes resNebSwirl {
+  0%   { transform: scale(1.00) translate3d(0%, 0%, 0); opacity: 0.64; }
+  100% { transform: scale(1.04) translate3d(-1.2%, -1.4%, 0); opacity: 0.86; }
+}
+
+@media (max-width: 720px) {
+  body[data-sky="research"] .research-nebula {
+    width: 96vw;
+    height: 310px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-sky="research"] .res-neb-img {
+    animation: none;
+  }
+}

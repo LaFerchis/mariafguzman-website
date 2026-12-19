@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Conservatory — María F. Guzmán</title>
+  <meta name="description" content="Academic research, publications, teaching, and awards of María Fernanda Guzmán Rodríguez — Ph.D. student in Spanish at the University of Toronto." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/research.css?v=29" />
+</head>
+<body data-sky="research">
+  <!-- Dedicated Dynamic Twilight Backdrop -->
+  <div class="sky-backdrop" aria-hidden="true"></div>
+  <!-- Soft multi-toned diffused nebula anchored at the bottom-right -->
+  <div class="research-nebula" aria-hidden="true">
+    <div class="res-neb-img"></div>
+  </div>
+
+  <!-- Custom Research Canvas Sky (voluta, monarch, volcano, open book, feather) -->
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <!-- Fixed Minimal Header -->
+  <header class="site-header" id="site-header">
+    <a href="index.html" class="back-link" data-rcopy="backHome">← Back to Archive</a>
+
+    <div class="nav-right">
+      <button class="lang-btn" type="button" id="lang-toggle" aria-label="Switch language between English and Spanish">
+        <span class="lang-active" id="lang-en">EN</span>
+        <span class="lang-divider">|</span>
+        <span id="lang-es">ES</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="research-shell">
+    <!-- Hero -->
+    <section class="res-hero">
+      <div class="res-hero-grid has-photo" id="res-hero-grid">
+        <div>
+          <p class="res-eyebrow" data-rcopy="eyebrow">Academic Archive · Ph.D. in Spanish</p>
+          <h1 class="res-title" data-rcopy="title">Research Conservatory</h1>
+
+          <div class="res-actions">
+            <a href="Maria-F-Guzman-CV.pdf" class="cv-link" download>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2v8m0 0l-3-3m3 3l3-3M2.5 13h11"/>
+              </svg>
+              <span data-rcopy="cvBtn">Download CV (PDF)</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Clean transparent cutout portrait resting on the bottom gold hairline -->
+        <figure class="res-portrait" id="res-portrait">
+          <img src="assets/maria-profile.png" alt="Portrait of María Fernanda Guzmán Rodríguez" id="res-photo-img" />
+        </figure>
+      </div>
+    </section>
+
+    <!-- Quiet single-line anchor navigation -->
+    <nav class="res-subnav" aria-label="Section navigation">
+      <a href="#about" class="is-current" data-rcopy="navAbout">About</a>
+      <a href="#interests" data-rcopy="subInterests">Research Interests</a>
+      <a href="#research" data-rcopy="navResearch">Research &amp; Education</a>
+      <a href="#publications" data-rcopy="navPublications">Publications</a>
+      <a href="#teaching" data-rcopy="navTeaching">Teaching</a>
+      <a href="#awards" data-rcopy="navAwards">Awards</a>
+      <a href="#digital-projects" data-rcopy="navDigitalProjects">Projects</a>
+      <a href="#service" data-rcopy="navService">Service</a>
+      <a href="#proficiencies" data-rcopy="navProficiencies">Digital Humanities</a>
+    </nav>
+
+    <!-- ABOUT (Third person, single language) -->
+    <section class="res-section" id="about">
+      <h2 class="sec-heading" data-rcopy="secAbout">About</h2>
+      <div class="about-prose">
+        <p data-rcopy="aboutP1">María Fernanda Guzmán was born in Orizaba, Veracruz, Mexico, and has enjoyed writing since childhood. She studied Literature at the Universidad de las Américas Puebla and completed academic exchanges at Beijing City University (China) and the University of Salamanca (Spain). She earned an M.A. in Hispanic Studies from the University of British Columbia and is currently a <a href="https://www.spanport.utoronto.ca/people/directories/graduate-students/maria-fernanda-guzman-rodriguez" target="_blank" rel="noopener noreferrer" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);">Ph.D. student in Spanish at the University of Toronto</a>.</p>
+        <p data-rcopy="aboutP2">She has worked as General Editor for the Management of the Historic Center of Puebla and as a high school teacher at Prepa Anáhuac. Since 2021, she has also been a Twitch video game streamer and content creator (TuMaestra), connecting with her community around gaming and culture.</p>
+        <p data-rcopy="aboutP3">Her main research interests include Latina/o/x studies, Indigenous studies, digital humanities, and video game and digital media studies, with a particular focus on Mexican literature and the intersections of gender, literature, and media. In addition to her academic work, she writes fantasy and explores contemporary writing. She is the author of the novel Arcángel: los niños elegidos, has contributed "Autobiografía de una María" to De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá (2025), and has the peer-reviewed chapter "Latinas in the Line of Fire" forthcoming in Coded Latinx: Latinx Gaming and Game Studies in North America (University of Arizona Press).</p>
+      </div>
+
+    </section>
+
+    <!-- RESEARCH INTERESTS -->
+    <section class="res-section" id="interests">
+      <h2 class="sec-heading" data-rcopy="subInterests">Research Interests</h2>
+      <ul class="interests-list" id="interests-list"></ul>
+    </section>
+
+    <!-- RESEARCH & EDUCATION -->
+    <section class="res-section" id="research">
+      <h2 class="sec-heading" data-rcopy="secResearch">Research &amp; Education</h2>
+
+      <h3 class="sec-subheading" data-rcopy="subEducation">Education</h3>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2026–2030</span>
+          <div class="cv-entry">
+            <strong>Ph.D., Spanish</strong> — <a href="https://www.spanport.utoronto.ca/people/directories/graduate-students/maria-fernanda-guzman-rodriguez" target="_blank" rel="noopener noreferrer" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);">University of Toronto</a>, Toronto, ON.
+            <span class="cv-note">Supervisor: Dr. Susan Antebi · Collaborative Specialization in Women &amp; Gender Studies</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2021–2022</span>
+          <div class="cv-entry">
+            <strong>M.A., Hispanic Studies</strong> — University of British Columbia, Vancouver, B.C.
+            <span class="cv-note"><span data-rcopy="thesisLabel">Thesis:</span> <a href="https://open.library.ubc.ca/soa/cIRcle/collections/ubctheses/24/items/1.0422781" target="_blank" rel="noopener noreferrer" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);"><em data-rcopy="thesisTitle">From sex symbol to empowerment: representations of female agency from the Mexican Revolution to narco-modernity.</em></a> Supervisor: Dr. Tamara Mitchell.</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2012–2017</span>
+          <div class="cv-entry">
+            <strong>B.A., Literature</strong> (<em>Cum Laude</em>) — Universidad de las Américas Puebla, Puebla, Mexico.
+          </div>
+        </li>
+      </ul>
+
+      <h3 class="sec-subheading" data-rcopy="subCurrent">Current Projects &amp; Conferences</h3>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2026</span>
+          <div class="cv-entry">
+            “Latinas in the Line of Fire: Fictional Representations of Gender, Race, and Violence.”
+            <span class="cv-note">Latino Studies Association Conference, Austin, TX, 12–15 Mar. 2026.</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2026</span>
+          <div class="cv-entry">
+            “Disappearance as Play: Digital Resistance in <em>Dark México</em>.”
+            <span class="cv-note">Research project in preparation for the Latin American Studies Association (LASA).</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2022</span>
+          <div class="cv-entry">
+            “The Construction of the ‘Female Mexican I’ before and after the Feminist Discourse ‘El nueve nadie se mueve’.”
+            <span class="cv-note">Reconciliando Voces: A Hispanic Studies Graduate Symposium, McGill University, Montréal, QC.</span>
+          </div>
+        </li>
+      </ul>
+
+      <h3 class="sec-subheading" data-rcopy="subAffiliations">Professional Affiliations</h3>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="yearPresent">2026–Present</span>
+          <div class="cv-entry">Member, Latin American Studies Association (LASA)</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="yearPresent">2026–Present</span>
+          <div class="cv-entry">Member, Latina/o/x Studies Association (LSA)</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="yearPresent">2026–Present</span>
+          <div class="cv-entry">Asociación Canadiense de Hispanistas</div>
+        </li>
+      </ul>
+
+      <h3 class="sec-subheading" data-rcopy="subPresentations">Selected Presentations</h3>
+      <p class="cv-note" style="margin: 0 0 12px; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.64rem;" data-rcopy="subConferences">Conferences</p>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2026</span>
+          <div class="cv-entry">“Latinas in the Line of Fire: Fictional Representations of Gender, Race, and Violence.”<span class="cv-note">Latino Studies Association Conference, Austin Convention Center, Austin, TX, 12–15 Mar. 2026.</span></div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2022</span>
+          <div class="cv-entry">“The Construction of the ‘Female Mexican I’ before and after the Feminist Discourse ‘El nueve nadie se mueve’.”<span class="cv-note">Reconciliando Voces: A Hispanic Studies Graduate Symposium, Department of Hispanic Studies, McGill University, Montréal, QC, Feb. 2022.</span></div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2021</span>
+          <div class="cv-entry">“Planned Obsolescence: Should We Worry or Take Action?”<span class="cv-note">Talent Land Guadalajara.</span></div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2019</span>
+          <div class="cv-entry">“The Dark Side of Entrepreneurship: Not Everything Is as Easy as It Seems.” · “Choosing a Business Partner Is as Important as Choosing a Life Partner.” · “Planned Obsolescence: Should We Worry or Take Action?”<span class="cv-note">Talent Land Guadalajara.</span></div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2018</span>
+          <div class="cv-entry">“Planned Obsolescence.” · “From Maker to Human.”<span class="cv-note">Talent Land Guadalajara.</span></div>
+        </li>
+      </ul>
+
+      <p class="cv-note" style="margin: 24px 0 12px; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.64rem;" data-rcopy="subInvited">Invited Talks</p>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2022</span>
+          <div class="cv-entry">“Who is S. Samuels?”<span class="cv-note">Literary Contest Awards Ceremony, Colegio Ciudad de México.</span></div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2021</span>
+          <div class="cv-entry">“The Construction of the Mexican Feminine Self Before and After the ‘On the Ninth, No One Moves’ Feminist Movement.”<span class="cv-note">International Day for the Elimination of Violence Against Women Roundtable (online), University of British Columbia.</span></div>
+        </li>
+      </ul>
+
+      <p class="cv-note" style="margin: 24px 0 12px; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.64rem;" data-rcopy="subBookPres">Book Presentations</p>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2021</span>
+          <div class="cv-entry"><em>Arcángel: Los niños elegidos</em> — Talent Land Guadalajara 2021, Guadalajara.</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2020</span>
+          <div class="cv-entry"><em>Arcángel: Los niños elegidos</em> — FIL Minería, Estado de México.</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2019</span>
+          <div class="cv-entry"><em>Arcángel: Los niños elegidos</em> — FIL Guadalajara, Guadalajara.</div>
+        </li>
+      </ul>
+
+      <p class="cv-note" style="margin: 24px 0 12px; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.64rem;" data-rcopy="subInterviews">Interviews</p>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2020</span>
+          <div class="cv-entry"><em>Arcángel: Los niños elegidos</em> — interview with S. Samuels, Talinísima Radio Centro.</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2019</span>
+          <div class="cv-entry"><em>Arcángel: Los niños elegidos</em> — interview with S. Samuels, Biomas Radio.</div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- PUBLICATIONS -->
+    <section class="res-section" id="publications">
+      <h2 class="sec-heading" data-rcopy="secPublications">Publications</h2>
+
+      <h3 class="sec-subheading" data-rcopy="subBooks">Books</h3>
+      <ul class="pub-list">
+        <li>Samuels, S. [María Fernanda Guzmán Rodríguez]. <em>Arcángel: Los niños elegidos</em>. Libros del Marqués, 2019. 400 pp.</li>
+      </ul>
+
+      <h3 class="sec-subheading" data-rcopy="subChapters">Book Chapters</h3>
+      <ul class="pub-list">
+        <li>“Latinas in the Line of Fire: Fictional Representations of Gender, Race, and Violence.” <em>Coded Latinx: Latinx Gaming and Game Studies in North America</em>, edited by Regina Mills and Carlos Kelly, University of Arizona Press, forthcoming 2026. <span class="pub-tag" data-rcopy="tagAccepted">Accepted for publication</span></li>
+        <li>“Autobiografía de una María.” <em>De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá</em>, edited by Ángel Mota, Antonila Ortiz Moore, Alejandro Estivill, and Ingrid Berlanga, Bonilla Artigas Editores, 2025.</li>
+      </ul>
+
+      <h3 class="sec-subheading" data-rcopy="subArticles">Articles</h3>
+      <ul class="pub-list">
+        <li>“Los avances de la literatura mexicana a través de la historia.” <em>México Intercultural</em>, vol. 1, no. 2, Sept.–Dec. 2015, pp. 7–8.</li>
+      </ul>
+
+      <h3 class="sec-subheading" data-rcopy="subInProgress">Books in Progress</h3>
+      <ul class="pub-list">
+        <li>Samuels, S. [María Fernanda Guzmán Rodríguez]. <em>Arcángel: Ian</em> (novel, 50%).</li>
+      </ul>
+
+      <h3 class="sec-subheading" data-rcopy="subEdited">Edited Works</h3>
+      <ul class="pub-list">
+        <li>Absalón Peralta, Israel. <em>Entre la cal y el canto: Notas para la historia de San Jerónimo Caleras</em>. Edited by María Fernanda Guzmán, H. Ayuntamiento de Puebla, 2017.</li>
+        <li>Márquez Carrillo, Jesús. <em>Civitas Magna</em>. Edited by María Fernanda Guzmán, Ayuntamiento de Puebla, Gerencia del Centro Histórico y Patrimonio Cultural, 2017.</li>
+        <li>Salazar Andreu, Juan Pablo. <em>Mercurino Arborio Gattinara: gran artífice intelectual de la fundación de la Puebla de los Ángeles</em>. Edited by María Fernanda Guzmán, H. Ayuntamiento de Puebla, 2017.</li>
+        <li>Tirado Villegas, Gloria A. <em>Actores y escenarios de la Revolución Mexicana</em>. Edited by María Fernanda Guzmán, Gerencia del Centro Histórico y Patrimonio Cultural, H. Ayuntamiento de Puebla, 2017.</li>
+      </ul>
+    </section>
+
+    <!-- TEACHING -->
+    <section class="res-section" id="teaching">
+      <h2 class="sec-heading" data-rcopy="secTeaching">Teaching Experience</h2>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2026–2027</span>
+          <div class="cv-entry">
+            <strong data-rcopy="uoftRole">Graduate Teaching Assistant</strong> — University of Toronto
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2021–2022</span>
+          <div class="cv-entry">
+            <strong data-rcopy="ubcRole">Graduate Teaching Assistant</strong> — University of British Columbia
+            <span class="cv-note">Department of French, Hispanic &amp; Italian Studies: SPAN 101 (Fall 2021, Summer 2022), SPAN 102 (Spring 2022), SPAN 201 (Fall 2022).</span>
+            <span class="cv-note">Department of History: HIST 100, <em>What is History?</em> (Fall 2022).</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2018–2020</span>
+          <div class="cv-entry">
+            <strong data-rcopy="prepaRole">High School Teacher</strong> — Prepa Anáhuac, Department of Humanities
+            <span class="cv-note">AP Spanish Literature and Culture (Grade 11) — half of the students obtained a score of 5 on the College Board exam (Scale 1–5); Mexican Literature (Grades 10–11); Universal Literature (Grade 11); Research Methodology (Grades 10–12).</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- AWARDS (NO MONETARY AMOUNTS — kept exclusively in downloadable CV PDF) -->
+    <section class="res-section" id="awards">
+      <h2 class="sec-heading" data-rcopy="secAwards">Grants, Fellowships &amp; Prizes</h2>
+
+      <h3 class="sec-subheading" data-rcopy="subGrants">Grants, Fellowships &amp; Awards</h3>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2026–2030</span>
+          <div class="cv-entry"><strong>Faculty of Arts &amp; Science Top (FAST) Doctoral Fellowship</strong> — University of Toronto</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2026</span>
+          <div class="cv-entry"><strong>Recognition of Excellence Award</strong> — University of Toronto</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2021–2022</span>
+          <div class="cv-entry">
+            <strong>Affiliated Fellowship</strong> — University of British Columbia
+            <span class="cv-note">Jean McDonald Graduate Fellowship · Tina and Morris Wagner Foundation Fellowship · Gertrude Langridge Graduate Scholarship in Humanities</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2020</span>
+          <div class="cv-entry"><strong>Tuition Fee Award &amp; Entrance Scholarship</strong> — University of British Columbia</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2012–2017</span>
+          <div class="cv-entry"><strong>Full Tuition Academic Award</strong> — Universidad de las Américas Puebla</div>
+        </li>
+      </ul>
+
+      <h3 class="sec-subheading" data-rcopy="subPrizes">Prizes &amp; Honours</h3>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2025</span>
+          <div class="cv-entry">Short story “Autobiography of a María” selected for <em>From the Sierra Madre to the Boreal Universe: Presence of Mexican Authors in Canada</em> (Embassy of Mexico in Canada).</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2022</span>
+          <div class="cv-entry"><strong>Teacher Assistant Award</strong> — University of British Columbia.</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2022</span>
+          <div class="cv-entry"><strong>First Creative Poetry Contest Winner</strong> — Dept. of French, Italian &amp; Hispanic Studies, UBC (“Anabel Flores”).</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2018–2020</span>
+          <div class="cv-entry">Talent Land Guadalajara Hackathon Awards (Second Place 2018; Third Place 2019, 2020) · Winner, First Stage of Posible (2018).</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2017</span>
+          <div class="cv-entry"><strong>Cum Laude</strong> — Universidad de las Américas Puebla.</div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- DIGITAL AND PUBLIC HUMANITIES PROJECTS -->
+    <section class="res-section" id="digital-projects">
+      <h2 class="sec-heading" data-rcopy="secDigitalProjects">Digital and Public Humanities Projects</h2>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2025</span>
+          <div class="cv-entry" data-rcopy="dph2025">
+            <strong>“Autobiografía de una María”</strong> — Audio recording.
+            <span class="cv-note"><em>De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá</em>. Published by Embajada de México en Canadá and Asociación Civil Centro Liquidámbar, 2025.</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="year2025Present">2025–Present</span>
+          <div class="cv-entry" data-rcopy="dphTikTok">
+            <strong>TuMaestra</strong> (@tumaestra_) — TikTok.
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="year2021Present">2021–Present</span>
+          <div class="cv-entry" data-rcopy="dphIgTwitch">
+            <strong>TuMaestra</strong> (@tumaestra_) — Instagram &amp; Twitch.
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2018–2021</span>
+          <div class="cv-entry" data-rcopy="dphNoe">
+            <strong>Not Obsolescence Entrepreneurs</strong> — Co-founder (with Ana Cristina Villarreal Toral).
+            <span class="cv-note">Network fostering solutions with academic and social impact in ecology and entrepreneurship; delivered several conferences at Talent Land (2018–2021).</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2020</span>
+          <div class="cv-entry" data-rcopy="dphTekio">
+            <strong>Tekio</strong> — Talent Land Guadalajara at Home Hackathon.
+            <span class="cv-note">Guadalajara, Mexico.</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2019</span>
+          <div class="cv-entry" data-rcopy="dphCavana">
+            <strong>Cavána</strong> — Responsible Production and Consumption Hackathon, Talent Land Guadalajara.
+            <span class="cv-note">Guadalajara, Mexico.</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2018</span>
+          <div class="cv-entry" data-rcopy="dph2Helpers">
+            <strong>2Helpers</strong> — Health Track Hackathon, Talent Land Guadalajara.
+            <span class="cv-note">Guadalajara, Mexico.</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- PROFESSIONAL AND COMMUNITY SERVICE -->
+    <section class="res-section" id="service">
+      <h2 class="sec-heading" data-rcopy="secService">Professional and Community Service</h2>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year">2025</span>
+          <div class="cv-entry" data-rcopy="srvJhsc">
+            <strong>Joint Health &amp; Safety Committee Member</strong> — Learning Disabilities Society.
+            <span class="cv-note">Worker Health &amp; Safety Representative; elected by peers for a two-year term.</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2018–2019</span>
+          <div class="cv-entry" data-rcopy="srvLidera">
+            <strong>Student Advisor</strong> — Premio Lidera (2018, 2019), Preparatoria Anáhuac.
+            <span class="cv-note">Literary Creation category (Grades 10–12).</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2018</span>
+          <div class="cv-entry" data-rcopy="srv2Helpers">
+            <strong>Co-creator, 2Helpers</strong>.
+            <span class="cv-note">Mobile app with games allowing girls from low-income rural areas to share sexual health information with doctors for case management.</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2018</span>
+          <div class="cv-entry" data-rcopy="srvScholarships">
+            <strong>Scholarship Facilitator</strong> — Talent Land Guadalajara &amp; Campus Party 2018.
+            <span class="cv-note">Secured 18 scholarships for Talent Land Guadalajara (16 for computer science students) and 15 for Campus Party 2018 (13 for computer scientists) through Not Obsolescence Entrepreneurs.</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2018–2021</span>
+          <div class="cv-entry" data-rcopy="srvNoe">
+            <strong>Co-founder, Not Obsolescence Entrepreneurs</strong>.
+            <span class="cv-note">See Digital and Public Humanities Projects.</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2018</span>
+          <div class="cv-entry" data-rcopy="srvJudge">
+            <strong>Judge</strong> — Preparatoria Anáhuac México Poetry Contest.
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2017–2019</span>
+          <div class="cv-entry" data-rcopy="srvWiwika">
+            <strong>Business Incubation, Project Wiwika</strong>.
+            <span class="cv-note">Led a team developing a mobile app to help middle- and lower-income Mexicans travel more affordably; project paused due to safety concerns related to cartel violence in Mexico.</span>
+          </div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year">2017</span>
+          <div class="cv-entry" data-rcopy="srvVillas">
+            <strong>Social Service Volunteer</strong> — Villas Juan Pablo A.C.
+            <span class="cv-note">Community outreach and educational activities.</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- DIGITAL HUMANITIES PROFICIENCIES -->
+    <section class="res-section" id="proficiencies">
+      <h2 class="sec-heading" data-rcopy="secProficiencies">Digital Humanities Proficiencies</h2>
+      <ul class="cv-list">
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="profProgrammingLabel">Programming</span>
+          <div class="cv-entry" data-rcopy="profProgrammingVal">HTML (mid-level), CSS (mid-level).</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="profMediaLabel">Media Content</span>
+          <div class="cv-entry" data-rcopy="profMediaVal">Instagram, Facebook, TikTok, and YouTube.</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="profStreamingLabel">Streaming</span>
+          <div class="cv-entry" data-rcopy="profStreamingVal">Streamlabs, OBS Studio, Twitch, VTube Studio.</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="profDesignLabel">Design &amp; Media</span>
+          <div class="cv-entry" data-rcopy="profDesignVal">Photoshop, Sketchbook Pro, CapCut, Clip Studio, Subtitle Edit.</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="profPublishingLabel">Publishing</span>
+          <div class="cv-entry" data-rcopy="profPublishingVal">WordPress.</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="profToolsLabel">Productivity</span>
+          <div class="cv-entry" data-rcopy="profToolsVal">Asana, Google Suite, MS Office Suite.</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="profEduLabel">Educational</span>
+          <div class="cv-entry" data-rcopy="profEduVal">Teachworks.</div>
+        </li>
+        <li class="cv-row">
+          <span class="cv-year" data-rcopy="profCommLabel">Communication</span>
+          <div class="cv-entry" data-rcopy="profCommVal">Discord.</div>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- Clean Link Footer matching index.html -->
+  <footer class="site-footer">
+    <span>&copy; 2026 María F. Guzmán</span>
+    <nav class="footer-links" aria-label="External links">
+      <a href="https://www.spanport.utoronto.ca/people/directories/graduate-students/maria-fernanda-guzman-rodriguez" target="_blank" rel="noopener noreferrer">University of Toronto</a>
+      <span class="footer-dot" aria-hidden="true">&middot;</span>
+      <a href="https://textofilia.mx/pages/autor/s-samuels" target="_blank" rel="noopener noreferrer">Arcángel</a>
+      <span class="footer-dot" aria-hidden="true">&middot;</span>
+      <a href="https://www.instagram.com/tumaestra_/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <span class="footer-dot" aria-hidden="true">&middot;</span>
+      <a href="https://www.twitch.tv/tumaestra_" target="_blank" rel="noopener noreferrer">Twitch</a>
+      <span class="footer-dot" aria-hidden="true">&middot;</span>
+      <a href="contact.html" data-rcopy="footerContact">Contact</a>
+    </nav>
+  </footer>
+
+  <!-- Exact original AcademicRex + tiny thin-line graduation cap & ruler -->
+  <div class="rex-widget" id="rex-widget">
+    <button class="rex-btn" type="button" id="rex-btn" aria-label="AcademicRex — click for marginalia note" aria-expanded="false" aria-controls="rex-note">
+      <svg class="rex-svg" viewBox="0 0 42 38" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g transform="translate(3,9)">
+          <path class="rex-tail" d="M22.8 14.2 C27.2 14.8 31.8 13.4 34.4 10.6 C32 15.2 28.2 17.8 22.8 18.4" />
+          <path d="M13 11.5 C17.5 13 21.5 14 23 14.2 L23 18.4 C19 19.6 15.2 19.5 12.8 18 C11.4 16.5 11.4 13.8 13 11.5 Z" />
+          <path d="M21 18.4 L20.2 26.2 L17.6 26.2" />
+          <path d="M15.2 18.6 L14.4 26.2 L11.8 26.2" />
+          <path d="M12.2 14.8 L9.2 16.2" />
+          <path d="M12.8 15.8 L10.2 17.4" />
+          <g class="rex-head" id="rex-head">
+            <path d="M13.2 11.4 C13.5 7.4 10.6 5.6 7.4 6.0 L2.6 7.4 L2.8 9.6 L7.6 10.2 L3.4 11.2 L4.8 12.4 L11.4 12.2" />
+            <circle class="rex-eye" cx="8.2" cy="8.1" r="0.85" fill="currentColor" stroke="none" />
+            <!-- Clean graduation cap seated clearly above the Rex's head (no ruler) -->
+            <path d="M1.8 3.2 L8.8 -0.2 L15.8 3.2 L8.8 6.0 Z" stroke-width="1.15" fill="rgba(235, 208, 140, 0.20)" />
+            <path d="M5.6 4.7 L5.6 6.2 Q8.8 7.0 11.8 6.0 L11.8 4.6" stroke-width="1.0" />
+            <path d="M15.8 3.2 L16.5 8.2" stroke-width="1.0" />
+            <circle cx="16.5" cy="8.6" r="0.85" fill="currentColor" stroke="none" />
+          </g>
+        </g>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Editorial Marginalia Note -->
+  <div class="rex-note" id="rex-note" role="dialog" aria-label="AcademicRex marginalia note">
+    <div class="rex-note-head">
+      <span class="rex-note-title">AcademicRex</span>
+      <button class="rex-note-close" type="button" id="rex-note-close" aria-label="Close note">&times;</button>
+    </div>
+    <p class="rex-note-text" id="rex-note-text"></p>
+  </div>
+
+  <!-- Quiet right-edge section rail -->
+  <nav class="res-progress-rail" aria-label="Quick section jump">
+    <a href="#about" class="res-rail-dot is-current" data-label="About" data-rlabel="navAbout" aria-label="About"></a>
+    <a href="#interests" class="res-rail-dot" data-label="Interests" data-rlabel="subInterests" aria-label="Research Interests"></a>
+    <a href="#research" class="res-rail-dot" data-label="Research &amp; Education" data-rlabel="navResearch" aria-label="Research &amp; Education"></a>
+    <a href="#publications" class="res-rail-dot" data-label="Publications" data-rlabel="navPublications" aria-label="Publications"></a>
+    <a href="#teaching" class="res-rail-dot" data-label="Teaching" data-rlabel="navTeaching" aria-label="Teaching"></a>
+    <a href="#awards" class="res-rail-dot" data-label="Awards" data-rlabel="navAwards" aria-label="Awards"></a>
+    <a href="#digital-projects" class="res-rail-dot" data-label="Projects" data-rlabel="navDigitalProjects" aria-label="Projects"></a>
+    <a href="#service" class="res-rail-dot" data-label="Service" data-rlabel="navService" aria-label="Service"></a>
+    <a href="#proficiencies" class="res-rail-dot" data-label="Digital Humanities" data-rlabel="navProficiencies" aria-label="Digital Humanities"></a>
+  </nav>
+
+  <!-- Minimal Back-to-Top button -->
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+    <span aria-hidden="true">↑</span>
+    <span data-rcopy="backToTop">Top</span>
+  </button>
+
+  <script src="js/sky.js?v=29"></script>
+  <script src="js/research.js?v=29"></script>
+</body>
+</html>

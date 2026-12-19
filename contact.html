@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — María F. Guzmán</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/research.css" />
+</head>
+<body>
+  <div class="sky-backdrop" aria-hidden="true"></div>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <header class="site-header" id="site-header">
+    <a href="index.html" class="back-link" data-rcopy="backHome">← Back to Archive</a>
+    <div class="nav-right">
+      <button class="lang-btn" type="button" id="lang-toggle" aria-label="Switch language between English and Spanish">
+        <span class="lang-active" id="lang-en">EN</span>
+        <span class="lang-divider">|</span>
+        <span id="lang-es">ES</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="research-shell">
+    <section class="res-hero">
+      <p class="res-eyebrow" data-rcopy="eyebrow">Write a note</p>
+      <h1 class="res-title" data-rcopy="title">Contact</h1>
+      <p class="res-subtitle" data-rcopy="subtitle">Academic inquiries, literary collaborations, or streaming messages—choose the world below and write your note.</p>
+    </section>
+
+    <section class="contact-layout">
+      <!-- Clean open-sky contact form (no box borders) -->
+      <form class="contact-form" id="contact-form" action="https://api.web3forms.com/submit" method="POST">
+        <!-- Web3Forms configuration: replace YOUR_WEB3FORMS_ACCESS_KEY with your real key -->
+        <input type="hidden" name="access_key" id="web3forms-key" value="YOUR_WEB3FORMS_ACCESS_KEY" />
+        <input type="hidden" name="from_name" value="mariafguzman.com" />
+        <!-- Anti-spam honeypot field (kept hidden from visitors) -->
+        <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off" />
+        <div class="field-group">
+          <label class="field-label" for="contact-topic" data-rcopy="labelTopic">World / Subject</label>
+          <select class="field-select" id="contact-topic" name="topic">
+            <option value="research" data-rcopy="optResearch">Research &amp; Academia</option>
+            <option value="literary" data-rcopy="optLiterary">S. Samuels / Literary</option>
+            <option value="digital" data-rcopy="optDigital">TuMaestra_ / Streaming</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="contact-name" data-rcopy="labelName">Your name</label>
+          <input class="field-input" id="contact-name" name="name" type="text" required placeholder="Your name or affiliation" data-rph="phName" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="contact-email" data-rcopy="labelEmail">Your email</label>
+          <input class="field-input" id="contact-email" name="email" type="email" required placeholder="you@example.com" data-rph="phEmail" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="contact-message" data-rcopy="labelMessage">Message</label>
+          <textarea class="field-textarea" id="contact-message" name="message" required placeholder="Write your message here..." data-rph="phMessage"></textarea>
+        </div>
+
+        <button type="submit" class="contact-submit" id="contact-submit" data-rcopy="submitBtn">Send message →</button>
+        <p class="contact-feedback" id="contact-feedback" aria-live="polite"></p>
+      </form>
+
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2026 María F. Guzmán</span>
+    <nav class="footer-links" aria-label="External links">
+      <a href="https://www.spanport.utoronto.ca/people/directories/graduate-students/maria-fernanda-guzman-rodriguez" target="_blank" rel="noopener noreferrer">University of Toronto</a>
+      <span class="footer-dot" aria-hidden="true">&middot;</span>
+      <a href="https://textofilia.mx/pages/autor/s-samuels" target="_blank" rel="noopener noreferrer">Arcángel</a>
+      <span class="footer-dot" aria-hidden="true">&middot;</span>
+      <a href="https://www.instagram.com/tumaestra_/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <span class="footer-dot" aria-hidden="true">&middot;</span>
+      <a href="https://www.twitch.tv/tumaestra_" target="_blank" rel="noopener noreferrer">Twitch</a>
+      <span class="footer-dot" aria-hidden="true">&middot;</span>
+      <a href="contact.html" data-rcopy="footerContact" style="color: var(--gold);">Contact</a>
+    </nav>
+  </footer>
+
+  <!-- Same AcademicRex -->
+  <div class="rex-widget" id="rex-widget">
+    <button class="rex-btn" type="button" id="rex-btn" aria-label="AcademicRex — click for marginalia note" aria-expanded="false" aria-controls="rex-note">
+      <svg class="rex-svg" viewBox="0 0 40 36" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g transform="translate(3,7)">
+          <path class="rex-tail" d="M22.8 14.2 C27.2 14.8 31.8 13.4 34.4 10.6 C32 15.2 28.2 17.8 22.8 18.4" />
+          <path d="M13 11.5 C17.5 13 21.5 14 23 14.2 L23 18.4 C19 19.6 15.2 19.5 12.8 18 C11.4 16.5 11.4 13.8 13 11.5 Z" />
+          <path d="M21 18.4 L20.2 26.2 L17.6 26.2" />
+          <path d="M15.2 18.6 L14.4 26.2 L11.8 26.2" />
+          <!-- Hand holding a tiny envelope -->
+          <path d="M12.2 14.8 L9.6 15.8" />
+          <path d="M12.8 15.9 L10.2 16.9" />
+          <g transform="translate(1.8, 13.6) rotate(-10)">
+            <rect x="0" y="0" width="7.4" height="5.2" rx="0.6" stroke-width="1.1" fill="rgba(235, 208, 140, 0.14)" />
+            <path d="M0.3 0.4 L3.7 3.0 L7.1 0.4" stroke-width="0.95" />
+          </g>
+          <g class="rex-head" id="rex-head">
+            <path d="M13.2 11.4 C13.5 7.4 10.6 5.6 7.4 6.0 L2.6 7.4 L2.8 9.6 L7.6 10.2 L3.4 11.2 L4.8 12.4 L11.4 12.2" />
+            <circle class="rex-eye" cx="8.2" cy="8.1" r="0.85" fill="currentColor" stroke="none" />
+          </g>
+        </g>
+      </svg>
+    </button>
+  </div>
+
+  <div class="rex-note" id="rex-note" role="dialog" aria-label="AcademicRex marginalia note">
+    <div class="rex-note-head">
+      <span class="rex-note-title">AcademicRex</span>
+      <button class="rex-note-close" type="button" id="rex-note-close" aria-label="Close note">&times;</button>
+    </div>
+    <p class="rex-note-text" id="rex-note-text"></p>
+  </div>
+
+  <script src="js/sky.js?v=30"></script>
+  <script src="js/contact.js?v=30"></script>
+</body>
+</html>
