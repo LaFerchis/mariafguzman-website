@@ -21,7 +21,7 @@
     en: {
       pageTitle: 'Literary Wing — S. Samuels',
       backHome: '← Home',
-      identity: 'S. Samuels · Literary Worlds & Creative Writing',
+      identity: 'Literary Worlds & Creative Writing',
       lead: 'I write from the worlds I have imagined and the places that have shaped me. Some have been with me for as long as I can remember; others have emerged through memory, through the stories I have heard, and through those I am still trying to tell.',
       navWing: 'Literary Wing',
       navArcangel: 'Archangel: The Chosen Children',
@@ -48,7 +48,7 @@
       saga1Status: 'Published · 2019',
       saga1Title: 'Arcángel: Los niños elegidos',
       saga1Note: 'The first novel in the saga introduces Laia, Ian, and the other chosen children, along with their encounters with their celestial protectors.',
-      saga2Status: 'Currently being written',
+      saga2Status: 'In progress',
       saga2Title: 'Arcángel: Ian',
       saga2Note: 'The saga’s first prequel follows Ian through his childhood and youth, exploring his relationships and the experiences that preceded the events of The Chosen Children.',
       saga3Status: 'Planned · Writing not yet started',
@@ -60,11 +60,11 @@
       saga5Status: 'Planned · Writing not yet started',
       saga5Title: 'Archangel: Title to be announced',
       saga5Note: 'The final volume of the saga.',
-      ianStatus: 'Currently being written',
+      ianStatus: 'In progress',
       ianTitle: 'Archangel: <em>Ian</em>',
       ianP1: 'Long before his name was remembered throughout Heaven, Ian was a child without a name and without a place he could call his own.',
       ianP2: 'Archangel: Ian returns to his earliest years, following his growth in a world governed by laws, hierarchies, and expectations he cannot always understand or meet. Through his childhood and youth, his encounters with other celestial beings, and the relationships he forms, the novel explores a life far more extensive than the story for which he will one day be remembered.',
-      ianP3: 'The second novel in the saga. Currently being written.',
+      ianP3: 'The second novel in the saga. Currently in progress.',
       wattpadBtn: 'Read on Wattpad →',
       secAuthor: 'About S. Samuels',
       authorP1: 'Archangel has been part of my life since I was ten years old. I have grown alongside its characters, while their stories have taken on new dimensions and become intertwined in ways I could never have imagined. It is an intimate world, shaped throughout different stages of my life, in which I also recognize my own history as a writer and as a subject.',
@@ -79,6 +79,7 @@
       other3Title: 'Creative Projects in Development',
       other3Body: 'Through poetry, autoethnographic fiction, and experimental writing, I explore the relationships between memory, territory, and different forms of existence. My projects draw on family histories and oral narratives, experiences of resistance, and questions of gender, race, and justice, engaging with Indigenous and multispecies perspectives that open up ways of thinking about coexistence beyond the boundaries of the human.',
       footerContact: 'Contact',
+      footerCredit: '© 2027 S. Samuels · Conceived, designed &amp; handcrafted by the author',
       rexNotes: [
         'Welcome to Literary Wing—where feathers drift quietly and every book guards its own sky.',
         'Archangel began when its author was ten years old and has grown alongside her for many years.',
@@ -89,7 +90,7 @@
     es: {
       pageTitle: 'Literary Wing — S. Samuels',
       backHome: '← Inicio',
-      identity: 'S. Samuels · Universo literario y escritura creativa',
+      identity: 'Universo literario y escritura creativa',
       lead: 'Escribo desde los mundos que he imaginado y los lugares que me han formado. Algunos nacieron conmigo; otros han ido apareciendo en la memoria, en las historias que escuché y en las que todavía intento contar.',
       navWing: 'Literary Wing',
       navArcangel: 'Arcángel: Los niños elegidos',
@@ -116,7 +117,7 @@
       saga1Status: 'Publicado · 2019',
       saga1Title: 'Arcángel: Los niños elegidos',
       saga1Note: 'Primera novela de la saga. Presenta a Laia, Ian y los demás niños elegidos, así como el encuentro con sus protectores celestiales.',
-      saga2Status: 'En escritura',
+      saga2Status: 'En progreso',
       saga2Title: 'Arcángel: Ian',
       saga2Note: 'Primera precuela de la saga. Recorre la infancia y juventud de Ian, sus relaciones y las experiencias que precedieron a los acontecimientos de Los niños elegidos.',
       saga3Status: 'Planeado · Escritura no iniciada',
@@ -128,11 +129,11 @@
       saga5Status: 'Planeado · Escritura no iniciada',
       saga5Title: 'Arcángel: Título por definir',
       saga5Note: 'Volumen final de la saga.',
-      ianStatus: 'En escritura',
+      ianStatus: 'En progreso',
       ianTitle: 'Arcángel: <em>Ian</em>',
       ianP1: 'Mucho antes de que su nombre fuera recordado por todo el Cielo, Ian fue un niño sin nombre y sin un lugar que pudiera llamar suyo.',
       ianP2: 'Arcángel: Ian regresa a sus primeros años y sigue su crecimiento en un mundo regido por leyes, jerarquías y expectativas que no siempre consigue comprender ni cumplir. A través de su infancia y juventud, sus encuentros con otros seres celestiales y las relaciones que construye, la novela recorre una vida mucho más extensa que la historia por la que llegará a ser conocido.',
-      ianP3: 'Segunda novela de la saga. Actualmente en escritura.',
+      ianP3: 'Segunda novela de la saga. Actualmente en progreso.',
       wattpadBtn: 'Leer en Wattpad →',
       secAuthor: 'Sobre S. Samuels',
       authorP1: 'Arcángel forma parte de mi vida desde que tenía diez años. He crecido junto a sus personajes, mientras sus historias adquirían nuevas dimensiones y comenzaban a entrelazarse de maneras que nunca había imaginado. Es un universo íntimo, construido a lo largo de distintas etapas de mi vida, en el que también reconozco mi propia historia como escritora y como sujeto.',
@@ -147,6 +148,7 @@
       other3Title: 'Proyectos creativos en desarrollo',
       other3Body: 'A través de la poesía, la ficción autoetnográfica y la escritura experimental, exploro las relaciones entre memoria, territorio y distintas formas de existencia. Mis proyectos recuperan historias familiares y orales, experiencias de resistencia y cuestiones de género, raza y justicia, en diálogo con perspectivas indígenas y multiespecie que permiten pensar la convivencia más allá de los límites de lo humano.',
       footerContact: 'Contacto',
+      footerCredit: '© 2027 S. Samuels · Concebido, diseñado y tejido a mano por la autora',
       rexNotes: [
         'Bienvenido a Literary Wing, donde flotan las plumas y cada historia guarda su propio cielo.',
         'Arcángel nació cuando su autora tenía diez años y ha crecido con ella durante muchos años.',
@@ -227,7 +229,19 @@
       a.classList.toggle('is-current', a.getAttribute('href') === `#${currentId}`);
     });
 
-    // Progressive reading glow for Roman numerals I -> V as the reader scrolls through the saga
+    // Progressive left-to-right golden fill for section divider lines as the reader scrolls down
+    const goldDividers = document.querySelectorAll('.lit-hero, .lit-subnav, .res-section:not(:last-of-type)');
+    const vhLine = (window.innerHeight || 800) * 0.86;
+    goldDividers.forEach(sec => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.bottom <= vhLine) {
+        sec.classList.add('is-gold-lit');
+      } else if (rect.bottom > (window.innerHeight || 800) + 60) {
+        sec.classList.remove('is-gold-lit');
+      }
+    });
+
+        // Progressive reading glow for Roman numerals I -> V as the reader scrolls through the saga
     const sagaSteps = document.querySelectorAll('.saga-step');
     if (sagaSteps.length) {
       const vh = window.innerHeight || 800;

@@ -98,6 +98,7 @@
   const SKY_MODE = document.body.dataset.sky || 'default';
   const IS_RESEARCH_SKY = SKY_MODE === 'research';
   const IS_LITERARY_SKY = SKY_MODE === 'literary';
+  const IS_CONTACT_SKY = SKY_MODE === 'contact';
   const SHOW_RESEARCH_GAMEPAD = true;
   
   const STAR_PALETTE = [
@@ -112,74 +113,94 @@
   const SPARK_GLYPHS = ['\u2726', '\u00b7', '\u00a7', '\u2014'];
   const SPARK_COLORS = ['#eef4ff', '#ebd08c', '#e8b8cb', '#c7bef5', '#9fd9e0'];
   
-  // Balanced 4-Quadrant Sky Emblems (with dainty scaled-down GBA)
+  // Balanced Sky Emblems (spread naturally across the sky, dimming behind text)
   const EMBLEM_SEEDS = [
-    { type: 'feather', nx: 0.12, ny: 0.22, gold: true,  scale: 1.00, angle: -0.42 },
-    { type: 'feather', nx: 0.14, ny: 0.68, gold: false, scale: 0.94, angle:  0.34 },
-    { type: 'feather', nx: 0.74, ny: 0.28, gold: false, scale: 0.92, angle:  0.26 },
-    { type: 'feather', nx: 0.87, ny: 0.58, gold: true,  scale: 0.98, angle: -0.48 },
+    { type: 'feather', nx: 0.14, ny: 0.21, gold: true,  scale: 1.00, angle: -0.42 },
+    { type: 'feather', nx: 0.22, ny: 0.67, gold: false, scale: 0.94, angle:  0.34 },
+    { type: 'feather', nx: 0.72, ny: 0.27, gold: false, scale: 0.92, angle:  0.26 },
+    { type: 'feather', nx: 0.84, ny: 0.57, gold: true,  scale: 0.98, angle: -0.48 },
     { type: 'gamepad', nx: 0.78, ny: 0.16, gold: true,  scale: 0.94, angle:  0.06 },
-    { type: 'gamepad', nx: 0.68, ny: 0.80, gold: true,  scale: 0.92, angle: -0.06 },
-    { type: 'gba',     nx: 0.12, ny: 0.82, gold: true,  scale: 0.92, angle: -0.05 },
-    { type: 'section', nx: 0.34, ny: 0.16, gold: true,  scale: 1.08, angle:  0.00 },
-    { type: 'section', nx: 0.84, ny: 0.76, gold: true,  scale: 1.06, angle:  0.00 }
+    { type: 'gamepad', nx: 0.66, ny: 0.80, gold: true,  scale: 0.92, angle: -0.06 },
+    { type: 'gba',     nx: 0.15, ny: 0.82, gold: true,  scale: 0.92, angle: -0.05 },
+    { type: 'section', nx: 0.36, ny: 0.17, gold: true,  scale: 1.08, angle:  0.00 },
+    { type: 'section', nx: 0.80, ny: 0.75, gold: true,  scale: 1.06, angle:  0.00 }
   ];
 
-  // Research Conservatory custom sky seeds
+  // Research Conservatory custom sky seeds (more naturally spread)
   const EMBLEM_SEEDS_RESEARCH = [
-    { type: 'voluta',       nx: 0.09, ny: 0.18, gold: true,  scale: 1.00, angle: -0.08 },
-    { type: 'quetzalhead',  nx: 0.88, ny: 0.19, gold: true,  scale: 1.00, angle: -0.04 },
-    { type: 'pyramid',      nx: 0.08, ny: 0.35, gold: true,  scale: 0.92, angle:  0.00 },
-    { type: 'elote',        nx: 0.89, ny: 0.56, gold: false, scale: 0.96, angle:  0.22 },
-    { type: 'volcano',      nx: 0.09, ny: 0.76, gold: true,  scale: 1.02, angle:  0.00 },
-    { type: 'cordillera',   nx: 0.87, ny: 0.76, gold: true,  scale: 0.94, angle:  0.00 },
-    { type: 'feather',      nx: 0.76, ny: 0.89, gold: true,  scale: 0.86, angle: -0.42 },
-    { type: 'gamepad',      nx: 0.89, ny: 0.39, gold: true,  scale: 0.84, angle:  0.06 }
+    { type: 'voluta',       nx: 0.14, ny: 0.18, gold: true,  scale: 1.00, angle: -0.08 },
+    { type: 'quetzalhead',  nx: 0.84, ny: 0.19, gold: true,  scale: 1.00, angle: -0.04 },
+    { type: 'pyramid',      nx: 0.10, ny: 0.37, gold: true,  scale: 0.92, angle:  0.00 },
+    { type: 'elote',        nx: 0.82, ny: 0.56, gold: false, scale: 0.96, angle:  0.22 },
+    { type: 'volcano',      nx: 0.16, ny: 0.76, gold: true,  scale: 1.02, angle:  0.00 },
+    { type: 'cordillera',   nx: 0.85, ny: 0.76, gold: true,  scale: 0.94, angle:  0.00 },
+    { type: 'feather',      nx: 0.70, ny: 0.89, gold: true,  scale: 0.86, angle: -0.42 },
+    { type: 'gamepad',      nx: 0.88, ny: 0.38, gold: true,  scale: 0.84, angle:  0.06 }
   ];
   const EMBLEM_SEEDS_RESEARCH_MOBILE = [
-    { type: 'voluta',       nx: 0.11, ny: 0.14, gold: true,  scale: 0.78, angle: -0.08 },
-    { type: 'quetzalhead',  nx: 0.88, ny: 0.17, gold: true,  scale: 0.78, angle: -0.04 },
-    { type: 'pyramid',      nx: 0.12, ny: 0.34, gold: true,  scale: 0.74, angle:  0.00 },
-    { type: 'gamepad',      nx: 0.89, ny: 0.42, gold: true,  scale: 0.72, angle:  0.06 },
-    { type: 'elote',        nx: 0.88, ny: 0.62, gold: false, scale: 0.74, angle:  0.20 },
-    { type: 'volcano',      nx: 0.12, ny: 0.74, gold: true,  scale: 0.78, angle:  0.00 },
-    { type: 'cordillera',   nx: 0.85, ny: 0.82, gold: true,  scale: 0.74, angle:  0.00 },
-    { type: 'feather',      nx: 0.18, ny: 0.90, gold: true,  scale: 0.70, angle: -0.40 }
+    { type: 'voluta',       nx: 0.15, ny: 0.14, gold: true,  scale: 0.76, angle: -0.08 },
+    { type: 'quetzalhead',  nx: 0.84, ny: 0.18, gold: true,  scale: 0.76, angle: -0.04 },
+    { type: 'pyramid',      nx: 0.14, ny: 0.35, gold: true,  scale: 0.72, angle:  0.00 },
+    { type: 'gamepad',      nx: 0.86, ny: 0.43, gold: true,  scale: 0.70, angle:  0.06 },
+    { type: 'elote',        nx: 0.82, ny: 0.62, gold: false, scale: 0.72, angle:  0.20 },
+    { type: 'volcano',      nx: 0.16, ny: 0.74, gold: true,  scale: 0.76, angle:  0.00 },
+    { type: 'cordillera',   nx: 0.82, ny: 0.83, gold: true,  scale: 0.72, angle:  0.00 },
+    { type: 'feather',      nx: 0.24, ny: 0.90, gold: true,  scale: 0.68, angle: -0.40 }
   ];
 
-
-  // Literary Wing custom sky seeds: 5 feather styles, 4 archangel wing designs, golden clouds & twin rings
+  // Literary Wing custom sky seeds (spread across sky, always dimming politely behind text)
   const EMBLEM_SEEDS_LITERARY = [
-    { type: 'featherPlume',         nx: 0.07, ny: 0.12, gold: true,  scale: 0.94, angle: -0.35 },
-    { type: 'archangelWingsWide',   nx: 0.90, ny: 0.14, gold: false, scale: 0.98, angle:  0.04 },
-    { type: 'goldCloud',            nx: 0.10, ny: 0.26, gold: true,  scale: 0.84, angle:  0.00 },
-    { type: 'seraphWingsTall',      nx: 0.91, ny: 0.30, gold: true,  scale: 0.92, angle: -0.04 },
-    { type: 'featherDown',          nx: 0.06, ny: 0.41, gold: false, scale: 0.88, angle:  0.24 },
-    { type: 'twinRings',            nx: 0.91, ny: 0.46, gold: true,  scale: 0.94, angle: -0.10 },
-    { type: 'archangelWings',       nx: 0.08, ny: 0.56, gold: true,  scale: 0.90, angle:  0.05 },
-    { type: 'goldCloud',            nx: 0.89, ny: 0.62, gold: true,  scale: 0.80, angle:  0.00 },
-    { type: 'archangelWingsFolded', nx: 0.08, ny: 0.74, gold: false, scale: 0.88, angle: -0.04 },
-    { type: 'featherCurve',         nx: 0.90, ny: 0.77, gold: false, scale: 0.92, angle:  0.38 },
-    { type: 'twinRings',            nx: 0.08, ny: 0.89, gold: true,  scale: 0.84, angle:  0.12 },
-    { type: 'featherSlender',       nx: 0.86, ny: 0.91, gold: true,  scale: 0.90, angle: -0.42 },
-    { type: 'seraphWingsTall',      nx: 0.14, ny: 0.95, gold: true,  scale: 0.78, angle:  0.03 }
+    { type: 'featherPlume',         nx: 0.14, ny: 0.12, gold: true,  scale: 0.94, angle: -0.35 },
+    { type: 'archangelWingsWide',   nx: 0.84, ny: 0.14, gold: false, scale: 0.98, angle:  0.04 },
+    { type: 'goldCloud',            nx: 0.22, ny: 0.26, gold: true,  scale: 0.84, angle:  0.00 },
+    { type: 'seraphWingsTall',      nx: 0.89, ny: 0.31, gold: true,  scale: 0.92, angle: -0.04 },
+    { type: 'featherDown',          nx: 0.10, ny: 0.42, gold: false, scale: 0.88, angle:  0.24 },
+    { type: 'twinRings',            nx: 0.79, ny: 0.47, gold: true,  scale: 0.94, angle: -0.10 },
+    { type: 'archangelWings',       nx: 0.18, ny: 0.57, gold: true,  scale: 0.90, angle:  0.05 },
+    { type: 'goldCloud',            nx: 0.87, ny: 0.63, gold: true,  scale: 0.80, angle:  0.00 },
+    { type: 'archangelWingsFolded', nx: 0.11, ny: 0.74, gold: false, scale: 0.88, angle: -0.04 },
+    { type: 'featherCurve',         nx: 0.76, ny: 0.78, gold: false, scale: 0.92, angle:  0.38 },
+    { type: 'twinRings',            nx: 0.20, ny: 0.88, gold: true,  scale: 0.84, angle:  0.12 },
+    { type: 'featherSlender',       nx: 0.86, ny: 0.90, gold: true,  scale: 0.90, angle: -0.42 },
+    { type: 'seraphWingsTall',      nx: 0.30, ny: 0.93, gold: true,  scale: 0.78, angle:  0.03 }
   ];
   const EMBLEM_SEEDS_LITERARY_MOBILE = [
-    { type: 'featherPlume',         nx: 0.09, ny: 0.13, gold: true,  scale: 0.68, angle: -0.32 },
-    { type: 'archangelWingsWide',   nx: 0.89, ny: 0.18, gold: false, scale: 0.72, angle:  0.04 },
-    { type: 'goldCloud',            nx: 0.10, ny: 0.35, gold: true,  scale: 0.60, angle:  0.00 },
-    { type: 'twinRings',            nx: 0.90, ny: 0.48, gold: true,  scale: 0.70, angle: -0.08 },
-    { type: 'seraphWingsTall',      nx: 0.10, ny: 0.64, gold: true,  scale: 0.68, angle: -0.03 },
-    { type: 'archangelWingsFolded', nx: 0.89, ny: 0.78, gold: false, scale: 0.64, angle:  0.03 },
-    { type: 'featherCurve',         nx: 0.13, ny: 0.90, gold: true,  scale: 0.66, angle:  0.22 }
+    { type: 'featherPlume',         nx: 0.15, ny: 0.13, gold: true,  scale: 0.66, angle: -0.32 },
+    { type: 'archangelWingsWide',   nx: 0.84, ny: 0.18, gold: false, scale: 0.70, angle:  0.04 },
+    { type: 'goldCloud',            nx: 0.18, ny: 0.35, gold: true,  scale: 0.58, angle:  0.00 },
+    { type: 'twinRings',            nx: 0.86, ny: 0.48, gold: true,  scale: 0.68, angle: -0.08 },
+    { type: 'seraphWingsTall',      nx: 0.14, ny: 0.64, gold: true,  scale: 0.66, angle: -0.03 },
+    { type: 'archangelWingsFolded', nx: 0.84, ny: 0.78, gold: false, scale: 0.62, angle:  0.03 },
+    { type: 'featherCurve',         nx: 0.24, ny: 0.90, gold: true,  scale: 0.64, angle:  0.22 }
   ];
 
-  // Lighter mobile layout (<= 720px): 4 well-spaced emblems near edges, scaled down
+  // Contact page custom sky seeds: sealed letters, working typewriter, ink & quill, feathers & vintage mailbox
+  const EMBLEM_SEEDS_CONTACT = [
+    { type: 'letter',       nx: 0.15, ny: 0.17, gold: true,  scale: 1.02, angle: -0.14 },
+    { type: 'typewriter',   nx: 0.82, ny: 0.22, gold: true,  scale: 1.04, angle:  0.02 },
+    { type: 'inkQuill',     nx: 0.12, ny: 0.44, gold: true,  scale: 0.98, angle: -0.05 },
+    { type: 'letter',       nx: 0.88, ny: 0.46, gold: false, scale: 0.94, angle:  0.16 },
+    { type: 'mailbox',      nx: 0.78, ny: 0.70, gold: true,  scale: 1.02, angle: -0.03 },
+    { type: 'feather',      nx: 0.18, ny: 0.72, gold: false, scale: 0.96, angle:  0.30 },
+    { type: 'letter',       nx: 0.30, ny: 0.86, gold: true,  scale: 0.88, angle: -0.08 },
+    { type: 'featherPlume', nx: 0.86, ny: 0.86, gold: true,  scale: 0.92, angle: -0.36 },
+    { type: 'typewriter',   nx: 0.14, ny: 0.90, gold: false, scale: 0.84, angle: -0.02 }
+  ];
+  const EMBLEM_SEEDS_CONTACT_MOBILE = [
+    { type: 'letter',       nx: 0.16, ny: 0.15, gold: true,  scale: 0.76, angle: -0.12 },
+    { type: 'typewriter',   nx: 0.84, ny: 0.21, gold: true,  scale: 0.78, angle:  0.02 },
+    { type: 'inkQuill',     nx: 0.14, ny: 0.48, gold: true,  scale: 0.74, angle: -0.04 },
+    { type: 'mailbox',      nx: 0.85, ny: 0.62, gold: true,  scale: 0.78, angle: -0.02 },
+    { type: 'feather',      nx: 0.18, ny: 0.80, gold: false, scale: 0.74, angle:  0.28 },
+    { type: 'letter',       nx: 0.82, ny: 0.86, gold: true,  scale: 0.72, angle:  0.14 }
+  ];
+
+  // Lighter mobile layout (<= 720px): 4 well-spaced emblems, scaled down
   const EMBLEM_SEEDS_MOBILE = [
-    { type: 'feather', nx: 0.14, ny: 0.18, gold: true,  scale: 0.78, angle: -0.42 },
-    { type: 'gamepad', nx: 0.85, ny: 0.22, gold: true,  scale: 0.76, angle:  0.06 },
-    { type: 'gba',     nx: 0.15, ny: 0.84, gold: true,  scale: 0.76, angle: -0.05 },
-    { type: 'section', nx: 0.86, ny: 0.76, gold: true,  scale: 0.82, angle:  0.00 }
+    { type: 'feather', nx: 0.18, ny: 0.18, gold: true,  scale: 0.78, angle: -0.42 },
+    { type: 'gamepad', nx: 0.82, ny: 0.22, gold: true,  scale: 0.76, angle:  0.06 },
+    { type: 'gba',     nx: 0.19, ny: 0.84, gold: true,  scale: 0.76, angle: -0.05 },
+    { type: 'section', nx: 0.83, ny: 0.76, gold: true,  scale: 0.82, angle:  0.00 }
   ];
   
   // Small silent 4-point guiding star on mid-left horizon
@@ -208,12 +229,17 @@
     { dx:  26, dy:  48, phase: 4.6, scale: 0.62 }
   ];
   const ptero = { progress: 0.14, duration: 50, wingPhase: 0, dipOffset: 0, dipVel: 0 };
-  // Occasional gently drifting falling feathers for Literary Wing
+  // Gently drifting falling feathers & small angel wings for Literary Wing
   const fallingFeathers = [
-    { progress: 0.12, duration: 28, laneX: 0.22, swayAmp: 34, swayFreq: 0.65, phase: 0.4, scale: 0.82, kind: 'plume',   gold: true  },
-    { progress: 0.56, duration: 34, laneX: 0.76, swayAmp: 42, swayFreq: 0.52, phase: 2.1, scale: 0.74, kind: 'curve',   gold: false },
-    { progress: 0.88, duration: 31, laneX: 0.48, swayAmp: 28, swayFreq: 0.72, phase: 4.3, scale: 0.68, kind: 'slender', gold: true  }
+    { progress: 0.08, duration: 26, laneX: 0.18, swayAmp: 34, swayFreq: 0.65, phase: 0.4, scale: 0.82, kind: 'plume',      gold: true  },
+    { progress: 0.24, duration: 34, laneX: 0.78, swayAmp: 40, swayFreq: 0.48, phase: 1.7, scale: 0.56, kind: 'wingsOpen',  gold: false },
+    { progress: 0.42, duration: 30, laneX: 0.46, swayAmp: 32, swayFreq: 0.58, phase: 2.8, scale: 0.74, kind: 'curve',      gold: false },
+    { progress: 0.58, duration: 36, laneX: 0.28, swayAmp: 36, swayFreq: 0.46, phase: 3.9, scale: 0.54, kind: 'wingsFold',  gold: true  },
+    { progress: 0.72, duration: 29, laneX: 0.66, swayAmp: 28, swayFreq: 0.70, phase: 4.8, scale: 0.70, kind: 'slender',    gold: true  },
+    { progress: 0.86, duration: 35, laneX: 0.86, swayAmp: 38, swayFreq: 0.50, phase: 5.6, scale: 0.52, kind: 'wingsWide',  gold: false },
+    { progress: 0.96, duration: 27, laneX: 0.36, swayAmp: 26, swayFreq: 0.68, phase: 1.1, scale: 0.66, kind: 'down',       gold: true  }
   ];
+  let blackHoleStars = [];
   const pointer = { x: -999, y: -999, vx: 0, vy: 0, lastX: -999, lastY: -999, active: false, impulse: 0, wakeCooldown: 0 };
   const skyParallax = { x: 0, y: 0 };
   const constPtr = { x: -999, y: -999, ready: false };
@@ -287,7 +313,9 @@
       ? (isMobile ? EMBLEM_SEEDS_RESEARCH_MOBILE : EMBLEM_SEEDS_RESEARCH)
       : (IS_LITERARY_SKY
         ? (isMobile ? EMBLEM_SEEDS_LITERARY_MOBILE : EMBLEM_SEEDS_LITERARY)
-        : (isMobile ? EMBLEM_SEEDS_MOBILE : EMBLEM_SEEDS));
+        : (IS_CONTACT_SKY
+          ? (isMobile ? EMBLEM_SEEDS_CONTACT_MOBILE : EMBLEM_SEEDS_CONTACT)
+          : (isMobile ? EMBLEM_SEEDS_MOBILE : EMBLEM_SEEDS)));
     emblems = activeSeeds.map(s => ({
       ...s,
       baseAngle: s.angle,
@@ -308,6 +336,23 @@
   
     openBook.x = openBook.nx * cw;
     openBook.y = openBook.ny * ch;
+
+    // Orbiting stars & stardust gently absorbed by the bottom black hole on literary.html
+    blackHoleStars = [];
+    if (IS_LITERARY_SKY) {
+      const bhCount = isMobile ? 28 : 48;
+      for (let i = 0; i < bhCount; i++) {
+        blackHoleStars.push({
+          angle: Math.random() * Math.PI * 2,
+          radius: 0.20 + Math.random() * 0.95, // normalized fraction of pull radius
+          angSpeed: 0.55 + Math.random() * 0.65,
+          inwardSpeed: 0.085 + Math.random() * 0.085,
+          r: 0.75 + Math.random() * 1.35,
+          gold: Math.random() < 0.44,
+          tilt: 0.42 + (Math.random() - 0.5) * 0.14
+        });
+      }
+    }
 
     // Crisp twinkling golden stars drawn over the bottom nebula on research.html
     nebulaDust = [];
@@ -859,6 +904,247 @@
       c.stroke();
       c.restore();
     }
+    c.restore();
+  }
+
+
+  function drawLetter(c, x, y, angle, scale, stroke, alpha) {
+    // Delicate vintage sealed envelope / cartita with wax seal dot
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.08)' : 'rgba(199, 190, 245, 0.08)';
+    c.lineWidth = 1.05;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 7;
+    // Envelope body
+    c.beginPath();
+    c.roundRect(-13, -8.5, 26, 17, 1.5);
+    c.fill();
+    c.stroke();
+    // Top flap triangle
+    c.beginPath();
+    c.moveTo(-12.4, -7.8);
+    c.lineTo(0, 1.8);
+    c.lineTo(12.4, -7.8);
+    c.stroke();
+    // Subtle lower folds
+    c.lineWidth = 0.65;
+    c.beginPath();
+    c.moveTo(-12.2, 7.6); c.lineTo(-4.2, 0.5);
+    c.moveTo( 12.2, 7.6); c.lineTo( 4.2, 0.5);
+    c.stroke();
+    // Tiny wax seal at flap tip
+    c.fillStyle = '#ebd08c';
+    c.beginPath();
+    c.arc(0, 1.8, 1.85, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+  function drawTypewriter(c, x, y, angle, scale, stroke, alpha, time = 0) {
+    // Vintage typewriter actively typing: moving carriage, sheet rising & floating tiny letters
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.08)' : 'rgba(199, 190, 245, 0.08)';
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 7;
+
+    // Gentle carriage typing sweep (left to right then quick return)
+    const cycle = (time * 0.42) % 1;
+    const carriageX = cycle < 0.85 ? (-3.2 + (cycle / 0.85) * 6.4) : (3.2 - ((cycle - 0.85) / 0.15) * 6.4);
+    const keyTap = Math.sin(time * 16) > 0.35 ? 0.6 : 0;
+
+    // Paper sheet emerging from roller (moves slightly with carriage)
+    c.save();
+    c.translate(carriageX * 0.45, 0);
+    c.lineWidth = 0.9;
+    c.beginPath();
+    c.moveTo(-7.5, -5.5);
+    c.lineTo(-7.5, -14.5);
+    c.lineTo(7.5, -14.5);
+    c.lineTo(7.5, -5.5);
+    c.stroke();
+    // Typed lines on paper
+    c.lineWidth = 0.58;
+    c.beginPath();
+    c.moveTo(-4.8, -11.8); c.lineTo(4.2, -11.8);
+    c.moveTo(-4.8, -9.4);  c.lineTo(2.4 + (cycle * 2.2), -9.4);
+    c.stroke();
+    // Roller platen cylinder + side knobs
+    c.lineWidth = 1.05;
+    c.beginPath();
+    c.moveTo(-12.5, -5.5); c.lineTo(12.5, -5.5);
+    c.moveTo(-14.2, -7.2); c.lineTo(-14.2, -3.8);
+    c.moveTo( 14.2, -7.2); c.lineTo( 14.2, -3.8);
+    c.stroke();
+    c.restore();
+
+    // Main curved vintage body
+    c.lineWidth = 1.08;
+    c.beginPath();
+    c.moveTo(-11.5, -4.5);
+    c.lineTo(11.5, -4.5);
+    c.lineTo(14.5, 4.5);
+    c.lineTo(14.5, 9.5);
+    c.lineTo(-14.5, 9.5);
+    c.lineTo(-14.5, 4.5);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Two rows of tiny round typewriter keys + spacebar
+    c.fillStyle = stroke;
+    for (let k = -3; k <= 3; k++) {
+      const dip = (k === Math.floor(Math.sin(time * 9) * 3)) ? keyTap : 0;
+      c.beginPath();
+      c.arc(k * 3.1, 1.5 + dip, 0.82, 0, Math.PI * 2);
+      c.fill();
+    }
+    for (let k = -2; k <= 2; k++) {
+      c.beginPath();
+      c.arc(k * 3.4, 4.4, 0.82, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.lineWidth = 0.9;
+    c.beginPath();
+    c.moveTo(-5.5, 7.2); c.lineTo(5.5, 7.2);
+    c.stroke();
+
+    // Tiny letters floating upward while typing
+    const typedChars = ['a', 'e', 's', '✦'];
+    c.font = 'italic 400 7.5px "Cormorant Garamond", Georgia, serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    for (let i = 0; i < 2; i++) {
+      const p = (time * 0.55 + i * 0.5) % 1;
+      const ly = -16.5 - p * 12;
+      const lx = (i === 0 ? -3.5 : 3.5) + Math.sin(time * 2.2 + i * 2) * 2.4;
+      c.globalAlpha = alpha * Math.sin(p * Math.PI) * 0.85;
+      c.fillText(typedChars[(Math.floor(time * 0.55) + i) % typedChars.length], lx, ly);
+    }
+    c.restore();
+  }
+
+  function drawInkQuill(c, x, y, angle, scale, stroke, alpha) {
+    // Minimal glass inkwell bottle with slender feather quill resting inside
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.09)' : 'rgba(199, 190, 245, 0.09)';
+    c.lineWidth = 1.0;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 7;
+    // Inkwell bottle
+    c.beginPath();
+    c.moveTo(-4, 0);
+    c.lineTo(4, 0);
+    c.lineTo(6.5, 4.5);
+    c.lineTo(6.5, 11.5);
+    c.quadraticCurveTo(0, 12.6, -6.5, 11.5);
+    c.lineTo(-6.5, 4.5);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    // Neck collar
+    c.beginPath();
+    c.moveTo(-3.2, -2.5); c.lineTo(3.2, -2.5);
+    c.moveTo(-3.2, -2.5); c.lineTo(-3.2, 0);
+    c.moveTo( 3.2, -2.5); c.lineTo( 3.2, 0);
+    c.stroke();
+    // Rising quill feather from inkwell
+    c.beginPath();
+    c.moveTo(0.2, 2.5);
+    c.quadraticCurveTo(4.5, -7, 13, -15.5);
+    c.stroke();
+    c.lineWidth = 0.82;
+    c.beginPath();
+    c.moveTo(2.4, -3.5);
+    c.quadraticCurveTo(2.5, -12.5, 13, -15.5);
+    c.quadraticCurveTo(10.5, -6.5, 2.4, -3.5);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawMailbox(c, x, y, angle, scale, stroke, alpha, time = 0) {
+    // Classic rounded mailbox on slim post with gently bobbing raised mail flag
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.08)' : 'rgba(199, 190, 245, 0.08)';
+    c.lineWidth = 1.05;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 7;
+
+    // Post
+    c.beginPath();
+    c.moveTo(-1, 5); c.lineTo(-1, 15.5);
+    c.moveTo( 2.2, 5); c.lineTo( 2.2, 15.5);
+    c.stroke();
+
+    // Rounded mailbox body (side profile + arched front door)
+    c.beginPath();
+    c.moveTo(-12, 5);
+    c.lineTo(-12, -3.5);
+    c.arc(-6.5, -3.5, 5.5, Math.PI, 0, false);
+    c.lineTo(-1, 5);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    c.beginPath();
+    c.moveTo(-6.5, -9);
+    c.lineTo(8.5, -9);
+    c.arc(8.5, -3.5, 5.5, -Math.PI * 0.5, 0, false);
+    c.lineTo(14, 5);
+    c.lineTo(-1, 5);
+    c.stroke();
+
+    // Little mail slot on front door
+    c.lineWidth = 0.78;
+    c.beginPath();
+    c.moveTo(-9.2, -2.5); c.lineTo(-3.8, -2.5);
+    c.stroke();
+
+    // Raised flag on side (subtle wave)
+    const flagTilt = Math.sin(time * 2.2) * 0.12;
+    c.save();
+    c.translate(4.5, -1.2);
+    c.rotate(flagTilt);
+    c.strokeStyle = '#ebd08c';
+    c.fillStyle = 'rgba(235, 208, 140, 0.35)';
+    c.lineWidth = 1.0;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(0, -10.5);
+    c.lineTo(4.8, -10.5);
+    c.lineTo(4.8, -7.2);
+    c.lineTo(0, -7.2);
+    c.fill();
+    c.stroke();
+    c.restore();
+
     c.restore();
   }
 
@@ -1711,7 +1997,7 @@
   let t = 0;
   
   /* Smooth dimming helper: lowers opacity/glow when sky items pass behind titles or subtitles */
-  const TEXT_ZONE_SELECTOR = '.hero-title, .hero-subtitle, .hero-tagline, .hero-cta, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta, .res-eyebrow, .res-title, .res-subtitle, .res-subnav, .sec-heading, .sec-subheading, .about-prose, .interests-list, .interests-list li, .cv-year, .cv-entry, .cv-note, .pub-list li, .contact-form, .direct-emails, .site-footer';
+  const TEXT_ZONE_SELECTOR = '.hero-title, .hero-subtitle, .hero-tagline, .hero-cta, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta, .res-eyebrow, .res-title, .res-subtitle, .res-subnav, .sec-heading, .sec-subheading, .about-prose, .interests-list, .interests-list li, .cv-year, .cv-entry, .cv-note, .pub-list li, .contact-form, .direct-emails, .site-footer, .lit-wing-eyebrow, .lit-author-title, .lit-identity, .lit-lead, .lit-kicker, .book-title, .book-meta, .book-synopsis, .book-availability, .lit-section-intro, .saga-step, .lit-work-block, .lit-excerpt, .ian-spotlight';
   let textZones = [];
 
   function refreshTextZones() {
@@ -1813,6 +2099,76 @@
             ctx.shadowBlur = 5 + wave * 7;
             ctx.beginPath();
             ctx.arc(dx, dy, d.r * (0.9 + wave * 0.38), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+    }
+
+    /* 1c. Gravitational Star Absorption into the Bottom Black Hole (literary.html only) */
+    if (IS_LITERARY_SKY && blackHoleStars.length) {
+      const bhEl = document.getElementById('literary-blackhole');
+      if (bhEl) {
+        const bhRect = bhEl.getBoundingClientRect();
+        if (bhRect.bottom > -40 && bhRect.top < ch + 80) {
+          const bx = bhRect.left + bhRect.width * 0.5;
+          const by = bhRect.top + bhRect.height * 0.5;
+          const maxPullR = Math.max(bhRect.width * 0.58, isMobileFrame ? 175 : 270);
+          const horizonR = bhRect.width * 0.135;
+
+          for (let i = 0; i < blackHoleStars.length; i++) {
+            const p = blackHoleStars[i];
+            if (!prefersReduced) {
+              // Angular velocity accelerates near the event horizon (Keplerian swirl!)
+              const speedBoost = 1 + (1 - p.radius) * 2.4;
+              p.angle += p.angSpeed * speedBoost * dt;
+              p.radius -= p.inwardSpeed * (0.75 + (1 - p.radius) * 1.45) * dt;
+              if (p.radius <= 0.16) {
+                p.radius = 0.88 + Math.random() * 0.28;
+                p.angle = Math.random() * Math.PI * 2;
+              }
+            }
+            const rPx = horizonR + p.radius * (maxPullR - horizonR);
+            // Tilted orbital ellipse matching the black hole accretion disk angle (~ -18 deg)
+            const ox = Math.cos(p.angle) * rPx;
+            const oy = Math.sin(p.angle) * rPx * p.tilt;
+            const tiltRad = -0.28;
+            const px = bx + ox * Math.cos(tiltRad) - oy * Math.sin(tiltRad);
+            const py = by + ox * Math.sin(tiltRad) + oy * Math.cos(tiltRad);
+
+            // Fade smoothly in at outer edge and vanish right as star crosses the event horizon
+            const outerFade = Math.min(Math.max((1.12 - p.radius) / 0.25, 0), 1);
+            const innerFade = Math.min(Math.max((p.radius - 0.16) / 0.12, 0), 1);
+            const dim = textDimFactor(px, py, 20, 0.22);
+            const pa = 0.82 * outerFade * innerFade * dim;
+            if (pa <= 0.02) continue;
+
+            // Slight luminous streak tangent to orbit as star falls inward
+            const prevAng = p.angle - (0.06 + (1 - p.radius) * 0.14);
+            const prevR = rPx + 4;
+            const pox = Math.cos(prevAng) * prevR;
+            const poy = Math.sin(prevAng) * prevR * p.tilt;
+            const ppx = bx + pox * Math.cos(tiltRad) - poy * Math.sin(tiltRad);
+            const ppy = by + pox * Math.sin(tiltRad) + poy * Math.cos(tiltRad);
+
+            const col = p.gold ? '#ebd08c' : '#cde0ff';
+            ctx.save();
+            ctx.globalAlpha = pa * 0.65;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = Math.max(0.55, p.r * 0.65);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(ppx, ppy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            ctx.globalAlpha = pa;
+            ctx.fillStyle = p.gold ? '#fff4d6' : '#eef5ff';
+            ctx.shadowColor = col;
+            ctx.shadowBlur = 6;
+            ctx.beginPath();
+            ctx.arc(px, py, p.r * (0.65 + innerFade * 0.45), 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
           }
@@ -2005,6 +2361,10 @@
       else if (e.type === 'archangelWingsFolded') drawArchangelWingsFolded(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'seraphWingsTall') drawSeraphWingsTall(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'archangelWingsWide') drawArchangelWingsWide(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'letter') drawLetter(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'typewriter') drawTypewriter(ctx, e.x, e.y, angle, sc, stroke, alpha, t);
+      else if (e.type === 'inkQuill') drawInkQuill(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'mailbox') drawMailbox(ctx, e.x, e.y, angle, sc, stroke, alpha, t);
       else if (e.type === 'gamepad') drawGamepad(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'gba') drawGBA(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'voluta') drawVoluta(ctx, e.x, e.y, angle, sc, stroke, alpha);
@@ -2095,7 +2455,7 @@
   
     /* 7. Single Open Golden Book near Research Conservatory (scroll > 0.52, unified physics) */
     const bookReveal = Math.min(Math.max((scrollRatio - 0.52) / 0.14, 0), 1);
-    if (bookReveal > 0.01 && !IS_LITERARY_SKY) {
+    if (bookReveal > 0.01 && !IS_LITERARY_SKY && !IS_CONTACT_SKY) {
       const btx = openBook.nx * cw + Math.sin(t * 0.24 + openBook.phase) * 14;
       const bty = openBook.ny * ch + Math.cos(t * 0.20 + openBook.phase) * 12;
       if (pointer.active) {
@@ -2158,7 +2518,7 @@
         }
       }
     } else if (IS_LITERARY_SKY) {
-      const activeFalling = isMobileFrame ? fallingFeathers.slice(0, 2) : fallingFeathers;
+      const activeFalling = isMobileFrame ? fallingFeathers.slice(0, 4) : fallingFeathers;
       for (let i = 0; i < activeFalling.length; i++) {
         const ff = activeFalling[i];
         if (!prefersReduced) {
@@ -2171,19 +2531,23 @@
         if (ff.progress < -0.08 || ff.progress > 1.08) continue;
         const fx = cw * ff.laneX + Math.sin(t * ff.swayFreq + ff.phase) * (isMobileFrame ? ff.swayAmp * 0.65 : ff.swayAmp);
         const fy = ff.progress * ch;
-        const swayTilt = Math.cos(t * ff.swayFreq + ff.phase) * 0.34;
+        const swayTilt = Math.cos(t * ff.swayFreq + ff.phase) * (ff.kind.startsWith('wings') ? 0.14 : 0.34);
         const edgeFade = Math.min(Math.max((ff.progress + 0.06) / 0.14, 0), 1) * Math.min(Math.max((1.06 - ff.progress) / 0.14, 0), 1);
-        const dim = textDimFactor(fx, fy, 42, 0.06);
-        const fAlpha = (isMobileFrame ? 0.36 : 0.48) * edgeFade * dim;
+        const dim = textDimFactor(fx, fy, 44, 0.05);
+        const fAlpha = (isMobileFrame ? 0.34 : 0.46) * edgeFade * dim;
         if (fAlpha > 0.015) {
           const fStroke = ff.gold ? '#ebd08c' : '#d7e5ff';
-          const fScale = ff.scale * (isMobileFrame ? 0.78 : 0.96);
+          const fScale = ff.scale * (isMobileFrame ? 0.76 : 0.96);
           if (ff.kind === 'plume') drawFeatherPlume(ctx, fx, fy, swayTilt, fScale, fStroke, fAlpha);
           else if (ff.kind === 'curve') drawFeatherCurve(ctx, fx, fy, swayTilt - 0.2, fScale, fStroke, fAlpha);
+          else if (ff.kind === 'down') drawFeatherDown(ctx, fx, fy, swayTilt + 0.1, fScale, fStroke, fAlpha);
+          else if (ff.kind === 'wingsOpen') drawArchangelWings(ctx, fx, fy, swayTilt, fScale, fStroke, fAlpha * 0.92);
+          else if (ff.kind === 'wingsFold') drawArchangelWingsFolded(ctx, fx, fy, swayTilt, fScale, fStroke, fAlpha * 0.92);
+          else if (ff.kind === 'wingsWide') drawArchangelWingsWide(ctx, fx, fy, swayTilt, fScale, fStroke, fAlpha * 0.92);
           else drawFeatherSlender(ctx, fx, fy, swayTilt + 0.15, fScale, fStroke, fAlpha);
         }
       }
-    } else {
+    } else if (!IS_CONTACT_SKY) {
       const pteroReveal = Math.min(Math.max((scrollRatio - 0.22) / 0.14, 0), 1);
       if (!prefersReduced) {
         ptero.progress += dt / ptero.duration;

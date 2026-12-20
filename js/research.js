@@ -66,6 +66,8 @@
       navService: 'Service',
       navProficiencies: 'Digital Humanities',
       secDigitalProjects: 'Digital and Public Humanities Projects',
+      year2026Present: '2026–Present',
+      dphWebsite: '<strong><a href="https://mariafguzman.com" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);">mariafguzman.com</a></strong> — Bilingual Digital Humanities &amp; Academic Portfolio.<span class="cv-note">Conceived, designed, and coded from scratch (HTML, CSS, JavaScript). An interactive bilingual (EN/ES) archive bringing together academic research in Hispanic Studies and Game Studies, creative fiction (S. Samuels), and public digital culture (TuMaestra_).</span>',
       year2025Present: '2025–Present',
       year2021Present: '2021–Present',
       dph2025: '<strong>“Autobiografía de una María”</strong> — Audio recording.<span class="cv-note"><em>De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá</em>. Published by Embajada de México en Canadá and Asociación Civil Centro Liquidámbar, 2025.</span>',
@@ -107,6 +109,7 @@
       roleDigital: 'TuMaestra_',
       updated: 'Updated December 2026',
       footerContact: 'Contact',
+      footerCredit: '© 2027 María F. Guzmán · Designed & built by the author',
       backToTop: 'Top',
       rexNotes: [
         'That little codex scroll? In Mesoamerican manuscripts, it draws the voice and the word.',
@@ -174,6 +177,8 @@
       navService: 'Servicio',
       navProficiencies: 'Humanidades Digitales',
       secDigitalProjects: 'Proyectos de Humanidades Digitales y Públicas',
+      year2026Present: '2026–Presente',
+      dphWebsite: '<strong><a href="https://mariafguzman.com" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);">mariafguzman.com</a></strong> — Portafolio bilingüe de humanidades digitales e investigación.<span class="cv-note">Concebido, diseñado y programado desde cero (HTML, CSS, JavaScript). Archivo interactivo bilingüe (EN/ES) que reúne investigación académica en Estudios Hispánicos y <em>Game Studies</em>, escritura creativa (S. Samuels) y cultura digital pública (TuMaestra_).</span>',
       year2025Present: '2025–Presente',
       year2021Present: '2021–Presente',
       dph2025: '<strong>“Autobiografía de una María”</strong> — Grabación de audio.<span class="cv-note"><em>De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá</em>. Publicado por la Embajada de México en Canadá y Asociación Civil Centro Liquidámbar, 2025.</span>',
@@ -215,6 +220,7 @@
       roleDigital: 'TuMaestra_',
       updated: 'Actualizado en diciembre de 2026',
       footerContact: 'Contacto',
+      footerCredit: '© 2027 María F. Guzmán · Diseñado y programado por la autora',
       backToTop: 'Subir',
       rexNotes: [
         '¿Ves esa voluta? En los códices mesoamericanos dibuja la palabra y la voz.',
@@ -263,7 +269,7 @@
     document.title = RCOPY[lang].pageTitle;
 
     const HTML_KEYS = new Set([
-      'aboutP1', 'dph2025', 'dphTikTok', 'dphIgTwitch', 'dphNoe',
+      'aboutP1', 'dphWebsite', 'dph2025', 'dphTikTok', 'dphIgTwitch', 'dphNoe',
       'dphTekio', 'dphCavana', 'dph2Helpers',
       'srvJhsc', 'srvLidera', 'srv2Helpers', 'srvScholarships',
       'srvNoe', 'srvJudge', 'srvWiwika', 'srvVillas'

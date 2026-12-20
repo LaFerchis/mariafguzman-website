@@ -640,3 +640,135 @@ body[data-sky="literary"] .rex-btn.trotting .rex-wings {
     animation: none !important;
   }
 }
+
+
+/* =========================================================================
+   v43 UPGRADE — Seamless Original Arcángel Cutout, Abyssal Black Hole,
+                 Left-to-Right Golden Section Dividers & Realistic Flight Rex
+   ========================================================================= */
+
+/* Soft seamless presentation of the original Arcángel painting without heavy dark shadow */
+body[data-sky="literary"] .lit-hero-art img {
+  opacity: 0.94;
+  filter: drop-shadow(0 0 26px rgba(138, 178, 245, 0.08));
+}
+
+/* Astronomical Black Hole centered at the bottom of Literary Wing */
+body[data-sky="literary"] .literary-blackhole {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 92vw);
+  margin: -18px auto -68px;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body[data-sky="literary"] .lit-bh-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.88;
+  will-change: transform, opacity;
+  animation: blackHoleBreathe 24s ease-in-out infinite alternate;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 54%, rgba(0,0,0,0.45) 76%, transparent 98%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 54%, rgba(0,0,0,0.45) 76%, transparent 98%);
+}
+
+@keyframes blackHoleBreathe {
+  0%   { transform: scale(0.98) rotate(-2deg); opacity: 0.80; }
+  100% { transform: scale(1.04) rotate(3deg);  opacity: 0.95; }
+}
+
+/* Section Divider Lines that fill softly with gold from left to right on scroll */
+body[data-sky="literary"] .lit-hero,
+body[data-sky="literary"] .lit-subnav,
+body[data-sky="literary"] .res-section:not(:last-of-type) {
+  position: relative;
+  border-bottom: 1px solid rgba(188, 210, 245, 0.14);
+}
+
+body[data-sky="literary"] .lit-hero::after,
+body[data-sky="literary"] .lit-subnav::after,
+body[data-sky="literary"] .res-section:not(:last-of-type)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(235, 208, 140, 0.92) 0%, rgba(255, 244, 214, 0.96) 55%, rgba(235, 208, 140, 0.58) 100%);
+  box-shadow: 0 0 10px rgba(235, 208, 140, 0.35);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+body[data-sky="literary"] .lit-hero.is-gold-lit::after,
+body[data-sky="literary"] .lit-subnav.is-gold-lit::after,
+body[data-sky="literary"] .res-section.is-gold-lit::after {
+  transform: scaleX(1);
+}
+
+/* Winged AcademicRex: Continuous Hover + Wing Flapping from the start,
+   and Physical Curved Glide Flight when clicked! */
+body[data-sky="literary"] .rex-btn {
+  animation: rexAngelIdleHover 2.6s ease-in-out infinite !important;
+}
+body[data-sky="literary"] .rex-wings {
+  transform-origin: 17px 12px;
+  animation: rexWingIdleFlap 0.95s ease-in-out infinite !important;
+}
+
+@keyframes rexAngelIdleHover {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50%      { transform: translateY(-7px) rotate(-1.6deg); }
+}
+
+@keyframes rexWingIdleFlap {
+  0%, 100% { transform: rotate(4deg) scaleY(1); }
+  45%      { transform: rotate(-16deg) scaleY(0.86); }
+}
+
+body[data-sky="literary"] .rex-btn.trotting .rex-svg {
+  animation: rexPhysicsFlight 2.1s cubic-bezier(0.32, 0.08, 0.24, 1) !important;
+}
+body[data-sky="literary"] .rex-btn.trotting .rex-wings {
+  animation: rexWingBurstFlap 0.19s ease-in-out infinite !important;
+}
+
+@keyframes rexPhysicsFlight {
+  0%   { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+  10%  { transform: translate(2px, 5px) rotate(5deg) scale(1.04, 0.95); }
+  26%  { transform: translate(-12px, -18px) rotate(-12deg) scale(1.01); }
+  46%  { transform: translate(-34px, -36px) rotate(-7deg) scale(1.03); }
+  64%  { transform: translate(-42px, -28px) rotate(2deg) scale(1.02); }
+  80%  { transform: translate(-20px, -14px) rotate(7deg) scale(1); }
+  92%  { transform: translate(-5px, -3px) rotate(-3deg) scale(1); }
+  100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+}
+
+@keyframes rexWingBurstFlap {
+  0%, 100% { transform: rotate(8deg) translateY(0px) scaleY(1.03); }
+  50%      { transform: rotate(-28deg) translateY(-2.5px) scaleY(0.76); }
+}
+
+@media (max-width: 720px) {
+  body[data-sky="literary"] .literary-blackhole {
+    width: min(390px, 94vw);
+    margin: -8px auto -44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-sky="literary"] .lit-bh-img,
+  body[data-sky="literary"] .rex-btn,
+  body[data-sky="literary"] .rex-wings,
+  body[data-sky="literary"] .rex-btn.trotting .rex-svg,
+  body[data-sky="literary"] .rex-btn.trotting .rex-wings {
+    animation: none !important;
+  }
+}
