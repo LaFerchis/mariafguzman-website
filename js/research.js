@@ -41,6 +41,7 @@
       subAffiliations: 'Professional Affiliations',
       subPresentations: 'Selected Presentations',
       subConferences: 'Conferences',
+      yearForthcoming2027: '2027 (Forthcoming)',
       subInvited: 'Invited Talks',
       subBookPres: 'Book Presentations',
       subInterviews: 'Interviews',
@@ -148,6 +149,7 @@
       subAffiliations: 'Afiliaciones profesionales',
       subPresentations: 'Ponencias y presentaciones seleccionadas',
       subConferences: 'Congresos',
+      yearForthcoming2027: '2027 (Próximamente)',
       subInvited: 'Charlas invitadas',
       subBookPres: 'Presentaciones de libro',
       subInterviews: 'Entrevistas',
@@ -248,46 +250,58 @@
     link.href = isHidden ? 'research.html' : 'research.html?gamepad=0';
   }
 
+  function getSavedLang() {
+    try { return localStorage.getItem('mfg_lang') === 'es' ? 'es' : 'en'; } catch { return 'en'; }
+  }
+  function saveLang(lang) {
+    try { localStorage.setItem('mfg_lang', lang); } catch {}
+  }
+
+  function renderLang(lang) {
+    STATE.currentLang = lang;
+    document.documentElement.lang = lang;
+    document.title = RCOPY[lang].pageTitle;
+
+    const HTML_KEYS = new Set([
+      'aboutP1', 'dph2025', 'dphTikTok', 'dphIgTwitch', 'dphNoe',
+      'dphTekio', 'dphCavana', 'dph2Helpers',
+      'srvJhsc', 'srvLidera', 'srv2Helpers', 'srvScholarships',
+      'srvNoe', 'srvJudge', 'srvWiwika', 'srvVillas'
+    ]);
+    document.querySelectorAll('[data-rcopy]').forEach(el => {
+      const key = el.dataset.rcopy;
+      if (RCOPY[lang][key]) {
+        if (HTML_KEYS.has(key)) el.innerHTML = RCOPY[lang][key];
+        else el.textContent = RCOPY[lang][key];
+      }
+    });
+
+    renderInterests(lang);
+    updateGamepadToggleLabel(lang);
+    document.querySelectorAll('.res-rail-dot[data-rlabel]').forEach(dot => {
+      const key = dot.dataset.rlabel;
+      if (RCOPY[lang][key]) {
+        dot.setAttribute('data-label', RCOPY[lang][key]);
+        dot.setAttribute('aria-label', RCOPY[lang][key]);
+      }
+    });
+
+    const enEl = document.getElementById('lang-en');
+    const esEl = document.getElementById('lang-es');
+    if (enEl) enEl.classList.toggle('lang-active', lang === 'en');
+    if (esEl) esEl.classList.toggle('lang-active', lang === 'es');
+
+    if (window.SITE_SKY && window.SITE_SKY.syncRexNoteLang) {
+      window.SITE_SKY.syncRexNoteLang();
+    }
+  }
+
   function applyLang(lang) {
     if (!RCOPY[lang]) return;
+    saveLang(lang);
     document.body.classList.add('lang-fading');
     setTimeout(() => {
-      STATE.currentLang = lang;
-      document.documentElement.lang = lang;
-      document.title = RCOPY[lang].pageTitle;
-
-      document.querySelectorAll('[data-rcopy]').forEach(el => {
-        const key = el.dataset.rcopy;
-        if (RCOPY[lang][key]) {
-          const HTML_KEYS = new Set([
-            'aboutP1', 'dph2025', 'dphTikTok', 'dphIgTwitch', 'dphNoe',
-            'dphTekio', 'dphCavana', 'dph2Helpers',
-            'srvJhsc', 'srvLidera', 'srv2Helpers', 'srvScholarships',
-            'srvNoe', 'srvJudge', 'srvWiwika', 'srvVillas'
-          ]);
-          if (HTML_KEYS.has(key)) el.innerHTML = RCOPY[lang][key];
-          else el.textContent = RCOPY[lang][key];
-        }
-      });
-
-      renderInterests(lang);
-      updateGamepadToggleLabel(lang);
-      document.querySelectorAll('.res-rail-dot[data-rlabel]').forEach(dot => {
-        const key = dot.dataset.rlabel;
-        if (RCOPY[lang][key]) {
-          dot.setAttribute('data-label', RCOPY[lang][key]);
-          dot.setAttribute('aria-label', RCOPY[lang][key]);
-        }
-      });
-
-      const enEl = document.getElementById('lang-en');
-      const esEl = document.getElementById('lang-es');
-      if (enEl) enEl.classList.toggle('lang-active', lang === 'en');
-      if (esEl) esEl.classList.toggle('lang-active', lang === 'es');
-
-      if (window.SITE_SKY && window.SITE_SKY.syncRexNoteLang) {
-        window.SITE_SKY.syncRexNoteLang();
-      }
+      renderLang(lang);
       document.body.classList.remove('lang-fading');
     }, 110);
   }
@@ -299,9 +313,14 @@
     });
   }
 
-  // Initial render
-  renderInterests('en');
-  updateGamepadToggleLabel('en');
+  // Initial render respecting saved language
+  const initialLang = getSavedLang();
+  if (initialLang !== 'en') {
+    renderLang(initialLang);
+  } else {
+    renderInterests('en');
+    updateGamepadToggleLabel('en');
+  }
 
   // Graceful fallback if assets/maria-profile.png is not added yet
   const img = document.getElementById('res-photo-img');

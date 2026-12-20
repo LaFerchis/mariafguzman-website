@@ -19,23 +19,39 @@
   /* =======================================================================
      3. BILINGUAL SWITCH, NAVIGATION & CENTERED GLASS MODAL
      ======================================================================= */
-  function applyLanguage(lang) {
+  function getSavedLang() {
+    try { return localStorage.getItem('mfg_lang') === 'es' ? 'es' : 'en'; } catch { return 'en'; }
+  }
+  function saveLang(lang) {
+    try { localStorage.setItem('mfg_lang', lang); } catch {}
+  }
+
+  function renderLanguage(lang) {
+    STATE.currentLang = lang;
+    document.documentElement.lang = lang;
+    document.title = window.SITE_COPY[lang].pageTitle;
+    document.querySelectorAll('[data-copy]').forEach(el => {
+      const k = el.dataset.copy;
+      if (window.SITE_COPY[lang][k]) el.textContent = window.SITE_COPY[lang][k];
+    });
+    document.getElementById('lang-en').classList.toggle('lang-active', lang === 'en');
+    document.getElementById('lang-es').classList.toggle('lang-active', lang === 'es');
+    if (window.SITE_SKY) window.SITE_SKY.syncRexNoteLang();
+    if (modalCard && modalCard.classList.contains('open') && lastModalTrigger) {
+      populateModal(lastModalTrigger.dataset.realm);
+    }
+  }
+
+  function applyLanguage(lang, immediate = false) {
+    saveLang(lang);
+    if (immediate) {
+      renderLanguage(lang);
+      return;
+    }
     if (lang === STATE.currentLang) return;
     document.body.classList.add('lang-fading');
     setTimeout(() => {
-      STATE.currentLang = lang;
-      document.documentElement.lang = lang;
-      document.title = window.SITE_COPY[lang].pageTitle;
-      document.querySelectorAll('[data-copy]').forEach(el => {
-        const k = el.dataset.copy;
-        if (window.SITE_COPY[lang][k]) el.textContent = window.SITE_COPY[lang][k];
-      });
-      document.getElementById('lang-en').classList.toggle('lang-active', lang === 'en');
-      document.getElementById('lang-es').classList.toggle('lang-active', lang === 'es');
-      if (window.SITE_SKY) window.SITE_SKY.syncRexNoteLang();
-      if (modalCard.classList.contains('open') && lastModalTrigger) {
-        populateModal(lastModalTrigger.dataset.realm);
-      }
+      renderLanguage(lang);
       document.body.classList.remove('lang-fading');
     }, 120);
   }
@@ -170,6 +186,9 @@
 
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  const initialLang = getSavedLang();
+  if (initialLang !== 'en') renderLanguage(initialLang);
 
   if (window.SITE_SKY) {
     window.SITE_SKY.start();

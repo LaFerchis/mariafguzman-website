@@ -37,7 +37,7 @@
       enterCta: 'Enter \u2192',
       modalStatus: 'In preparation \u00b7 Coming soon',
       rexNotes: [
-        'Did you catch that shooting star? I made a wish for another chapter.',
+        'Did you catch that shooting star? I wished for S. Samuels to finish her second book.',
         'Those little \u00a7 signs always remind me of S. Samuels hiding between pages.',
         'Try sweeping your cursor softly\u2014every star, letter, feather, and Game Boy drifts like stardust.',
         'Not every story lives in a book; some wait inside a Game Boy Advance.',
@@ -98,7 +98,7 @@
       enterCta: 'Entrar \u2192',
       modalStatus: 'En preparación \u00b7 Próximamente',
       rexNotes: [
-        '\u00bfViste esa estrella fugaz? Pedí otro capítulo para leer.',
+        '\u00bfViste esa estrella fugaz? Pedí de deseo que S. Samuels termine su segundo libro.',
         'Esos signos \u00a7 siempre me recuerdan a S. Samuels escondida entre páginas.',
         'Pasa suave el cursor: cada estrella, letra, pluma y Game Boy flota como polvo estelar.',
         'No toda historia vive en un libro; algunas esperan dentro de un Game Boy Advance.',

@@ -147,6 +147,33 @@
     { type: 'feather',      nx: 0.18, ny: 0.90, gold: true,  scale: 0.70, angle: -0.40 }
   ];
 
+
+  // Literary Wing custom sky seeds: 5 feather styles, 4 archangel wing designs, golden clouds & twin rings
+  const EMBLEM_SEEDS_LITERARY = [
+    { type: 'featherPlume',         nx: 0.07, ny: 0.12, gold: true,  scale: 0.94, angle: -0.35 },
+    { type: 'archangelWingsWide',   nx: 0.90, ny: 0.14, gold: false, scale: 0.98, angle:  0.04 },
+    { type: 'goldCloud',            nx: 0.10, ny: 0.26, gold: true,  scale: 0.84, angle:  0.00 },
+    { type: 'seraphWingsTall',      nx: 0.91, ny: 0.30, gold: true,  scale: 0.92, angle: -0.04 },
+    { type: 'featherDown',          nx: 0.06, ny: 0.41, gold: false, scale: 0.88, angle:  0.24 },
+    { type: 'twinRings',            nx: 0.91, ny: 0.46, gold: true,  scale: 0.94, angle: -0.10 },
+    { type: 'archangelWings',       nx: 0.08, ny: 0.56, gold: true,  scale: 0.90, angle:  0.05 },
+    { type: 'goldCloud',            nx: 0.89, ny: 0.62, gold: true,  scale: 0.80, angle:  0.00 },
+    { type: 'archangelWingsFolded', nx: 0.08, ny: 0.74, gold: false, scale: 0.88, angle: -0.04 },
+    { type: 'featherCurve',         nx: 0.90, ny: 0.77, gold: false, scale: 0.92, angle:  0.38 },
+    { type: 'twinRings',            nx: 0.08, ny: 0.89, gold: true,  scale: 0.84, angle:  0.12 },
+    { type: 'featherSlender',       nx: 0.86, ny: 0.91, gold: true,  scale: 0.90, angle: -0.42 },
+    { type: 'seraphWingsTall',      nx: 0.14, ny: 0.95, gold: true,  scale: 0.78, angle:  0.03 }
+  ];
+  const EMBLEM_SEEDS_LITERARY_MOBILE = [
+    { type: 'featherPlume',         nx: 0.09, ny: 0.13, gold: true,  scale: 0.68, angle: -0.32 },
+    { type: 'archangelWingsWide',   nx: 0.89, ny: 0.18, gold: false, scale: 0.72, angle:  0.04 },
+    { type: 'goldCloud',            nx: 0.10, ny: 0.35, gold: true,  scale: 0.60, angle:  0.00 },
+    { type: 'twinRings',            nx: 0.90, ny: 0.48, gold: true,  scale: 0.70, angle: -0.08 },
+    { type: 'seraphWingsTall',      nx: 0.10, ny: 0.64, gold: true,  scale: 0.68, angle: -0.03 },
+    { type: 'archangelWingsFolded', nx: 0.89, ny: 0.78, gold: false, scale: 0.64, angle:  0.03 },
+    { type: 'featherCurve',         nx: 0.13, ny: 0.90, gold: true,  scale: 0.66, angle:  0.22 }
+  ];
+
   // Lighter mobile layout (<= 720px): 4 well-spaced emblems near edges, scaled down
   const EMBLEM_SEEDS_MOBILE = [
     { type: 'feather', nx: 0.14, ny: 0.18, gold: true,  scale: 0.78, angle: -0.42 },
@@ -181,8 +208,15 @@
     { dx:  26, dy:  48, phase: 4.6, scale: 0.62 }
   ];
   const ptero = { progress: 0.14, duration: 50, wingPhase: 0, dipOffset: 0, dipVel: 0 };
+  // Occasional gently drifting falling feathers for Literary Wing
+  const fallingFeathers = [
+    { progress: 0.12, duration: 28, laneX: 0.22, swayAmp: 34, swayFreq: 0.65, phase: 0.4, scale: 0.82, kind: 'plume',   gold: true  },
+    { progress: 0.56, duration: 34, laneX: 0.76, swayAmp: 42, swayFreq: 0.52, phase: 2.1, scale: 0.74, kind: 'curve',   gold: false },
+    { progress: 0.88, duration: 31, laneX: 0.48, swayAmp: 28, swayFreq: 0.72, phase: 4.3, scale: 0.68, kind: 'slender', gold: true  }
+  ];
   const pointer = { x: -999, y: -999, vx: 0, vy: 0, lastX: -999, lastY: -999, active: false, impulse: 0, wakeCooldown: 0 };
   const skyParallax = { x: 0, y: 0 };
+  const constPtr = { x: -999, y: -999, ready: false };
   
   function initSky() {
     const isMobile = cw <= 720;
@@ -251,7 +285,9 @@
   
     const activeSeeds = IS_RESEARCH_SKY
       ? (isMobile ? EMBLEM_SEEDS_RESEARCH_MOBILE : EMBLEM_SEEDS_RESEARCH)
-      : (isMobile ? EMBLEM_SEEDS_MOBILE : EMBLEM_SEEDS);
+      : (IS_LITERARY_SKY
+        ? (isMobile ? EMBLEM_SEEDS_LITERARY_MOBILE : EMBLEM_SEEDS_LITERARY)
+        : (isMobile ? EMBLEM_SEEDS_MOBILE : EMBLEM_SEEDS));
     emblems = activeSeeds.map(s => ({
       ...s,
       baseAngle: s.angle,
@@ -422,6 +458,410 @@
     c.restore();
   }
   
+
+  function drawFeatherPlume(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.lineWidth = 1.0;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 7;
+    c.beginPath();
+    c.moveTo(-18, 5);
+    c.quadraticCurveTo(0, -3, 19, -5);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(-12, 3);
+    c.quadraticCurveTo(-2, -10, 8, -8.5);
+    c.lineTo(6.5, -5.5);
+    c.lineTo(10, -7.8);
+    c.quadraticCurveTo(15, -7.5, 19, -5);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(-10, 3.5);
+    c.quadraticCurveTo(2, 5.5, 19, -5);
+    c.stroke();
+    c.lineWidth = 0.65;
+    c.beginPath();
+    c.moveTo(-4, 0); c.lineTo(-1, -5.5);
+    c.moveTo(2, -1.5); c.lineTo(5, -6.5);
+    c.moveTo(9, -3.2); c.lineTo(12, -6.2);
+    c.moveTo(-2, 0.5); c.lineTo(1, 3.2);
+    c.moveTo(5, -0.8); c.lineTo(8, 1.5);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawFeatherSlender(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.lineWidth = 0.95;
+    c.lineCap = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 6;
+    c.beginPath();
+    c.moveTo(-20, 2);
+    c.bezierCurveTo(-6, -2, 8, -3, 21, -1);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(-13, 0.5);
+    c.bezierCurveTo(-4, -7, 10, -6.5, 21, -1);
+    c.bezierCurveTo(11, 3.2, -3, 4.2, -13, 0.5);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawFeatherDown(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.lineWidth = 0.9;
+    c.lineCap = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 6;
+    c.beginPath();
+    c.moveTo(-10, 6);
+    c.quadraticCurveTo(0, -1, 11, -5);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(-6, 3);
+    c.quadraticCurveTo(-5, -6, 4, -7.5);
+    c.quadraticCurveTo(9, -7.5, 11, -5);
+    c.quadraticCurveTo(9, 1, 2, 3.5);
+    c.quadraticCurveTo(-2, 4.5, -6, 3);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawGoldCloud(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha * 0.88;
+    c.strokeStyle = '#ebd08c';
+    c.fillStyle = 'rgba(235, 208, 140, 0.08)';
+    c.lineWidth = 1.05;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.shadowColor = '#ebd08c';
+    c.shadowBlur = 8;
+    c.beginPath();
+    c.moveTo(-14, 5);
+    c.lineTo(14, 5);
+    c.arc(14, 0.5, 4.5, Math.PI * 0.5, Math.PI * 1.48, true);
+    c.arc(5.5, -2.5, 6.2, Math.PI * 1.85, Math.PI * 1.15, true);
+    c.arc(-4.5, -3.5, 7.2, Math.PI * 1.9, Math.PI * 1.12, true);
+    c.arc(-13.5, 0.5, 4.5, Math.PI * 1.5, Math.PI * 0.5, true);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+  }
+
+  function drawTwinRings(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = '#ebd08c';
+    c.lineWidth = 1.25;
+    c.shadowColor = '#ebd08c';
+    c.shadowBlur = 9;
+    c.beginPath();
+    c.ellipse(-5.5, 0.5, 8.2, 6.2, -0.22, 0, Math.PI * 2);
+    c.stroke();
+    c.beginPath();
+    c.ellipse(5.5, -0.5, 8.2, 6.2, 0.22, 0, Math.PI * 2);
+    c.stroke();
+    c.fillStyle = '#fff9ec';
+    c.beginPath();
+    c.arc(-10.5, -3.2, 1.0, 0, Math.PI * 2);
+    c.arc(10.5, -4.2, 1.0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+
+  function drawFeatherCurve(c, x, y, angle, scale, stroke, alpha) {
+    // Graceful S-curved drifting feather with airy fine barbs
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.lineWidth = 0.95;
+    c.lineCap = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 6;
+    // S-curved quill shaft
+    c.beginPath();
+    c.moveTo(-19, 6);
+    c.bezierCurveTo(-7, 2, 4, -5, 19, -4);
+    c.stroke();
+    // Soft curving vane
+    c.beginPath();
+    c.moveTo(-12, 4);
+    c.bezierCurveTo(-5, -6, 6, -9, 19, -4);
+    c.bezierCurveTo(10, 2, -2, 6, -12, 4);
+    c.stroke();
+    c.lineWidth = 0.6;
+    c.beginPath();
+    c.moveTo(-4, 1); c.lineTo(-1, -4.5);
+    c.moveTo(3, -1.5); c.lineTo(6, -6.0);
+    c.moveTo(9, -3.0); c.lineTo(12, -5.8);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawArchangelWings(c, x, y, angle, scale, stroke, alpha) {
+    // Outstretched soaring feathered archangel wings (layered primaries & covert scallops)
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale * 0.78, scale * 0.78);
+    c.globalAlpha = alpha * 0.94;
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.08)' : 'rgba(215, 229, 255, 0.08)';
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 7;
+
+    for (let dir of [-1, 1]) {
+      c.save();
+      c.scale(dir, 1);
+      // Outer feathered wing silhouette
+      c.lineWidth = 1.05;
+      c.beginPath();
+      c.moveTo(2, 10);
+      c.bezierCurveTo(6, 4, 12, -4, 19, -10);
+      c.bezierCurveTo(24, -14, 29, -19, 33, -23);
+      c.bezierCurveTo(34, -21, 31, -16, 26, -12);
+      c.bezierCurveTo(30, -14, 33, -16, 34, -15);
+      c.bezierCurveTo(34, -12, 29, -8, 23, -5);
+      c.bezierCurveTo(27, -6, 30, -7, 31, -5.5);
+      c.bezierCurveTo(31, -3, 26, 0, 20, 1.5);
+      c.bezierCurveTo(24, 1.5, 26.5, 1.5, 27, 3);
+      c.bezierCurveTo(26.5, 5.2, 22, 6.5, 16.5, 6.8);
+      c.bezierCurveTo(19.5, 7.8, 21.5, 8.5, 21.5, 10);
+      c.bezierCurveTo(20.5, 11.6, 16.5, 11.8, 12.5, 10.8);
+      c.bezierCurveTo(14.5, 12.2, 15.5, 13, 15, 14.2);
+      c.bezierCurveTo(13.5, 15.2, 9.5, 14.2, 6.5, 12.2);
+      c.bezierCurveTo(4.5, 12.8, 2.8, 12.2, 2, 10);
+      c.closePath();
+      c.fill();
+      c.stroke();
+
+      // Inner primary feather dividers & covert scallops
+      c.lineWidth = 0.72;
+      c.beginPath();
+      c.moveTo(26, -12); c.bezierCurveTo(21, -9, 16, -5, 12, -1);
+      c.moveTo(23, -5);  c.bezierCurveTo(18, -3, 13, 0, 9.5, 3);
+      c.moveTo(20, 1.5); c.bezierCurveTo(15, 2.5, 11, 4.5, 7.5, 6.8);
+      c.moveTo(16.5, 6.8); c.bezierCurveTo(12.5, 7.2, 9, 8.4, 6, 9.5);
+      c.moveTo(4, 8.5);  c.bezierCurveTo(7.5, 5.5, 11, 1, 16.5, -4.5);
+      c.bezierCurveTo(19, -7, 21, -9, 22, -11);
+      c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+
+  function drawArchangelWingsFolded(c, x, y, angle, scale, stroke, alpha) {
+    // Arched folded/draped feathered archangel wings cascading downward
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale * 0.80, scale * 0.80);
+    c.globalAlpha = alpha * 0.94;
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.08)' : 'rgba(215, 229, 255, 0.08)';
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 7;
+
+    for (let dir of [-1, 1]) {
+      c.save();
+      c.scale(dir, 1);
+      c.lineWidth = 1.05;
+      c.beginPath();
+      c.moveTo(2, 2);
+      c.bezierCurveTo(3.5, -5, 6.5, -13, 12, -15.5);
+      c.bezierCurveTo(16.5, -17, 21, -13.5, 22.5, -7);
+      c.bezierCurveTo(23.8, -1, 23.2, 6, 21.5, 12.5);
+      c.bezierCurveTo(20.5, 16, 19, 20, 17.5, 24);
+      c.bezierCurveTo(16, 23.5, 15, 20.5, 14.8, 17);
+      c.bezierCurveTo(13.5, 19.8, 12.2, 21.5, 11, 21);
+      c.bezierCurveTo(9.8, 20, 9.6, 16.5, 10, 13.5);
+      c.bezierCurveTo(8.5, 15.5, 7.2, 16.5, 6.2, 15.8);
+      c.bezierCurveTo(5.2, 14.8, 5.5, 11.5, 6.2, 9);
+      c.bezierCurveTo(4.5, 10, 3.2, 10, 2.5, 8.8);
+      c.bezierCurveTo(2, 7.5, 2.5, 5, 3.5, 3.5);
+      c.bezierCurveTo(2.5, 3.2, 2, 2.8, 2, 2);
+      c.closePath();
+      c.fill();
+      c.stroke();
+
+      // Long cascading feather lines & upper scalloped coverts
+      c.lineWidth = 0.72;
+      c.beginPath();
+      c.moveTo(14.8, 17);  c.bezierCurveTo(15.8, 11, 16.5, 4.5, 16, -1.5);
+      c.moveTo(10, 13.5);  c.bezierCurveTo(11.2, 8.5, 12, 3, 11.5, -2);
+      c.moveTo(6.2, 9);    c.bezierCurveTo(7.5, 5, 8.2, 1, 8, -2.5);
+      c.moveTo(18.8, 12);  c.bezierCurveTo(19.8, 6, 20, -1, 18.8, -6.5);
+      c.moveTo(5, -3);
+      c.bezierCurveTo(7, -1, 9, -1.5, 10.2, -3.2);
+      c.bezierCurveTo(12, -1.5, 14.2, -2, 15.6, -4);
+      c.bezierCurveTo(17.5, -2.5, 19.8, -3.5, 21, -6);
+      c.moveTo(7.5, -9);
+      c.bezierCurveTo(9.8, -7.5, 12.2, -8, 14, -9.8);
+      c.bezierCurveTo(16, -8.8, 18.2, -9.5, 19.6, -11.2);
+      c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+
+
+  function drawSeraphWingsTall(c, x, y, angle, scale, stroke, alpha) {
+    // Tall draped angel wings with cascading pointed feathers sweeping slightly out at the tips
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale * 0.68, scale * 0.68);
+    c.globalAlpha = alpha * 0.94;
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.08)' : 'rgba(215, 229, 255, 0.08)';
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 7;
+
+    for (let dir of [-1, 1]) {
+      c.save();
+      c.scale(dir, 1);
+      c.lineWidth = 1.05;
+      c.beginPath();
+      c.moveTo(2.5, -8);
+      c.bezierCurveTo(6.5, -9.5, 9.5, -13.5, 11, -20);
+      c.bezierCurveTo(12.2, -24.5, 15.8, -25.5, 18.8, -22.5);
+      c.bezierCurveTo(22, -19, 24.5, -13.5, 26.2, -8);
+      c.lineTo(24.2, -9);
+      c.bezierCurveTo(26.2, -4.5, 27.6, 0.5, 28.4, 5.5);
+      c.lineTo(26.2, 3.5);
+      c.bezierCurveTo(27.2, 8.5, 27.2, 13.5, 26.2, 18.2);
+      c.lineTo(24.2, 15.2);
+      c.bezierCurveTo(24.5, 20.2, 23.2, 24.8, 21.0, 28.8);
+      c.lineTo(19.6, 24.8);
+      c.bezierCurveTo(19.8, 29.5, 21.2, 33.5, 23.8, 37.2);
+      c.bezierCurveTo(19.2, 35.0, 16.4, 31.2, 15.2, 26.8);
+      c.bezierCurveTo(14.8, 30.2, 13.8, 33.0, 12.4, 35.2);
+      c.bezierCurveTo(11.2, 31.5, 11.2, 27.0, 12.0, 22.8);
+      c.bezierCurveTo(10.5, 25.5, 9.0, 27.5, 7.6, 28.8);
+      c.bezierCurveTo(7.2, 24.8, 8.0, 20.5, 9.6, 16.8);
+      c.bezierCurveTo(7.8, 19.0, 6.2, 20.5, 5.0, 21.2);
+      c.bezierCurveTo(5.0, 17.2, 6.2, 13.2, 8.2, 9.8);
+      c.bezierCurveTo(6.4, 11.4, 4.8, 12.2, 3.6, 12.4);
+      c.bezierCurveTo(4.0, 8.8, 5.2, 5.6, 7.0, 2.8);
+      c.bezierCurveTo(5.2, 3.8, 3.6, 3.8, 2.6, 3.0);
+      c.bezierCurveTo(3.2, 0.2, 4.2, -2.5, 5.6, -4.8);
+      c.bezierCurveTo(3.6, -4.4, 2.2, -5.8, 2.5, -8);
+      c.closePath();
+      c.fill();
+      c.stroke();
+
+      c.lineWidth = 0.7;
+      c.beginPath();
+      c.moveTo(13, -19); c.bezierCurveTo(15.8, -15, 18.2, -10, 19.6, -4.5);
+      c.moveTo(16.5, -20.5); c.bezierCurveTo(19.5, -16, 22, -10.5, 23.4, -4.5);
+      c.moveTo(10.5, -12); c.bezierCurveTo(12.5, -7, 14.5, -1.5, 15.6, 4.2);
+      c.moveTo(14.2, -10.5); c.bezierCurveTo(16.5, -4.5, 18.2, 2, 19.2, 8.5);
+      c.moveTo(18.2, -8.5); c.bezierCurveTo(20.5, -2, 22.0, 4.8, 22.8, 11.5);
+      c.moveTo(9.6, 16.8); c.bezierCurveTo(11.8, 11.5, 13.6, 5.5, 14.5, -1);
+      c.moveTo(12.0, 22.8); c.bezierCurveTo(14.6, 16.5, 16.5, 9.8, 17.5, 2.5);
+      c.moveTo(15.2, 26.8); c.bezierCurveTo(17.8, 20.5, 19.6, 13.2, 20.5, 5.5);
+      c.moveTo(19.6, 24.8); c.bezierCurveTo(21.8, 18.8, 23.2, 12.2, 23.6, 5.0);
+      c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+
+  function drawArchangelWingsWide(c, x, y, angle, scale, stroke, alpha) {
+    // Broad horizontal outstretched archangel wings fanning gracefully outward
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale * 0.64, scale * 0.64);
+    c.globalAlpha = alpha * 0.94;
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.09)' : 'rgba(215, 229, 255, 0.09)';
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.shadowColor = stroke;
+    c.shadowBlur = 7;
+
+    for (let dir of [-1, 1]) {
+      c.save();
+      c.scale(dir, 1);
+      c.lineWidth = 1.05;
+      c.beginPath();
+      c.moveTo(2, 4);
+      c.bezierCurveTo(4.5, -2, 9, -8.5, 15, -12.5);
+      c.bezierCurveTo(19, -15, 24, -15.5, 29.5, -13.8);
+      c.bezierCurveTo(35.5, -12, 42, -10.5, 48, -8.5);
+      c.bezierCurveTo(44, -6.8, 39.5, -5.8, 35, -5.5);
+      c.bezierCurveTo(40, -5.0, 44.5, -3.6, 48.5, -1.5);
+      c.bezierCurveTo(43.5, -0.8, 38.5, -0.8, 33.5, -1.2);
+      c.bezierCurveTo(38.5, 0.5, 42.5, 2.5, 45.5, 5.0);
+      c.bezierCurveTo(40.5, 4.6, 35.5, 3.8, 30.8, 2.5);
+      c.bezierCurveTo(35.0, 5.2, 38.2, 7.8, 40.2, 10.8);
+      c.bezierCurveTo(35.2, 9.6, 30.6, 7.8, 26.5, 5.8);
+      c.bezierCurveTo(29.8, 8.8, 32.0, 11.8, 33.0, 14.8);
+      c.bezierCurveTo(28.5, 12.8, 24.6, 10.2, 21.4, 7.6);
+      c.bezierCurveTo(23.6, 10.6, 24.8, 13.5, 25.0, 16.2);
+      c.bezierCurveTo(21.2, 13.8, 18.2, 10.8, 16.0, 7.8);
+      c.bezierCurveTo(17.2, 10.8, 17.5, 13.2, 17.0, 15.5);
+      c.bezierCurveTo(13.8, 13.0, 11.8, 10.0, 10.6, 7.2);
+      c.bezierCurveTo(10.5, 9.8, 9.8, 11.8, 8.6, 13.2);
+      c.bezierCurveTo(6.8, 10.8, 5.6, 8.0, 5.0, 5.5);
+      c.bezierCurveTo(3.4, 6.4, 2.2, 5.6, 2, 4);
+      c.closePath();
+      c.fill();
+      c.stroke();
+
+      c.lineWidth = 0.72;
+      c.beginPath();
+      c.moveTo(12, -8.5); c.bezierCurveTo(19, -10.5, 27, -10.2, 35, -8.5);
+      c.moveTo(10, -5.0); c.bezierCurveTo(17, -6.8, 25, -6.4, 33.5, -4.8);
+      c.moveTo(8, -1.5);  c.bezierCurveTo(14.5, -2.5, 22, -1.8, 30.8, 0.5);
+      c.moveTo(26.5, 5.8); c.bezierCurveTo(21.5, 3.5, 16.5, 1.2, 11.5, -0.5);
+      c.moveTo(21.4, 7.6); c.bezierCurveTo(17.2, 4.8, 13.5, 2.2, 9.5, 0.5);
+      c.moveTo(16.0, 7.8); c.bezierCurveTo(12.8, 5.0, 9.8, 2.8, 7.0, 1.5);
+      c.moveTo(14.5, -11.5); c.bezierCurveTo(16.5, -9.0, 19.5, -8.2, 22.5, -9.5);
+      c.bezierCurveTo(25.2, -7.8, 28.5, -7.5, 31.5, -8.8);
+      c.stroke();
+      c.restore();
+    }
+    c.restore();
+  }
+
   function drawGamepad(c, x, y, angle, scale, stroke, alpha) {
     c.save();
     c.translate(x, y);
@@ -1335,7 +1775,20 @@
     const nearCandidates = [];
     const isMobileFrame = cw <= 720;
     const interactRadius = isMobileFrame ? 115 : (STATE.activeRealm === 'digital' ? 180 : 145);
-    const constellationR = interactRadius + 15;
+    const constellationR = interactRadius + 34;
+    if (pointer.active) {
+      if (!constPtr.ready) {
+        constPtr.x = pointer.x;
+        constPtr.y = pointer.y;
+        constPtr.ready = true;
+      } else {
+        const cEase = Math.min(1, dt * 3.8);
+        constPtr.x += (pointer.x - constPtr.x) * cEase;
+        constPtr.y += (pointer.y - constPtr.y) * cEase;
+      }
+    } else {
+      constPtr.ready = false;
+    }
     const springK = STATE.activeRealm === 'digital' ? 0.020 : 0.016;
     const damping = STATE.activeRealm === 'digital' ? 0.885 : 0.905;
   
@@ -1397,7 +1850,8 @@
           s.vy += (dy / dist) * force * dt + pointer.vy * 0.035 * proximity * depth;
           s.energy = Math.min(1, s.energy + proximity * 0.42);
         }
-        if (dist < constellationR) nearCandidates.push({ node: { x: rx, y: ry }, dist });
+        const cd = constPtr.ready ? Math.hypot(rx - constPtr.x, ry - constPtr.y) : dist;
+        if (cd < constellationR) nearCandidates.push({ node: { x: rx, y: ry }, dist: cd });
       }
   
       if (!prefersReduced) {
@@ -1480,8 +1934,8 @@
   
       const rot = g.baseRot + Math.sin(t * 0.22 + g.phase) * 0.24 + g.rotOffset;
       let a = g.alpha * (0.76 + Math.sin(t * 0.8 + g.phase) * 0.24) + g.energy * 0.26;
-      const gDim = textDimFactor(g.x, g.y, 26, g.isSection ? 0.08 : 0.14);
-      a *= gDim;
+      const gDim = textDimFactor(g.x, g.y, isMobileFrame ? 34 : 28, g.isSection ? 0.05 : 0.10);
+      a *= gDim * (isMobileFrame ? 0.72 : 0.88);
       a = Math.min(a, 0.96);
   
       ctx.save();
@@ -1533,13 +1987,24 @@
         (STATE.activeRealm === 'literary' && (e.type === 'feather' || e.type === 'section')) ||
         (STATE.activeRealm === 'digital' && (e.type === 'gamepad' || e.type === 'gba'));
   
-      const eDim = textDimFactor(e.x, e.y, 32, 0.10);
-      const alpha = Math.min((e.gold ? (goldBalanced ? 0.84 : 0.48) : (goldBalanced ? 0.68 : 0.40)) + (matched ? 0.22 : 0) + e.energy * 0.18, 0.96) * eDim;
-      const stroke = e.gold ? '#ebd08c' : '#c7bef5';
+      const eDim = textDimFactor(e.x, e.y, isMobileFrame ? 44 : 38, isMobileFrame ? 0.05 : 0.08);
+      const mobileIconQuiet = isMobileFrame ? 0.62 : 0.78;
+      const alpha = Math.min((e.gold ? (goldBalanced ? 0.78 : 0.46) : (goldBalanced ? 0.64 : 0.38)) + (matched ? 0.18 : 0) + e.energy * 0.16, 0.88) * eDim * mobileIconQuiet;
+      const stroke = e.gold ? '#ebd08c' : (IS_LITERARY_SKY ? '#d7e5ff' : '#c7bef5');
       const sc = e.scale * (matched ? (e.type === 'gba' || e.type === 'gamepad' ? 1.12 + Math.sin(t * 3.8) * 0.04 : 1.1) : 1.0);
       const angle = e.baseAngle + Math.sin(t * 0.42 + e.phase) * 0.08 + e.rotOffset;
   
       if (e.type === 'feather') drawFeather(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'featherPlume') drawFeatherPlume(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'featherSlender') drawFeatherSlender(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'featherDown') drawFeatherDown(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'goldCloud') drawGoldCloud(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'twinRings') drawTwinRings(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'featherCurve') drawFeatherCurve(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'archangelWings') drawArchangelWings(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'archangelWingsFolded') drawArchangelWingsFolded(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'seraphWingsTall') drawSeraphWingsTall(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'archangelWingsWide') drawArchangelWingsWide(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'gamepad') drawGamepad(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'gba') drawGBA(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'voluta') drawVoluta(ctx, e.x, e.y, angle, sc, stroke, alpha);
@@ -1572,7 +2037,7 @@
       nearCandidates.sort((a, b) => a.dist - b.dist);
       const poolCap = isMobileFrame ? 6 : 10;
       const maxLines = isMobileFrame ? 5 : 12;
-      const maxDist = isMobileFrame ? 95 : 115;
+      const maxDist = isMobileFrame ? 116 : 142;
       const pool = nearCandidates.slice(0, poolCap);
       const deg = new Array(pool.length).fill(0);
       let totalDrawn = 0;
@@ -1630,7 +2095,7 @@
   
     /* 7. Single Open Golden Book near Research Conservatory (scroll > 0.52, unified physics) */
     const bookReveal = Math.min(Math.max((scrollRatio - 0.52) / 0.14, 0), 1);
-    if (bookReveal > 0.01) {
+    if (bookReveal > 0.01 && !IS_LITERARY_SKY) {
       const btx = openBook.nx * cw + Math.sin(t * 0.24 + openBook.phase) * 14;
       const bty = openBook.ny * ch + Math.cos(t * 0.20 + openBook.phase) * 12;
       if (pointer.active) {
@@ -1690,6 +2155,32 @@
         const mAlpha = (goldBalanced ? 0.48 : 0.34) * dim;
         if (mAlpha > 0.015) {
           drawMigratingMonarch(ctx, mx, my, glideAngle, flap, m.scale * (isMobileFrame ? 0.74 : 1.0), mAlpha);
+        }
+      }
+    } else if (IS_LITERARY_SKY) {
+      const activeFalling = isMobileFrame ? fallingFeathers.slice(0, 2) : fallingFeathers;
+      for (let i = 0; i < activeFalling.length; i++) {
+        const ff = activeFalling[i];
+        if (!prefersReduced) {
+          ff.progress += dt / ff.duration;
+          if (ff.progress > 1.16) {
+            ff.progress = -0.14 - Math.random() * 0.22;
+            ff.laneX = 0.10 + Math.random() * 0.80;
+          }
+        }
+        if (ff.progress < -0.08 || ff.progress > 1.08) continue;
+        const fx = cw * ff.laneX + Math.sin(t * ff.swayFreq + ff.phase) * (isMobileFrame ? ff.swayAmp * 0.65 : ff.swayAmp);
+        const fy = ff.progress * ch;
+        const swayTilt = Math.cos(t * ff.swayFreq + ff.phase) * 0.34;
+        const edgeFade = Math.min(Math.max((ff.progress + 0.06) / 0.14, 0), 1) * Math.min(Math.max((1.06 - ff.progress) / 0.14, 0), 1);
+        const dim = textDimFactor(fx, fy, 42, 0.06);
+        const fAlpha = (isMobileFrame ? 0.36 : 0.48) * edgeFade * dim;
+        if (fAlpha > 0.015) {
+          const fStroke = ff.gold ? '#ebd08c' : '#d7e5ff';
+          const fScale = ff.scale * (isMobileFrame ? 0.78 : 0.96);
+          if (ff.kind === 'plume') drawFeatherPlume(ctx, fx, fy, swayTilt, fScale, fStroke, fAlpha);
+          else if (ff.kind === 'curve') drawFeatherCurve(ctx, fx, fy, swayTilt - 0.2, fScale, fStroke, fAlpha);
+          else drawFeatherSlender(ctx, fx, fy, swayTilt + 0.15, fScale, fStroke, fAlpha);
         }
       }
     } else {
@@ -1843,9 +2334,27 @@
       });
     }
   
-    const foot = getCanvasPoint(rect.left + rect.width * 0.5, rect.bottom - 5);
-    for (let s = 0; s < 3; s++) {
-      footprints.push({ x: foot.x - s * 12, y: foot.y + (s % 2 === 0 ? 0 : 3), life: 1.0 });
+    if (!IS_LITERARY_SKY) {
+      const foot = getCanvasPoint(rect.left + rect.width * 0.5, rect.bottom - 5);
+      for (let s = 0; s < 3; s++) {
+        footprints.push({ x: foot.x - s * 12, y: foot.y + (s % 2 === 0 ? 0 : 3), life: 1.0 });
+      }
+    } else {
+      // Gentle upward takeoff shimmer under Rex's wings as he flies
+      const wingOrigin = getCanvasPoint(rect.left + rect.width * 0.55, rect.top + rect.height * 0.45);
+      for (let s = 0; s < 6; s++) {
+        sparks.push({
+          char: s % 2 === 0 ? '✦' : '·',
+          color: s % 2 === 0 ? '#ebd08c' : '#d7e5ff',
+          x: wingOrigin.x + (Math.random() - 0.5) * 18,
+          y: wingOrigin.y + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 28,
+          vy: 18 + Math.random() * 28,
+          size: 10 + Math.random() * 5,
+          life: 1.0,
+          decay: 0.42 + Math.random() * 0.2
+        });
+      }
     }
   
     if (lastSawShootingStar) {

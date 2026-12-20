@@ -1,24 +1,28 @@
 /* =========================================================================
-   LITERARY WING — S. Samuels & Arcángel (Nocturnal Editorial Aesthetic)
+   LITERARY WING — S. Samuels (Nocturnal Editorial Aesthetic)
    ========================================================================= */
+
+:root {
+  --lit-salmon: #e8a79c;
+  --lit-salmon-gold: #ecc2b4;
+}
 
 .literary-shell {
   max-width: 920px;
 }
 
-/* Atmospheric Hero with softly feathered original wings painting */
+/* Hero with cleanly cut-out floating wings + prominent S. Samuels */
 .lit-hero {
   position: relative;
   text-align: center;
-  padding: clamp(24px, 5vh, 52px) 0 clamp(38px, 6vh, 64px);
+  padding: clamp(16px, 4vh, 38px) 0 clamp(38px, 6vh, 62px);
   border-bottom: 1px solid var(--hairline);
-  overflow: hidden;
 }
 
 .lit-hero-art {
   position: relative;
-  width: min(520px, 92vw);
-  margin: 0 auto 18px;
+  width: min(410px, 84vw);
+  margin: 0 auto 10px;
   pointer-events: none;
   user-select: none;
 }
@@ -27,30 +31,54 @@
   display: block;
   width: 100%;
   height: auto;
-  opacity: 0.72;
-  filter: contrast(1.04) saturate(0.95);
-  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 42%, rgba(0,0,0,0.45) 72%, transparent 98%);
-  mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 42%, rgba(0,0,0,0.45) 72%, transparent 98%);
+  opacity: 0.9;
+  filter: drop-shadow(0 18px 42px rgba(2, 5, 14, 0.72));
 }
 
 .lit-hero-content {
   position: relative;
   z-index: 2;
-  margin-top: -18px;
+  margin-top: -6px;
 }
 
-.lit-title {
-  margin-bottom: 14px;
+.lit-wing-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--lit-salmon-gold);
+  margin-bottom: 8px;
+}
+
+.lit-author-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.1rem, 7.6vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: 0.025em;
+  color: var(--ivory);
+  margin-bottom: 12px;
+}
+
+.lit-identity {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.92;
+  margin-bottom: 22px;
 }
 
 .lit-lead {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1.18rem, 2.2vw, 1.46rem);
-  line-height: 1.52;
+  font-size: clamp(1.18rem, 2.1vw, 1.42rem);
+  line-height: 1.56;
   color: var(--silver);
-  max-width: 54ch;
+  max-width: 58ch;
   margin: 0 auto;
+  text-wrap: balance;
 }
 
 /* Centered Subnav */
@@ -59,14 +87,14 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 12px 26px;
+  gap: 12px 24px;
 }
 
 /* Featured Book Showcase */
 .book-showcase {
   display: grid;
-  grid-template-columns: minmax(220px, 310px) minmax(0, 1fr);
-  gap: clamp(28px, 5vw, 56px);
+  grid-template-columns: minmax(220px, 305px) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 54px);
   align-items: start;
 }
 
@@ -97,7 +125,7 @@
 .book-title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.9rem, 3.8vw, 2.65rem);
+  font-size: clamp(1.95rem, 3.8vw, 2.65rem);
   line-height: 1.12;
   color: var(--ivory);
   margin-bottom: 10px;
@@ -107,10 +135,32 @@
   font-family: var(--font-ui);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
-  color: var(--slate);
+  color: rgba(214, 220, 232, 0.76);
+  margin-bottom: 16px;
+}
+
+/* Animated Salmon-Rose Hairline (mirrors index.html realm-hairline motion) */
+.book-hairline {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: rgba(232, 167, 156, 0.24);
   margin-bottom: 22px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--hairline);
+  overflow: hidden;
+}
+.book-hairline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--lit-salmon), var(--gold), var(--lit-salmon));
+  transform-origin: left center;
+  transform: scaleX(0.32);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.book-details:hover .book-hairline::after,
+.book-showcase:hover .book-hairline::after,
+.book-hairline.is-animated::after {
+  transform: scaleX(1);
 }
 
 .book-synopsis {
@@ -140,7 +190,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  border: 1px solid rgba(235, 208, 140, 0.38);
+  border: 1px solid rgba(235, 208, 140, 0.40);
   border-radius: 2px;
   font-family: var(--font-ui);
   font-size: 0.7rem;
@@ -153,29 +203,34 @@
 
 .lit-btn:hover,
 .lit-btn:focus-visible {
-  border-color: var(--gold);
-  color: var(--gold);
-  background: rgba(235, 208, 140, 0.08);
+  border-color: var(--lit-salmon-gold);
+  color: var(--lit-salmon-gold);
+  background: rgba(232, 167, 156, 0.10);
   outline: none;
 }
 
 .lit-btn-primary {
   border-color: var(--gold);
   color: var(--gold);
-  background: rgba(235, 208, 140, 0.07);
+  background: rgba(235, 208, 140, 0.08);
 }
 
 .lit-btn-primary:hover,
 .lit-btn-primary:focus-visible {
-  background: rgba(235, 208, 140, 0.16);
+  border-color: var(--lit-salmon-gold);
+  color: #fff6ec;
+  background: rgba(232, 167, 156, 0.18);
 }
 
+/* Legible warm salmon-gold availability note, balanced without orphan words */
 .book-availability {
-  margin-top: 14px;
+  margin-top: 16px;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.02rem;
-  color: var(--slate);
+  font-size: 1.08rem;
+  line-height: 1.48;
+  color: var(--lit-salmon-gold);
+  text-wrap: balance;
 }
 
 /* Centered editorial sections */
@@ -197,64 +252,24 @@
   text-align: center;
   max-width: 60ch;
   margin: 0 auto 34px;
+  text-wrap: balance;
 }
 
-/* Character Constellation Grid (open sky, 1px gold hairlines, no boxy cards) */
-.char-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 34px 44px;
-  margin-top: 16px;
-}
-
-.char-item {
-  border-top: 1px solid rgba(235, 208, 140, 0.28);
-  padding-top: 18px;
-}
-
-.char-tag {
-  display: inline-block;
-  font-family: var(--font-ui);
-  font-size: 0.64rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gold);
-  opacity: 0.88;
-  margin-bottom: 6px;
-}
-
-.char-name {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.55rem;
-  color: var(--ivory);
-  margin-bottom: 10px;
-}
-
-.char-desc {
-  font-family: var(--font-display);
-  font-size: 1.12rem;
-  line-height: 1.6;
-  color: var(--silver);
-  text-align: justify;
-  text-justify: inter-word;
-}
-
-/* Saga Timeline */
+/* Saga Timeline (Strict Order I -> V) */
 .saga-timeline {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   max-width: 68ch;
   margin: 0 auto;
 }
 
 .saga-step {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 46px minmax(0, 1fr);
   gap: 18px;
   align-items: start;
-  padding: 16px 0;
+  padding: 18px 0;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -264,17 +279,20 @@
 
 .saga-num {
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 1.6rem;
   font-weight: 400;
-  color: rgba(235, 208, 140, 0.52);
+  color: rgba(235, 208, 140, 0.45);
   text-align: center;
   line-height: 1.1;
   padding-top: 2px;
 }
 
-.saga-step.is-published .saga-num,
-.saga-step.is-writing .saga-num {
+.saga-step.is-published .saga-num {
   color: var(--gold);
+}
+
+.saga-step.is-writing .saga-num {
+  color: var(--lit-salmon-gold);
 }
 
 .saga-status {
@@ -284,38 +302,118 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--slate);
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
-.saga-step.is-published .saga-status,
-.saga-step.is-writing .saga-status {
+.saga-step.is-published .saga-status {
   color: var(--gold);
+}
+
+.saga-step.is-writing .saga-status {
+  color: var(--lit-salmon-gold);
 }
 
 .saga-title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.38rem;
+  font-size: 1.4rem;
   color: var(--ivory);
-  margin-bottom: 4px;
+  margin-bottom: 5px;
+}
+
+.saga-step.is-planned .saga-title {
+  color: rgba(244, 239, 230, 0.84);
 }
 
 .saga-note {
   font-family: var(--font-display);
-  font-size: 1.08rem;
-  line-height: 1.54;
+  font-size: 1.09rem;
+  line-height: 1.56;
   color: var(--silver);
 }
 
 /* Arcángel: Ian Spotlight */
 .ian-spotlight {
   text-align: center;
-  padding: 12px 0;
+  padding: 10px 0;
 }
 
-.lit-works-list {
+.ian-closing {
+  font-style: italic;
+  color: var(--lit-salmon-gold);
+  text-align: center !important;
+  margin-top: 20px !important;
+}
+
+.ian-actions {
+  margin-top: 26px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Other Literary Works */
+.other-works-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 42px;
   max-width: 68ch;
-  margin: 0 auto;
+  margin: 10px auto 0;
+}
+
+.lit-work-block {
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.lit-work-block:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.lit-work-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3vw, 1.95rem);
+  color: var(--ivory);
+  margin-bottom: 8px;
+}
+
+.lit-work-meta {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--slate);
+  margin-bottom: 14px;
+}
+
+.lit-work-detail {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--silver);
+  margin-bottom: 16px;
+}
+
+.lit-excerpt {
+  margin: 18px 0 0;
+  padding: 18px 22px;
+  border-left: 1.5px solid var(--lit-salmon-gold);
+  background: rgba(235, 208, 140, 0.03);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.14rem, 1.9vw, 1.28rem);
+  line-height: 1.68;
+  color: rgba(244, 239, 230, 0.92);
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.lit-work-actions {
+  margin-top: 14px;
+}
+
+.lit-work-prose {
+  max-width: 100%;
+  margin-top: 10px;
 }
 
 /* Responsive */
@@ -325,17 +423,220 @@
     gap: 28px;
   }
   .book-cover-wrap {
-    max-width: 290px;
+    max-width: 280px;
     margin: 0 auto;
   }
-  .book-details {
-    text-align: left;
-  }
-  .char-grid {
-    grid-template-columns: 1fr;
-    gap: 26px;
-  }
   .lit-subnav {
-    gap: 10px 16px;
+    gap: 10px 14px;
+  }
+  .lit-excerpt {
+    padding: 14px 16px;
+  }
+}
+
+
+/* =========================================================================
+   v39 UPGRADE — Rose-Salmon Nocturnal Atmosphere, Nebula & Winged Rex
+   ========================================================================= */
+body[data-sky="literary"] {
+  position: relative;
+}
+
+/* Soft nocturnal rose-salmon / twilight plum sky tint (distinct from golden Research) */
+body[data-sky="literary"] .sky-backdrop {
+  background:
+    radial-gradient(ellipse 76% 52% at 50% 24%, rgba(168, 92, 118, 0.16) 0%, rgba(78, 42, 86, 0.10) 46%, transparent 78%),
+    radial-gradient(ellipse 68% 54% at 18% 56%, rgba(232, 152, 146, 0.13) 0%, transparent 72%),
+    radial-gradient(ellipse 64% 52% at 84% 72%, rgba(226, 142, 148, 0.14) 0%, rgba(124, 62, 102, 0.08) 48%, transparent 76%),
+    linear-gradient(180deg, #060714 0%, #0d0c20 48%, #150e22 100%) !important;
+}
+
+/* Soft rose-salmon bottom nebula mirroring research-nebula */
+body[data-sky="literary"] .literary-nebula {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: min(780px, 86vw);
+  height: min(490px, 62vh);
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 88% 84% at 60% 58%, #000 32%, transparent 94%);
+  mask-image: radial-gradient(ellipse 88% 84% at 60% 58%, #000 32%, transparent 94%);
+}
+
+body[data-sky="literary"] .lit-neb-img {
+  position: absolute;
+  inset: 0;
+  background: url('../assets/rose-nebula.png') right bottom / contain no-repeat;
+  opacity: 0.82;
+  will-change: transform, opacity;
+  animation: litNebSwirl 20s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+body[data-sky="literary"] .literary-shell,
+body[data-sky="literary"] .site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes litNebSwirl {
+  0%   { transform: scale(1.00) translate3d(0%, 0%, 0); opacity: 0.68; }
+  100% { transform: scale(1.04) translate3d(-1.2%, -1.4%, 0); opacity: 0.88; }
+}
+
+/* Winged AcademicRex gentle wing flutter on literary.html */
+body[data-sky="literary"] .rex-svg {
+  width: 48px;
+  height: 44px;
+}
+.rex-wings {
+  transform-origin: 18px 13px;
+  animation: rexWingFlutter 3.8s ease-in-out infinite;
+}
+@keyframes rexWingFlutter {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  50%      { transform: rotate(-6deg) translateY(-0.8px); }
+}
+
+/* Rose-gold tinted speech bubble border on literary.html */
+body[data-sky="literary"] .rex-note {
+  border-color: rgba(236, 194, 180, 0.72);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56), 0 0 24px rgba(232, 167, 156, 0.12);
+}
+
+@media (max-width: 720px) {
+  body[data-sky="literary"] .literary-nebula {
+    width: 96vw;
+    height: 310px;
+  }
+  body[data-sky="literary"] .rex-svg {
+    width: 40px;
+    height: 37px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-sky="literary"] .lit-neb-img,
+  .rex-wings {
+    animation: none;
+  }
+}
+
+
+/* =========================================================================
+   v42 UPGRADE — Abyssal Deepest Midnight Blue, Progressive Roman Glow &
+                 Flying Winged AcademicRex on Click
+   ========================================================================= */
+
+/* 5. Ultra-deepest obsidian midnight blue across the entire Literary Wing */
+:root {
+  --lit-accent: #ebd08c;
+  --lit-starlight: #d7e5ff;
+}
+
+body[data-sky="literary"] {
+  background-color: #01030a;
+}
+
+body[data-sky="literary"] .sky-backdrop {
+  background:
+    radial-gradient(ellipse 76% 52% at 50% 22%, rgba(16, 36, 86, 0.24) 0%, rgba(7, 16, 44, 0.14) 48%, transparent 78%),
+    radial-gradient(ellipse 64% 52% at 16% 58%, rgba(14, 34, 78, 0.16) 0%, transparent 72%),
+    radial-gradient(ellipse 62% 52% at 84% 76%, rgba(22, 48, 108, 0.20) 0%, rgba(8, 18, 46, 0.10) 48%, transparent 76%),
+    linear-gradient(180deg, #010207 0%, #020511 48%, #04091b 100%) !important;
+}
+
+/* Swap pink nebula for ultra-deep sapphire starlight nebula */
+body[data-sky="literary"] .lit-neb-img {
+  background: url('../assets/midnight-nebula.png') right bottom / contain no-repeat !important;
+  opacity: 0.78;
+}
+
+/* Crisp gold & starlight accents replacing pink tones on dark midnight blue */
+body[data-sky="literary"] .lit-wing-eyebrow {
+  color: var(--gold);
+}
+body[data-sky="literary"] .book-hairline {
+  background: rgba(235, 208, 140, 0.20);
+}
+body[data-sky="literary"] .book-hairline::after {
+  background: linear-gradient(90deg, var(--gold), #fff4d6, var(--lit-starlight));
+}
+body[data-sky="literary"] .book-availability,
+body[data-sky="literary"] .ian-closing {
+  color: #ebd08c;
+}
+body[data-sky="literary"] .lit-excerpt {
+  border-left-color: var(--gold);
+  background: rgba(215, 229, 255, 0.03);
+}
+body[data-sky="literary"] .lit-btn:hover,
+body[data-sky="literary"] .lit-btn:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(235, 208, 140, 0.10);
+}
+body[data-sky="literary"] .lit-btn-primary:hover,
+body[data-sky="literary"] .lit-btn-primary:focus-visible {
+  border-color: #fff3d2;
+  color: #fff8ea;
+  background: rgba(235, 208, 140, 0.20);
+}
+body[data-sky="literary"] .rex-note {
+  border-color: rgba(235, 208, 140, 0.72);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba(140, 178, 245, 0.12);
+}
+
+/* 4. Progressive Reading Glow for ALL Roman Numerals (I, II, III, IV, V) */
+.saga-step .saga-num {
+  color: rgba(235, 208, 140, 0.30) !important;
+  text-shadow: none;
+  transform: scale(1);
+  transition: color 0.55s ease, text-shadow 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.saga-step.is-published .saga-status,
+.saga-step.is-writing .saga-status {
+  color: rgba(235, 208, 140, 0.78);
+}
+.saga-step.is-lit .saga-num,
+.saga-step:hover .saga-num {
+  color: #ebd08c !important;
+  text-shadow: 0 0 12px rgba(235, 208, 140, 0.52), 0 0 26px rgba(235, 208, 140, 0.24);
+}
+.saga-step.is-reading .saga-num {
+  color: #fff3d1 !important;
+  text-shadow: 0 0 14px rgba(235, 208, 140, 0.85), 0 0 30px rgba(235, 208, 140, 0.45);
+  transform: scale(1.10);
+}
+
+/* 6. Winged AcademicRex FLIES up smoothly when clicked on literary.html */
+body[data-sky="literary"] .rex-btn.trotting .rex-svg {
+  animation: rexAngelFlight 1.75s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+body[data-sky="literary"] .rex-btn.trotting .rex-wings {
+  animation: rexWingFlightFlap 0.22s ease-in-out infinite !important;
+}
+
+@keyframes rexAngelFlight {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  14%  { transform: translate(-2px, 3px) rotate(3deg) scale(1.03, 0.96); }
+  36%  { transform: translate(-10px, -28px) rotate(-7deg) scale(1.02); }
+  54%  { transform: translate(-18px, -34px) rotate(-4deg) scale(1.03); }
+  72%  { transform: translate(-10px, -22px) rotate(-2deg) scale(1.01); }
+  88%  { transform: translate(-3px, -5px) rotate(1deg) scale(1); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes rexWingFlightFlap {
+  0%, 100% { transform: rotate(4deg) translateY(0px) scaleY(1); }
+  50%      { transform: rotate(-20deg) translateY(-2px) scaleY(0.84); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-sky="literary"] .rex-btn.trotting .rex-svg,
+  body[data-sky="literary"] .rex-btn.trotting .rex-wings {
+    animation: none !important;
   }
 }

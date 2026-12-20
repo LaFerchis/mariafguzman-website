@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Literary Wing — S. Samuels · María F. Guzmán</title>
-  <meta name="description" content="Literary Wing of María F. Guzmán (S. Samuels) — Author of Arcángel: Los niños elegidos, Arcángel: Ian, contemporary fiction, and poetry." />
+  <title>Literary Wing — S. Samuels</title>
+  <meta name="description" content="Literary Wing of S. Samuels — Literary worlds, Archangel: The Chosen Children, Archangel: Ian, poetry, and creative writing." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/research.css" />
-  <link rel="stylesheet" href="css/literary.css" />
+  <link rel="stylesheet" href="css/styles.css?v=42" />
+  <link rel="stylesheet" href="css/research.css?v=42" />
+  <link rel="stylesheet" href="css/literary.css?v=42" />
 </head>
 <body data-sky="literary">
   <div class="sky-backdrop" aria-hidden="true"></div>
@@ -20,7 +20,7 @@
 
   <!-- Fixed Header -->
   <header class="site-header" id="site-header">
-    <a href="index.html" class="back-link" data-lcopy="backHome">← Back Home</a>
+    <a href="index.html" class="back-link" data-lcopy="backHome">← Home</a>
 
     <div class="nav-right">
       <button class="lang-btn" type="button" id="lang-toggle" aria-label="Switch language between English and Spanish">
@@ -28,34 +28,102 @@
         <span class="lang-divider">|</span>
         <span id="lang-es">ES</span>
       </button>
+      <button class="menu-trigger" type="button" id="menu-trigger" aria-label="Open menu" aria-expanded="false" aria-controls="super-menu" data-smcopy="menuBtn">MENU</button>
     </div>
   </header>
 
-  <main class="research-shell literary-shell">
-    <!-- Hero with softly blended original Arcángel painting -->
+  <!-- Full-Screen Editorial Super Menu -->
+  <div class="super-menu" id="super-menu" role="dialog" aria-modal="true" aria-label="Site navigation" aria-hidden="true">
+    <div class="super-menu-sky" aria-hidden="true">
+      <span class="sm-twinkle sm-tone-gold" style="left:8%;top:12%;width:2.0px;height:2.0px;animation-duration:4.2s;animation-delay:0.2s;"></span>
+      <span class="sm-twinkle sm-tone-ivory" style="left:15%;top:28%;width:1.5px;height:1.5px;animation-duration:5.4s;animation-delay:1.1s;"></span>
+      <span class="sm-twinkle sm-tone-silver" style="left:22%;top:8%;width:2.5px;height:2.5px;animation-duration:3.8s;animation-delay:2.0s;"></span>
+      <span class="sm-twinkle sm-tone-gold" style="left:11%;top:48%;width:1.8px;height:1.8px;animation-duration:4.9s;animation-delay:0.6s;"></span>
+      <span class="sm-twinkle sm-tone-ivory" style="left:19%;top:67%;width:2.2px;height:2.2px;animation-duration:5.8s;animation-delay:1.8s;"></span>
+      <span class="sm-twinkle sm-tone-rose" style="left:9%;top:82%;width:1.6px;height:1.6px;animation-duration:4.5s;animation-delay:2.7s;"></span>
+      <span class="sm-twinkle sm-tone-gold" style="left:27%;top:88%;width:2.4px;height:2.4px;animation-duration:3.9s;animation-delay:0.9s;"></span>
+      <span class="sm-twinkle sm-tone-silver" style="left:34%;top:14%;width:1.5px;height:1.5px;animation-duration:6.1s;animation-delay:1.5s;"></span>
+      <span class="sm-twinkle sm-tone-ivory" style="left:42%;top:7%;width:2.2px;height:2.2px;animation-duration:4.7s;animation-delay:3.1s;"></span>
+      <span class="sm-twinkle sm-tone-gold" style="left:53%;top:11%;width:1.8px;height:1.8px;animation-duration:5.2s;animation-delay:0.4s;"></span>
+      <span class="sm-twinkle sm-tone-ivory" style="left:64%;top:9%;width:2.5px;height:2.5px;animation-duration:4.1s;animation-delay:2.2s;"></span>
+      <span class="sm-twinkle sm-tone-silver" style="left:76%;top:15%;width:1.6px;height:1.6px;animation-duration:5.6s;animation-delay:1.3s;"></span>
+      <span class="sm-twinkle sm-tone-gold" style="left:86%;top:10%;width:2.2px;height:2.2px;animation-duration:4.4s;animation-delay:2.9s;"></span>
+      <span class="sm-twinkle sm-tone-ivory" style="left:92%;top:24%;width:1.8px;height:1.8px;animation-duration:5.0s;animation-delay:0.7s;"></span>
+      <span class="sm-twinkle sm-tone-gold" style="left:82%;top:33%;width:2.6px;height:2.6px;animation-duration:3.7s;animation-delay:1.9s;"></span>
+      <span class="sm-twinkle sm-tone-silver" style="left:90%;top:47%;width:1.5px;height:1.5px;animation-duration:6.2s;animation-delay:2.5s;"></span>
+      <span class="sm-twinkle sm-tone-rose" style="left:85%;top:63%;width:2.2px;height:2.2px;animation-duration:4.6s;animation-delay:0.3s;"></span>
+      <span class="sm-twinkle sm-tone-ivory" style="left:93%;top:76%;width:2.0px;height:2.0px;animation-duration:5.3s;animation-delay:1.6s;"></span>
+      <span class="sm-twinkle sm-tone-gold" style="left:79%;top:86%;width:2.4px;height:2.4px;animation-duration:4.0s;animation-delay:3.0s;"></span>
+      <span class="sm-twinkle sm-tone-silver" style="left:67%;top:91%;width:1.6px;height:1.6px;animation-duration:5.7s;animation-delay:1.0s;"></span>
+      <span class="sm-twinkle sm-tone-ivory" style="left:52%;top:89%;width:2.0px;height:2.0px;animation-duration:4.8s;animation-delay:2.1s;"></span>
+      <span class="sm-twinkle sm-tone-gold" style="left:38%;top:84%;width:1.8px;height:1.8px;animation-duration:5.5s;animation-delay:0.5s;"></span>
+      <span class="sm-twinkle sm-tone-silver" style="left:14%;top:60%;width:2.5px;height:2.5px;animation-duration:4.3s;animation-delay:2.4s;"></span>
+      <span class="sm-twinkle sm-tone-ivory" style="left:25%;top:42%;width:1.5px;height:1.5px;animation-duration:5.9s;animation-delay:1.2s;"></span>
+      <span class="sm-twinkle sm-tone-gold" style="left:74%;top:46%;width:1.8px;height:1.8px;animation-duration:4.7s;animation-delay:2.8s;"></span>
+      <span class="sm-twinkle sm-tone-rose" style="left:68%;top:25%;width:1.6px;height:1.6px;animation-duration:5.1s;animation-delay:0.8s;"></span>
+      <span class="sm-twinkle sm-tone-ivory" style="left:30%;top:74%;width:2.2px;height:2.2px;animation-duration:4.4s;animation-delay:1.7s;"></span>
+      <span class="sm-twinkle sm-tone-gold" style="left:88%;top:88%;width:1.8px;height:1.8px;animation-duration:5.2s;animation-delay:2.3s;"></span>
+    </div>
+    <div class="super-menu-top">
+      <a href="index.html" class="brand-link super-menu-brand" data-close-menu>S. Samuels</a>
+      <button type="button" class="super-menu-close" id="super-menu-close" aria-label="Close menu" data-smcopy="menuClose">CLOSE &times;</button>
+    </div>
+    <nav class="super-menu-nav" aria-label="Full screen navigation">
+      <a href="index.html" class="super-menu-link">
+        <span class="sm-title-row">
+          <span class="sm-star">✦</span>
+          <span data-smcopy="menuHome">HOME</span>
+          <span class="sm-star">✦</span>
+        </span>
+      </a>
+      <a href="research.html" class="super-menu-link">
+        <span class="sm-title-row" data-smcopy="menuResearch">RESEARCH CONSERVATORY</span>
+        <span class="sm-sub" data-smcopy="menuResearchSub">Academic Archive</span>
+      </a>
+      <a href="literary.html" class="super-menu-link">
+        <span class="sm-title-row" data-smcopy="menuLiterary">LITERARY WING</span>
+        <span class="sm-sub" data-smcopy="menuLiterarySub">S. Samuels</span>
+      </a>
+      <a href="index.html#digital" class="super-menu-link">
+        <span class="sm-title-row" data-smcopy="menuDigital">DIGITAL CULTURE HUB</span>
+        <span class="sm-sub" data-smcopy="menuDigitalSub">TuMaestra_</span>
+      </a>
+      <a href="contact.html" class="super-menu-link">
+        <span class="sm-title-row" data-smcopy="menuContact">CONTACT</span>
+      </a>
+    </nav>
+    <div class="super-menu-foot">
+      <span data-smcopy="menuLocation">Mexico &middot; Canada</span>
+    </div>
+  </div>
+
+
+  <main class="research-shell literary-shell" id="top">
+    <!-- 1. HERO — S. Samuels prominent + cleanly cut-out wings floating over the night sky -->
     <section class="lit-hero">
       <div class="lit-hero-art" aria-hidden="true">
-        <img src="assets/arcangel-wings.jpg" alt="" />
+        <img src="assets/arcangel-wings-cutout.png" alt="" />
       </div>
       <div class="lit-hero-content">
-        <p class="res-eyebrow" data-lcopy="eyebrow">S. Samuels · Fiction &amp; Fantasy Universe</p>
-        <h1 class="res-title lit-title">Literary Wing</h1>
-        <p class="lit-lead" data-lcopy="lead">A universe begun at age ten—where fallen skies, hidden archangels, and ordinary human hearts collide across generations.</p>
+        <p class="lit-wing-eyebrow">Literary Wing</p>
+        <h1 class="lit-author-title">S. Samuels</h1>
+        <p class="lit-identity" data-lcopy="identity">S. Samuels · Literary Worlds &amp; Creative Writing</p>
+        <p class="lit-lead" data-lcopy="lead">I write from the worlds I have imagined and the places that have shaped me. Some have been with me for as long as I can remember; others have emerged through memory, through the stories I have heard, and through those I am still trying to tell.</p>
       </div>
     </section>
 
-    <!-- Clean Section Subnav -->
+    <!-- Definitive Navigation (Exact order, no Characters) -->
     <nav class="res-subnav lit-subnav" aria-label="Literary Wing navigation">
-      <a href="#arcangel" class="is-current" data-lcopy="navArcangel">Arcángel</a>
-      <a href="#universe" data-lcopy="navUniverse">The World</a>
-      <a href="#characters" data-lcopy="navCharacters">Characters</a>
-      <a href="#saga" data-lcopy="navSaga">The Saga</a>
-      <a href="#ian" data-lcopy="navIan">Arcángel: Ian</a>
-      <a href="#author" data-lcopy="navAuthor">S. Samuels</a>
-      <a href="#other-works" data-lcopy="navOther">More Works</a>
+      <a href="#top" class="is-current" data-lcopy="navWing">Literary Wing</a>
+      <a href="#arcangel" data-lcopy="navArcangel">Archangel: The Chosen Children</a>
+      <a href="#universe" data-lcopy="navUniverse">The World of Archangel</a>
+      <a href="#saga" data-lcopy="navSaga">The Archangel Saga</a>
+      <a href="#ian" data-lcopy="navIan">Archangel: Ian</a>
+      <a href="#author" data-lcopy="navAuthor">About S. Samuels</a>
+      <a href="#other-works" data-lcopy="navOther">Other Literary Works</a>
     </nav>
 
-    <!-- 1. FEATURED PUBLISHED NOVEL -->
+    <!-- 2. ARCÁNGEL: LOS NIÑOS ELEGIDOS / ARCHANGEL: THE CHOSEN CHILDREN -->
     <section class="res-section" id="arcangel">
       <div class="book-showcase">
         <figure class="book-cover-wrap">
@@ -63,167 +131,159 @@
         </figure>
 
         <div class="book-details">
-          <p class="lit-kicker" data-lcopy="bookKicker">Published Novel · Book I</p>
-          <h2 class="book-title">Arcángel: <em>Los niños elegidos</em></h2>
-          <p class="book-meta" data-lcopy="bookMeta">S. Samuels &middot; Libros del Marqués (Ciudad de México, 2019) &middot; ISBN 978-607-8409-98-3</p>
+          <p class="lit-kicker" data-lcopy="bookStatus">Published</p>
+          <h2 class="book-title" data-lcopy="bookTitle">Archangel: <em>The Chosen Children</em></h2>
+          <p class="book-meta" data-lcopy="bookMeta">S. Samuels &middot; Libros del Marqués (Mexico City, 2019) &middot; ISBN 978-607-8409-98-3</p>
+          <div class="book-hairline" aria-hidden="true"></div>
 
           <div class="book-synopsis">
-            <p data-lcopy="synopsisP1">Malevolent beings threaten the peace of the universe, and their imminent return compels a legion of archangels to train in order to restore harmony. Laia, a young orphaned girl, is accompanied on this journey by Ian, an archangel entrusted with guarding her. Along the way, both will face trials that test their strength, courage, and above all, their friendship—while crossing paths with other archangels and their protégés, not all of whom will prove to be allies.</p>
-            <p data-lcopy="synopsisP2">Arcángel: Los niños elegidos is S. Samuels's debut novel, unveiling an arresting voice for portraying devotion, heartbreak, and resilience. Every emotion becomes the reader's own, defying archetypes to reveal archangels shaped by both triumph and flaw—and, through them, the enduring values of humanity.</p>
+            <p data-lcopy="synopsisP1">Sinister beings threaten the peace of the universe, and their impending arrival prompts a legion of archangels to begin training to restore harmony. Laia, a young orphan girl, embarks on this journey alongside Ian, the archangel entrusted with her protection. Throughout their journey, they face trials that test their strength, courage, and, above all, their friendship. Along the way, they form bonds with other archangels and the children under their care, though not all of them will prove to be allies.</p>
+            <p data-lcopy="synopsisP2">Archangel: The Chosen Children is S. Samuels's debut novel, offering a distinctive portrayal of falling in love and perseverance through moving chapters that reveal the depths of suffering and the intensity of love. As the characters' emotions become their own, readers are invited to look beyond familiar stereotypes and encounter archangels who are capable of both wisdom and error, revealing the values and contradictions inherent in humanity.</p>
           </div>
 
           <div class="book-links">
             <a href="https://textofilia.mx/products/arcangel-los-ninos-elegidos" target="_blank" rel="noopener noreferrer" class="lit-btn lit-btn-primary" data-lcopy="buyTextofilia">Order at Textofilia &rarr;</a>
             <a href="https://www.amazon.com.mx/Arc%C3%A1ngel-Los-ni%C3%B1os-elegidos-Samuels/dp/6078409980" target="_blank" rel="noopener noreferrer" class="lit-btn" data-lcopy="buyAmazon">Amazon México &rarr;</a>
           </div>
-          <p class="book-availability" data-lcopy="bookAvailability">Also available across bookstores throughout Mexico — ask for it at your favorite bookshop.</p>
+          <p class="book-availability" data-lcopy="bookAvailability">Also available in bookstores throughout Mexico. Find it at your favorite&nbsp;bookstore.</p>
         </div>
       </div>
     </section>
 
-    <!-- 2. THE WORLD / LORE -->
+    <!-- 3. EL UNIVERSO DE ARCÁNGEL / THE WORLD OF ARCHANGEL -->
     <section class="res-section" id="universe">
-      <h2 class="sec-heading lit-centered-heading" data-lcopy="secUniverse">The World of Arcángel</h2>
+      <h2 class="sec-heading lit-centered-heading" data-lcopy="secUniverse">The World of Archangel</h2>
       <div class="about-prose lit-centered-prose">
-        <p data-lcopy="loreP1">It begins with the oldest story we know: Heaven casts Satan into Hell. Yet ages later, darkness returns to confront Heaven once more. One archangel—Ian—stands to defend it. The battle ends when both Satan and Ian vanish, presumed dead, and Ian is revered as the Savior of Heaven.</p>
-        <p data-lcopy="loreP2">That is where <em>Arcángel: Los niños elegidos</em> opens. Heaven mourns Ian—unaware that he is hidden on Earth by God's own command, sent to serve as a protector. Archangels are rare; unlike ordinary angels, they are assigned only to humans destined for extraordinary suffering. Ian's protégée is Laia. One day, the chosen children begin to see their archangels and are summoned to train against the returning darkness.</p>
-        <p data-lcopy="loreP3">Across a vast, interwoven canvas—from royal courts to magnates' estates to the orphanages Laia grew up in—humans grow up as their archangels slowly become more human beside them. There is love, vengeance, blood, and grace; no figure is static, and every thread eventually collides.</p>
+        <p data-lcopy="loreP1">Archangel is a fantasy world I began imagining when I was ten years old, one that has grown alongside me into a five-book saga. Over time, its characters and their stories took on dimensions I had never anticipated, becoming intertwined in ways that also transformed how I imagine and understand the world.</p>
+        <p data-lcopy="loreP2">Within it, Heaven has its own laws, hierarchies, and forms of existence. Celestial beings are born, grow, and fulfill their roles within an order that seems to have remained unchanged for centuries. Among them are the archangels, entrusted with protecting certain humans from birth.</p>
+        <p data-lcopy="loreP3">The story begins when a group of children discovers the existence of their protectors and prepares to confront a threat that reaches far beyond Earth.</p>
+        <p data-lcopy="loreP4">Amid battles, affection, desire, and loss, childhood gives way to new ways of understanding the world and relating to those who inhabit it. The children grow alongside their protectors, while the experiences of each transform the lives of the others. As their stories become intertwined, what the characters believed they knew about their own lives begins to take on different meanings, shaped by decisions and events whose reach extends beyond even their own existence.</p>
       </div>
     </section>
 
-    <!-- 3. CHARACTERS & HIDDEN PRESENCE -->
-    <section class="res-section" id="characters">
-      <h2 class="sec-heading lit-centered-heading" data-lcopy="secCharacters">Figures in the Constellation</h2>
-      <div class="char-grid">
-        <article class="char-item">
-          <span class="char-tag" data-lcopy="char1Tag">Protagonists</span>
-          <h3 class="char-name">Ian &amp; Laia</h3>
-          <p class="char-desc" data-lcopy="char1Desc">The Savior of Heaven, hidden on Earth while his world mourns him, and the orphaned girl he is sworn to protect. As darkness returns, their bond becomes the quiet axis of an entire war.</p>
-        </article>
-
-        <article class="char-item">
-          <span class="char-tag" data-lcopy="char2Tag">Co-Protagonists</span>
-          <h3 class="char-name">Margot &amp; Justin</h3>
-          <p class="char-desc" data-lcopy="char2Desc">Margot is the only archangel who cannot fly—still a child in an order reserved for adults. Unbeknownst even to herself, she is the sole archangel in Heaven holding the power of Death, paired with a human who bears the power of Life. Who truly protects whom?</p>
-        </article>
-
-        <article class="char-item">
-          <span class="char-tag" data-lcopy="char3Tag">Heaven's Court</span>
-          <h3 class="char-name">Brandon</h3>
-          <p class="char-desc" data-lcopy="char3Desc">The Secretary of God—one of the rarest ordinary angels to possess a power: pure genius intelligence. Intricate, enigmatic, and never easy to read, he moves quietly behind the architecture of Heaven.</p>
-        </article>
-
-        <article class="char-item">
-          <span class="char-tag" data-lcopy="char4Tag">The Unseen Architect</span>
-          <h3 class="char-name" data-lcopy="char4Name">God</h3>
-          <p class="char-desc" data-lcopy="char4Desc">Always present, yet never directly seen. Always one step ahead of both characters and readers, manifesting through dreams, shifting faces, the toll of bells, colors, and scents—hidden in plain sight for attentive readers to uncover.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- 4. ARCHITECTURE OF THE SAGA -->
+    <!-- 5. LA SAGA DE ARCÁNGEL / THE ARCHANGEL SAGA (Strict order I -> V) -->
     <section class="res-section" id="saga">
-      <h2 class="sec-heading lit-centered-heading" data-lcopy="secSaga">Architecture of the Saga</h2>
-      <p class="lit-section-intro" data-lcopy="sagaIntro">Conceived as a five-book universe with a deliberate non-linear structure: three consecutive volumes follow the Chosen Children, braided with two prefaces that illuminate the origins of Ian and the creation of the cosmos.</p>
+      <h2 class="sec-heading lit-centered-heading" data-lcopy="secSaga">The Archangel Saga</h2>
+      <p class="lit-section-intro" data-lcopy="sagaIntro">The saga is conceived as five volumes whose publication order does not follow the story's internal chronology. Three novels follow the lives of the chosen children, while two prequels return to earlier periods to explore the stories that shaped the world and its characters.</p>
 
       <div class="saga-timeline">
         <div class="saga-step is-published">
           <span class="saga-num">I</span>
           <div class="saga-body">
             <span class="saga-status" data-lcopy="saga1Status">Published · 2019</span>
-            <h3 class="saga-title">Arcángel: Los niños elegidos</h3>
-            <p class="saga-note" data-lcopy="saga1Note">First volume of the consecutive trilogy (Books I, III &amp; V) following the Chosen Children and their archangels.</p>
+            <h3 class="saga-title" data-lcopy="saga1Title">Arcángel: Los niños elegidos</h3>
+            <p class="saga-note" data-lcopy="saga1Note">The first novel in the saga introduces Laia, Ian, and the other chosen children, along with their encounters with their celestial protectors.</p>
           </div>
         </div>
 
         <div class="saga-step is-writing">
           <span class="saga-num">II</span>
           <div class="saga-body">
-            <span class="saga-status" data-lcopy="saga2Status">Currently Writing · Preface</span>
-            <h3 class="saga-title">Arcángel: Ian</h3>
-            <p class="saga-note" data-lcopy="saga2Note">The first preface: Ian's childhood and early years alongside Judy and Jason before the battle that reshaped Heaven.</p>
+            <span class="saga-status" data-lcopy="saga2Status">Currently being written</span>
+            <h3 class="saga-title" data-lcopy="saga2Title">Arcángel: Ian</h3>
+            <p class="saga-note" data-lcopy="saga2Note">The saga's first prequel follows Ian through his childhood and youth, exploring his relationships and the experiences that preceded the events of The Chosen Children.</p>
           </div>
         </div>
 
-        <div class="saga-step">
+        <div class="saga-step is-planned">
           <span class="saga-num">III</span>
           <div class="saga-body">
-            <span class="saga-status" data-lcopy="saga3Status">In Development · Consecutive</span>
-            <h3 class="saga-title" data-lcopy="saga3Title">The Chosen Children — Part II</h3>
-            <p class="saga-note" data-lcopy="saga3Note">Direct continuation of the events following <em>Arcángel: Los niños elegidos</em>.</p>
+            <span class="saga-status" data-lcopy="saga3Status">Planned · Writing not yet started</span>
+            <h3 class="saga-title" data-lcopy="saga3Title">Archangel: Title to be announced</h3>
+            <p class="saga-note" data-lcopy="saga3Note">A continuation of the chosen children's story.</p>
           </div>
         </div>
 
-        <div class="saga-step">
+        <div class="saga-step is-planned">
           <span class="saga-num">IV</span>
           <div class="saga-body">
-            <span class="saga-status" data-lcopy="saga4Status">In Development · Preface</span>
-            <h3 class="saga-title" data-lcopy="saga4Title">Creation &amp; The Fall</h3>
-            <p class="saga-note" data-lcopy="saga4Note">The second preface: the creation of the universe and the untold story of the Devil.</p>
+            <span class="saga-status" data-lcopy="saga4Status">Planned · Writing not yet started</span>
+            <h3 class="saga-title" data-lcopy="saga4Title">Archangel: Mark</h3>
+            <p class="saga-note" data-lcopy="saga4Note">The second prequel and the earliest story in the world's internal chronology. It explores the origins of the universe and Mark's story.</p>
           </div>
         </div>
 
-        <div class="saga-step">
+        <div class="saga-step is-planned">
           <span class="saga-num">V</span>
           <div class="saga-body">
-            <span class="saga-status" data-lcopy="saga5Status">In Development · Finale</span>
-            <h3 class="saga-title" data-lcopy="saga5Title">The Chosen Children — Finale</h3>
-            <p class="saga-note" data-lcopy="saga5Note">The culmination of the saga, where every prophecy, preface, and hidden thread converges.</p>
+            <span class="saga-status" data-lcopy="saga5Status">Planned · Writing not yet started</span>
+            <h3 class="saga-title" data-lcopy="saga5Title">Archangel: Title to be announced</h3>
+            <p class="saga-note" data-lcopy="saga5Note">The final volume of the saga.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. CURRENTLY WRITING: ARCÁNGEL: IAN -->
+    <!-- 6. ARCÁNGEL: IAN / ARCHANGEL: IAN -->
     <section class="res-section" id="ian">
       <div class="ian-spotlight">
-        <p class="lit-kicker" data-lcopy="ianKicker">Work in Progress · Book II</p>
-        <h2 class="sec-heading lit-centered-heading">Arcángel: <em>Ian</em></h2>
+        <p class="lit-kicker" data-lcopy="ianStatus">Currently being written</p>
+        <h2 class="sec-heading lit-centered-heading" data-lcopy="ianTitle">Archangel: <em>Ian</em></h2>
         <div class="about-prose lit-centered-prose">
-          <p data-lcopy="ianP1">Before he was hailed as the Savior of Heaven, before he vanished into exile on Earth to watch over Laia, Ian was simply a child learning what it meant to carry wings. <em>Arcángel: Ian</em> is the second book of the saga—a lyrical, intimate preface that returns to Ian's childhood alongside his companions Judy and Jason, tracing the friendships, loyalties, and quiet fractures that forged the archangel readers meet in <em>Los niños elegidos</em>.</p>
-          <p data-lcopy="ianP2">Currently being written, this volume is also being shared with readers on <strong>Wattpad</strong> as the story unfolds—an open window into the making of the saga's most beloved figure.</p>
+          <p data-lcopy="ianP1">Long before his name was remembered throughout Heaven, Ian was a child without a name and without a place he could call his own.</p>
+          <p data-lcopy="ianP2">Archangel: Ian returns to his earliest years, following his growth in a world governed by laws, hierarchies, and expectations he cannot always understand or meet. Through his childhood and youth, his encounters with other celestial beings, and the relationships he forms, the novel explores a life far more extensive than the story for which he will one day be remembered.</p>
+          <p class="ian-closing" data-lcopy="ianP3">The second novel in the saga. Currently being written.</p>
+        </div>
+        <div class="ian-actions">
+          <a href="https://www.wattpad.com/story/330181354-archangel-ian" target="_blank" rel="noopener noreferrer" class="lit-btn lit-btn-primary" id="wattpad-link" data-lcopy="wattpadBtn">Read on Wattpad &rarr;</a>
         </div>
       </div>
     </section>
 
-    <!-- 6. ABOUT S. SAMUELS -->
+    <!-- 7. SOBRE S. SAMUELS / ABOUT S. SAMUELS -->
     <section class="res-section" id="author">
-      <h2 class="sec-heading lit-centered-heading" data-lcopy="secAuthor">On S. Samuels</h2>
+      <h2 class="sec-heading lit-centered-heading" data-lcopy="secAuthor">About S. Samuels</h2>
       <div class="about-prose lit-centered-prose">
-        <p data-lcopy="authorP1">María F. Guzmán began writing the world of <em>Arcángel</em> at the age of ten. Over the years, what started as a childhood story grew into a multilayered literary universe—crafted to be enjoyed on a first reading for its central fantasy plot, and revisited by both young adults and adult readers for the mysteries, symbols, and hidden clues woven beneath the surface.</p>
-        <p data-lcopy="authorP2">Why the pen name <strong>S. Samuels</strong>? Like the quiet signs scattered across the saga, that secret is left for readers to discover inside the text itself.</p>
+        <p data-lcopy="authorP1">Archangel has been part of my life since I was ten years old. I have grown alongside its characters, while their stories have taken on new dimensions and become intertwined in ways I could never have imagined. It is an intimate world, shaped throughout different stages of my life, in which I also recognize my own history as a writer and as a subject.</p>
       </div>
     </section>
 
-    <!-- 7. OTHER LITERARY WORKS -->
+    <!-- 8. OTRAS OBRAS LITERARIAS / OTHER LITERARY WORKS -->
     <section class="res-section" id="other-works">
-      <h2 class="sec-heading lit-centered-heading" data-lcopy="secOther">Selected Literary Works</h2>
-      <ul class="cv-list lit-works-list">
-        <li class="cv-row">
-          <span class="cv-year">2025</span>
-          <div class="cv-entry">
-            <strong data-lcopy="other1Title">“Autobiografía de una María”</strong> — <span data-lcopy="other1Note">Featured in <em>De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá</em> (2025).</span>
+      <h2 class="sec-heading lit-centered-heading" data-lcopy="secOther">Other Literary Works</h2>
+
+      <div class="other-works-stack">
+        <!-- A. Autobiografía de una María -->
+        <article class="lit-work-block">
+          <p class="lit-kicker" data-lcopy="other1Kicker">2025 · Publication</p>
+          <h3 class="lit-work-title" data-lcopy="other1Title">Autobiography of a María</h3>
+          <p class="lit-work-meta" data-lcopy="other1Meta">Published in <em>De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá</em> (2025).</p>
+          <blockquote class="lit-excerpt" data-lcopy="other1Excerpt">
+            I come from bare feet, from heels covered in mud, from children chasing mango and papaya trucks. I come from the smell of wet soil, from the chipi-chipi and the steam of morning bread. I come from the fog, from the night-blooming jasmine, from the "Sweet Mother, do not part from me" during early dawns with the night watchman. I come from the bustle, from the cri-cri, from the market, the jinicuil, and papas extranjeras. Like me.
+          </blockquote>
+        </article>
+
+        <!-- B. 2022 Literary Recognition -->
+        <article class="lit-work-block">
+          <p class="lit-kicker" data-lcopy="other2Kicker">2022 · Literary Recognition</p>
+          <h3 class="lit-work-title">First Creative Poetry Contest Winner</h3>
+          <p class="lit-work-meta">Department of French, Italian &amp; Hispanic Studies &middot; University of British Columbia</p>
+          <p class="lit-work-detail" data-lcopy="other2Work">Work: “Anabel Flores.”</p>
+          <div class="lit-work-actions">
+            <a href="https://fhis.ubc.ca/news/untitled-graduate-student-poetry-collection/" target="_blank" rel="noopener noreferrer" class="lit-btn" data-lcopy="other2Btn">View publication &rarr;</a>
           </div>
-        </li>
-        <li class="cv-row">
-          <span class="cv-year">2019</span>
-          <div class="cv-entry">
-            <strong><em>Arcángel: Los niños elegidos</em></strong> — <span data-lcopy="other2Note">Libros del Marqués, Ciudad de México. Indexed in the <em>Enciclopedia de la Literatura en México</em> (Fundación para las Letras Mexicanas).</span>
+        </article>
+
+        <!-- C. Creative Projects in Development -->
+        <article class="lit-work-block">
+          <h3 class="lit-work-title" data-lcopy="other3Title">Creative Projects in Development</h3>
+          <div class="about-prose lit-work-prose">
+            <p data-lcopy="other3Body">Through poetry, autoethnographic fiction, and experimental writing, I explore the relationships between memory, territory, and different forms of existence. My projects draw on family histories and oral narratives, experiences of resistance, and questions of gender, race, and justice, engaging with Indigenous and multispecies perspectives that open up ways of thinking about coexistence beyond the boundaries of the human.</p>
           </div>
-        </li>
-        <li class="cv-row">
-          <span class="cv-year" data-lcopy="other3Year">Ongoing</span>
-          <div class="cv-entry">
-            <strong data-lcopy="other3Title">Poetry, Autoethnographic Fiction &amp; Collaborative Works</strong> — <span data-lcopy="other3Note">Experimental narratives blending family memory, regional oral histories from Veracruz, and multisensory storytelling.</span>
-          </div>
-        </li>
-      </ul>
+        </article>
+      </div>
     </section>
   </main>
 
-  <!-- Unified Footer -->
+  <!-- Unified Footer (Strictly S. Samuels literary identity) -->
+  
+  <!-- Deep Midnight-Sapphire Nebula (bottom-right atmospheric accent) -->
+  <div class="literary-nebula" aria-hidden="true">
+    <div class="lit-neb-img"></div>
+  </div>
+
   <footer class="site-footer">
-    <span>&copy; 2027 María F. Guzmán</span>
+    <span>&copy; 2027 S. Samuels</span>
     <nav class="footer-links" aria-label="External links">
       <a href="https://www.spanport.utoronto.ca/people/directories/graduate-students/maria-fernanda-guzman-rodriguez" target="_blank" rel="noopener noreferrer">University of Toronto</a>
       <span class="footer-dot" aria-hidden="true">&middot;</span>
@@ -240,22 +300,35 @@
   <!-- AcademicRex Companion -->
   <div class="rex-widget" id="rex-widget">
     <button class="rex-btn" type="button" id="rex-btn" aria-label="AcademicRex — click for marginalia note" aria-expanded="false" aria-controls="rex-note">
-      <svg class="rex-svg" viewBox="0 0 36 30" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path class="rex-tail" d="M22.8 14.2 C27.2 14.8 31.8 13.4 34.4 10.6 C32 15.2 28.2 17.8 22.8 18.4" />
-        <path d="M13 11.5 C17.5 13 21.5 14 23 14.2 L23 18.4 C19 19.6 15.2 19.5 12.8 18 C11.4 16.5 11.4 13.8 13 11.5 Z" />
-        <path d="M21 18.4 L20.2 26.2 L17.6 26.2" />
-        <path d="M15.2 18.6 L14.4 26.2 L11.8 26.2" />
-        <path d="M12.2 14.8 L9.2 16.2" />
-        <path d="M12.8 15.8 L10.2 17.4" />
-        <g class="rex-head" id="rex-head">
-          <path d="M13.2 11.4 C13.5 7.4 10.6 5.6 7.4 6.0 L2.6 7.4 L2.8 9.6 L7.6 10.2 L3.4 11.2 L4.8 12.4 L11.4 12.2" />
-          <circle class="rex-eye" cx="8.2" cy="8.1" r="0.85" fill="currentColor" stroke="none" />
+      <svg class="rex-svg" viewBox="0 -2 44 40" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g transform="translate(3,8)">
+          <!-- Cute chubby rounded little angel wings ("alita gordita") perched cleanly on Rex's back -->
+          <g class="rex-wings">
+            <!-- Soft back wing peeking slightly behind -->
+            <path d="M16.2 11.4 C15.4 6.2 18.4 2.4 22.8 3.2 C25.0 3.6 26.2 5.4 25.0 7.2" stroke="#e8f0ff" stroke-width="1.05" fill="rgba(215,229,255,0.10)" opacity="0.72" />
+            <!-- Plump rounded front angel wing with 3 soft feather puffs -->
+            <path d="M16.0 12.2 C15.8 7.6 19.6 3.6 24.8 4.2 C27.8 4.6 28.8 7.2 26.4 8.6 C28.2 9.4 27.6 11.8 24.6 11.8 C25.6 12.8 24.0 14.2 21.2 13.6 C19.2 13.2 17.2 12.8 16.0 12.2 Z" stroke="#e8f0ff" stroke-width="1.2" fill="#020511" />
+            <path d="M16.0 12.2 C15.8 7.6 19.6 3.6 24.8 4.2 C27.8 4.6 28.8 7.2 26.4 8.6 C28.2 9.4 27.6 11.8 24.6 11.8 C25.6 12.8 24.0 14.2 21.2 13.6 C19.2 13.2 17.2 12.8 16.0 12.2 Z" stroke="none" fill="rgba(215,229,255,0.18)" />
+            <path d="M25.4 8.5 C23.2 8.4 21.2 9.1 19.8 10.2" stroke="#e8f0ff" stroke-width="0.8" opacity="0.82" />
+            <path d="M23.8 11.6 C22.0 11.5 20.6 11.8 19.4 12.2" stroke="#e8f0ff" stroke-width="0.8" opacity="0.82" />
+          </g>
+          <!-- Exact original AcademicRex -->
+          <path class="rex-tail" d="M22.8 14.2 C27.2 14.8 31.8 13.4 34.4 10.6 C32 15.2 28.2 17.8 22.8 18.4" />
+          <path d="M13 11.5 C17.5 13 21.5 14 23 14.2 L23 18.4 C19 19.6 15.2 19.5 12.8 18 C11.4 16.5 11.4 13.8 13 11.5 Z" />
+          <path d="M21 18.4 L20.2 26.2 L17.6 26.2" />
+          <path d="M15.2 18.6 L14.4 26.2 L11.8 26.2" />
+          <path d="M12.2 14.8 L9.2 16.2" />
+          <path d="M12.8 15.8 L10.2 17.4" />
+          <g class="rex-head" id="rex-head">
+            <path d="M13.2 11.4 C13.5 7.4 10.6 5.6 7.4 6.0 L2.6 7.4 L2.8 9.6 L7.6 10.2 L3.4 11.2 L4.8 12.4 L11.4 12.2" />
+            <circle class="rex-eye" cx="8.2" cy="8.1" r="0.85" fill="currentColor" stroke="none" />
+          </g>
         </g>
       </svg>
     </button>
   </div>
 
-  <!-- Editorial Marginalia Note -->
+  <!-- Editorial Comic Speech Bubble with Voluta -->
   <div class="rex-note" id="rex-note" role="dialog" aria-label="AcademicRex marginalia">
     <div class="rex-note-head">
       <span class="rex-note-title">AcademicRex</span>
@@ -264,7 +337,8 @@
     <p class="rex-note-text" id="rex-note-text"></p>
   </div>
 
-  <script src="js/sky.js"></script>
-  <script src="js/literary.js"></script>
+  <script src="js/sky.js?v=42"></script>
+  <script src="js/supermenu.js?v=42"></script>
+  <script src="js/literary.js?v=42"></script>
 </body>
 </html>

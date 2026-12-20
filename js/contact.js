@@ -29,7 +29,7 @@
       errorMsg: 'Something went wrong while sending. Please try again in a moment.',
       missingKeyMsg: 'Form not configured yet: paste your Web3Forms Access Key in contact.html.',
       rexNotes: [
-        'Choose Research, S. Samuels, or TuMaestra_ so your note arrives with the right subject.',
+        'Choose among the three options Research & Academia, S. Samuels, or TuMaestra_ so your note arrives with the right subject.',
         'Your personal email addresses stay private behind this form.'
       ]
     },
@@ -56,7 +56,7 @@
       errorMsg: 'Hubo un problema al enviar. Inténtalo de nuevo en un momento.',
       missingKeyMsg: 'El formulario aún no está configurado: pega tu Access Key de Web3Forms en contact.html.',
       rexNotes: [
-        'Elige Investigación, S. Samuels o TuMaestra_ para que tu nota llegue con el asunto correcto.',
+        'Elige entre las tres opciones Investigación y academia, S. Samuels o TuMaestra_ para que tu nota llegue con el asunto correcto.',
         'Tus correos personales permanecen ocultos detrás de este formulario.'
       ]
     }
@@ -73,31 +73,47 @@
     rexNoteIndex: 0
   });
 
-  function applyLang(lang) {
+  function getSavedLang() {
+    try { return localStorage.getItem('mfg_lang') === 'es' ? 'es' : 'en'; } catch { return 'en'; }
+  }
+  function saveLang(lang) {
+    try { localStorage.setItem('mfg_lang', lang); } catch {}
+  }
+
+  function renderLang(lang) {
+    STATE.currentLang = lang;
+    document.documentElement.lang = lang;
+    document.title = CCOPY[lang].pageTitle;
+
+    document.querySelectorAll('[data-rcopy]').forEach(el => {
+      const k = el.dataset.rcopy;
+      if (CCOPY[lang][k]) el.textContent = CCOPY[lang][k];
+    });
+    document.querySelectorAll('[data-rph]').forEach(el => {
+      const k = el.dataset.rph;
+      if (CCOPY[lang][k]) el.placeholder = CCOPY[lang][k];
+    });
+
+    const enEl = document.getElementById('lang-en');
+    const esEl = document.getElementById('lang-es');
+    if (enEl) enEl.classList.toggle('lang-active', lang === 'en');
+    if (esEl) esEl.classList.toggle('lang-active', lang === 'es');
+
+    if (window.SITE_SKY && window.SITE_SKY.syncRexNoteLang) {
+      window.SITE_SKY.syncRexNoteLang();
+    }
+  }
+
+  function applyLang(lang, immediate = false) {
     if (!CCOPY[lang]) return;
+    saveLang(lang);
+    if (immediate) {
+      renderLang(lang);
+      return;
+    }
     document.body.classList.add('lang-fading');
     setTimeout(() => {
-      STATE.currentLang = lang;
-      document.documentElement.lang = lang;
-      document.title = CCOPY[lang].pageTitle;
-
-      document.querySelectorAll('[data-rcopy]').forEach(el => {
-        const k = el.dataset.rcopy;
-        if (CCOPY[lang][k]) el.textContent = CCOPY[lang][k];
-      });
-      document.querySelectorAll('[data-rph]').forEach(el => {
-        const k = el.dataset.rph;
-        if (CCOPY[lang][k]) el.placeholder = CCOPY[lang][k];
-      });
-
-      const enEl = document.getElementById('lang-en');
-      const esEl = document.getElementById('lang-es');
-      if (enEl) enEl.classList.toggle('lang-active', lang === 'en');
-      if (esEl) esEl.classList.toggle('lang-active', lang === 'es');
-
-      if (window.SITE_SKY && window.SITE_SKY.syncRexNoteLang) {
-        window.SITE_SKY.syncRexNoteLang();
-      }
+      renderLang(lang);
       document.body.classList.remove('lang-fading');
     }, 110);
   }
@@ -108,6 +124,8 @@
       applyLang(STATE.currentLang === 'en' ? 'es' : 'en');
     });
   }
+
+  renderLang(getSavedLang());
 
   // Contact form submission via Web3Forms (no mailto:, no exposed emails)
   const form = document.getElementById('contact-form');
