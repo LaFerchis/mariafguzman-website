@@ -79,7 +79,13 @@
       other3Title: 'Creative Projects in Development',
       other3Body: 'Through poetry, autoethnographic fiction, and experimental writing, I explore the relationships between memory, territory, and different forms of existence. My projects draw on family histories and oral narratives, experiences of resistance, and questions of gender, race, and justice, engaging with Indigenous and multispecies perspectives that open up ways of thinking about coexistence beyond the boundaries of the human.',
       footerContact: 'Contact',
+      bhHint: '✦ Pull',
       footerCredit: '© 2027 S. Samuels · Conceived, designed &amp; handcrafted by the author',
+      rexPanicNotes: [
+        'Heeelp! The black hole is pulling me in! Hold onto my little wings!',
+        'Help! My chubby wings can’t fight this much gravity!',
+        'Somebody help! First the feathers, then the letters, and now me!'
+      ],
       rexNotes: [
         'Welcome to Literary Wing—where feathers drift quietly and every book guards its own sky.',
         'Archangel began when its author was ten years old and has grown alongside her for many years.',
@@ -148,7 +154,13 @@
       other3Title: 'Proyectos creativos en desarrollo',
       other3Body: 'A través de la poesía, la ficción autoetnográfica y la escritura experimental, exploro las relaciones entre memoria, territorio y distintas formas de existencia. Mis proyectos recuperan historias familiares y orales, experiencias de resistencia y cuestiones de género, raza y justicia, en diálogo con perspectivas indígenas y multiespecie que permiten pensar la convivencia más allá de los límites de lo humano.',
       footerContact: 'Contacto',
+      bhHint: '✦ Tocar',
       footerCredit: '© 2027 S. Samuels · Concebido, diseñado y tejido a mano por la autora',
+      rexPanicNotes: [
+        '¡Ayudaaa! ¡Me está jalando el hoyo negro! ¡Agárrenme las alitas!',
+        '¡Ayuda! ¡Mis alitas gorditas no pueden contra tanta gravedad!',
+        '¡Auxilio! ¡Primero las plumas, luego las letras y ahora yo!'
+      ],
       rexNotes: [
         'Bienvenido a Literary Wing, donde flotan las plumas y cada historia guarda su propio cielo.',
         'Arcángel nació cuando su autora tenía diez años y ha crecido con ella durante muchos años.',
@@ -273,12 +285,41 @@
 
   // Expose literary AcademicRex notes to js/sky.js so Rex bounces, shoots sparkles & pops codex volutas
   window.SITE_COPY = window.SITE_COPY || {};
-  window.SITE_COPY.en = Object.assign(window.SITE_COPY.en || {}, { rexNotes: LCOPY.en.rexNotes });
-  window.SITE_COPY.es = Object.assign(window.SITE_COPY.es || {}, { rexNotes: LCOPY.es.rexNotes });
+  window.SITE_COPY.en = Object.assign(window.SITE_COPY.en || {}, { rexNotes: LCOPY.en.rexNotes, rexPanicNotes: LCOPY.en.rexPanicNotes });
+  window.SITE_COPY.es = Object.assign(window.SITE_COPY.es || {}, { rexNotes: LCOPY.es.rexNotes, rexPanicNotes: LCOPY.es.rexPanicNotes });
+
+  // Interactive Black Hole click handler
+  const bhTrigger = document.getElementById('lit-bh-trigger');
+  if (bhTrigger) {
+    bhTrigger.addEventListener('click', e => {
+      e.stopPropagation();
+      if (window.SITE_SKY && window.SITE_SKY.triggerBlackHoleSurge) {
+        window.SITE_SKY.triggerBlackHoleSurge();
+      }
+    });
+  }
 
   applyLanguage(getSavedLang(), false);
 
   if (window.SITE_SKY && window.SITE_SKY.start) {
     window.SITE_SKY.start();
   }
+
+  // Subtle 1px scroll progress bar at top of viewport
+  let progBar = document.getElementById('scroll-progress-bar');
+  if (!progBar) {
+    progBar = document.createElement('div');
+    progBar.id = 'scroll-progress-bar';
+    progBar.className = 'scroll-progress-bar';
+    progBar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(progBar);
+  }
+  function updateProgBar() {
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    progBar.style.width = `${Math.min(Math.max((y / maxScroll) * 100, 0), 100).toFixed(2)}%`;
+  }
+  window.addEventListener('scroll', updateProgBar, { passive: true });
+  updateProgBar();
+
 })();

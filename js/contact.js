@@ -135,6 +135,11 @@
   const submitBtn = document.getElementById('contact-submit');
 
   if (form) {
+    form.addEventListener('input', () => {
+      if (window.SITE_SKY && window.SITE_SKY.boostTypewriter) {
+        window.SITE_SKY.boostTypewriter();
+      }
+    });
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const lang = STATE.currentLang || 'en';
@@ -168,6 +173,9 @@
         if (res.ok && data.success) {
           form.reset();
           if (feedback) feedback.textContent = CCOPY[lang].sentMsg;
+          if (window.SITE_SKY && window.SITE_SKY.launchSentLetter) {
+            window.SITE_SKY.launchSentLetter();
+          }
         } else {
           if (feedback) feedback.textContent = CCOPY[lang].errorMsg;
         }

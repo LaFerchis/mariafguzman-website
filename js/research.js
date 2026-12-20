@@ -66,8 +66,8 @@
       navService: 'Service',
       navProficiencies: 'Digital Humanities',
       secDigitalProjects: 'Digital and Public Humanities Projects',
-      year2026Present: '2026–Present',
-      dphWebsite: '<strong><a href="https://mariafguzman.com" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);">mariafguzman.com</a></strong> — Bilingual Digital Humanities &amp; Academic Portfolio.<span class="cv-note">Conceived, designed, and coded from scratch (HTML, CSS, JavaScript). An interactive bilingual (EN/ES) archive bringing together academic research in Hispanic Studies and Game Studies, creative fiction (S. Samuels), and public digital culture (TuMaestra_).</span>',
+      year2027Present: '2027–Present',
+      dphWebsite: '<strong><a href="https://mariafguzman.com" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);">mariafguzman.com</a></strong> — Bilingual Digital Humanities &amp; Academic Portfolio.<span class="cv-note">Conceived, designed, and built with AI-assisted development (HTML, CSS, JavaScript), deployed via GitHub and Vercel with a privacy-preserving Web3Forms contact workflow. An interactive bilingual (EN/ES) archive bringing together academic research in Hispanic Studies and Game Studies, creative fiction (S. Samuels), and public digital culture (TuMaestra_).</span>',
       year2025Present: '2025–Present',
       year2021Present: '2021–Present',
       dph2025: '<strong>“Autobiografía de una María”</strong> — Audio recording.<span class="cv-note"><em>De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá</em>. Published by Embajada de México en Canadá and Asociación Civil Centro Liquidámbar, 2025.</span>',
@@ -88,15 +88,15 @@
       srvVillas: '<strong>Social Service Volunteer</strong> — Villas Juan Pablo A.C.<span class="cv-note">Community outreach and educational activities.</span>',
       secProficiencies: 'Digital Humanities Proficiencies',
       profProgrammingLabel: 'Programming',
-      profProgrammingVal: 'HTML (mid-level), CSS (mid-level).',
+      profProgrammingVal: 'HTML (mid-level), CSS (mid-level), AI-assisted JavaScript development.',
       profMediaLabel: 'Media Content',
       profMediaVal: 'Instagram, Facebook, TikTok, and YouTube.',
       profStreamingLabel: 'Streaming',
       profStreamingVal: 'Streamlabs, OBS Studio, Twitch, VTube Studio.',
       profDesignLabel: 'Design & Media',
       profDesignVal: 'Photoshop, Sketchbook Pro, CapCut, Clip Studio, Subtitle Edit.',
-      profPublishingLabel: 'Publishing',
-      profPublishingVal: 'WordPress.',
+      profPublishingLabel: 'Web & Publishing',
+      profPublishingVal: 'WordPress, GitHub, Vercel, Web3Forms (privacy-preserving contact forms without exposing email).',
       profToolsLabel: 'Productivity',
       profToolsVal: 'Asana, Google Suite, MS Office Suite.',
       profEduLabel: 'Educational',
@@ -177,8 +177,8 @@
       navService: 'Servicio',
       navProficiencies: 'Humanidades Digitales',
       secDigitalProjects: 'Proyectos de Humanidades Digitales y Públicas',
-      year2026Present: '2026–Presente',
-      dphWebsite: '<strong><a href="https://mariafguzman.com" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);">mariafguzman.com</a></strong> — Portafolio bilingüe de humanidades digitales e investigación.<span class="cv-note">Concebido, diseñado y programado desde cero (HTML, CSS, JavaScript). Archivo interactivo bilingüe (EN/ES) que reúne investigación académica en Estudios Hispánicos y <em>Game Studies</em>, escritura creativa (S. Samuels) y cultura digital pública (TuMaestra_).</span>',
+      year2027Present: '2027–Presente',
+      dphWebsite: '<strong><a href="https://mariafguzman.com" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);">mariafguzman.com</a></strong> — Portafolio bilingüe de humanidades digitales e investigación.<span class="cv-note">Concebido, diseñado y desarrollado con apoyo de inteligencia artificial (HTML, CSS, JavaScript), desplegado en GitHub y Vercel con un sistema de contacto privado mediante Web3Forms (sin exponer el correo personal). Archivo interactivo bilingüe (EN/ES) que reúne investigación académica en Estudios Hispánicos y <em>Game Studies</em>, escritura creativa (S. Samuels) y cultura digital pública (TuMaestra_).</span>',
       year2025Present: '2025–Presente',
       year2021Present: '2021–Presente',
       dph2025: '<strong>“Autobiografía de una María”</strong> — Grabación de audio.<span class="cv-note"><em>De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá</em>. Publicado por la Embajada de México en Canadá y Asociación Civil Centro Liquidámbar, 2025.</span>',
@@ -199,15 +199,15 @@
       srvVillas: '<strong>Voluntaria de servicio social</strong> — Villas Juan Pablo A.C.<span class="cv-note">Apoyo en vinculación comunitaria y actividades educativas.</span>',
       secProficiencies: 'Competencias en Humanidades Digitales',
       profProgrammingLabel: 'Programación',
-      profProgrammingVal: 'HTML (nivel intermedio), CSS (nivel intermedio).',
+      profProgrammingVal: 'HTML (nivel intermedio), CSS (nivel intermedio), desarrollo en JavaScript asistido por inteligencia artificial.',
       profMediaLabel: 'Contenido digital',
       profMediaVal: 'Instagram, Facebook, TikTok y YouTube.',
       profStreamingLabel: 'Streaming',
       profStreamingVal: 'Streamlabs, OBS Studio, Twitch, VTube Studio.',
       profDesignLabel: 'Diseño y multimedia',
       profDesignVal: 'Photoshop, Sketchbook Pro, CapCut, Clip Studio, Subtitle Edit.',
-      profPublishingLabel: 'Publicación digital',
-      profPublishingVal: 'WordPress.',
+      profPublishingLabel: 'Web y publicación',
+      profPublishingVal: 'WordPress, GitHub, Vercel, Web3Forms (formularios de contacto privados sin exponer el correo).',
       profToolsLabel: 'Productividad',
       profToolsVal: 'Asana, Google Suite, MS Office Suite.',
       profEduLabel: 'Software educativo',
@@ -364,6 +364,19 @@
     if (header) header.classList.toggle('scrolled', y > 24);
     const topBtn = document.getElementById('back-to-top');
     if (topBtn) topBtn.classList.toggle('is-visible', y > 320);
+
+    // Progressive left-to-right golden fill for section divider lines on scroll
+    const goldDividers = document.querySelectorAll('.res-subnav, .res-section:not(:last-of-type)');
+    const vh = window.innerHeight || 800;
+    const vhLine = vh * 0.86;
+    goldDividers.forEach(sec => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.bottom <= vhLine) {
+        sec.classList.add('is-gold-lit');
+      } else if (rect.bottom > vh + 60) {
+        sec.classList.remove('is-gold-lit');
+      }
+    });
   }
   window.addEventListener('scroll', syncScroll, { passive: true });
   syncScroll();
@@ -379,4 +392,22 @@
   if (window.SITE_SKY && window.SITE_SKY.start) {
     window.SITE_SKY.start();
   }
+
+  // Subtle 1px scroll progress bar at top of viewport
+  let progBar = document.getElementById('scroll-progress-bar');
+  if (!progBar) {
+    progBar = document.createElement('div');
+    progBar.id = 'scroll-progress-bar';
+    progBar.className = 'scroll-progress-bar';
+    progBar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(progBar);
+  }
+  function updateProgBar() {
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    progBar.style.width = `${Math.min(Math.max((y / maxScroll) * 100, 0), 100).toFixed(2)}%`;
+  }
+  window.addEventListener('scroll', updateProgBar, { passive: true });
+  updateProgBar();
+
 })();

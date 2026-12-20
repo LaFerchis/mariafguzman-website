@@ -760,3 +760,34 @@ body[data-sky="research"] .site-footer {
   max-width: 66ch;
   margin: 0 auto;
 }
+
+
+/* =========================================================================
+   v44 UPGRADE — Left-to-Right Golden Section Divider Lines on Scroll
+   ========================================================================= */
+body[data-sky="research"] .res-subnav,
+body[data-sky="research"] .res-section:not(:last-of-type) {
+  position: relative;
+  border-bottom: 1px solid rgba(188, 210, 245, 0.16);
+}
+
+body[data-sky="research"] .res-subnav::after,
+body[data-sky="research"] .res-section:not(:last-of-type)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(235, 208, 140, 0.92) 0%, rgba(255, 244, 214, 0.96) 55%, rgba(235, 208, 140, 0.58) 100%);
+  box-shadow: 0 0 10px rgba(235, 208, 140, 0.35);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+body[data-sky="research"] .res-subnav.is-gold-lit::after,
+body[data-sky="research"] .res-section:not(:last-of-type).is-gold-lit::after {
+  transform: scaleX(1);
+}

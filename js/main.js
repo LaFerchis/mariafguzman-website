@@ -156,12 +156,21 @@
     el.addEventListener('focus', () => setActive(true));
     el.addEventListener('mouseleave', () => setActive(false));
     el.addEventListener('blur', () => setActive(false));
-    el.addEventListener('click', () => { if (key === 'research') { window.location.href = 'research.html'; return; } if (key === 'literary') { window.location.href = 'literary.html'; return; } openModal(key, el); });
+    const goRealm = () => {
+      const targetMap = { research: 'research.html', literary: 'literary.html', digital: 'digital.html' };
+      const href = targetMap[key];
+      if (!href) { openModal(key, el); return; }
+      if (window.SITE_PORTAL && window.SITE_PORTAL.enterWorld) {
+        window.SITE_PORTAL.enterWorld(href, key);
+      } else {
+        window.location.href = href;
+      }
+    };
+    el.addEventListener('click', goRealm);
     el.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (key === 'research') { window.location.href = 'research.html'; return; } if (key === 'literary') { window.location.href = 'literary.html'; return; }
-        openModal(key, el);
+        goRealm();
       }
     });
   });
@@ -210,10 +219,33 @@
           preloaderBar.style.width = '100%';
         });
       });
-      setTimeout(() => {
+
+      const soundWrap = document.getElementById('preloader-sound');
+      const soundQ = document.getElementById('preloader-sound-q');
+      const btnOn = document.getElementById('preloader-sound-on');
+      const btnOff = document.getElementById('preloader-sound-off');
+      const finishPreloader = () => {
         preloader.classList.add('is-done');
         setTimeout(() => preloader.remove(), 700);
-      }, 1350);
+      };
+
+      const curLang = STATE.currentLang === 'es' ? 'es' : 'en';
+      if (soundQ) soundQ.textContent = curLang === 'es' ? '¿Deseas entrar con sonido ambiental?' : 'Enter with ambient sound?';
+      if (btnOn) btnOn.textContent = curLang === 'es' ? 'Con sonido' : 'With sound';
+      if (btnOff) btnOff.textContent = curLang === 'es' ? 'Sin sonido' : 'Silent';
+
+      if (soundWrap && btnOn && btnOff) {
+        btnOn.addEventListener('click', () => {
+          if (window.SITE_AUDIO && window.SITE_AUDIO.enable) window.SITE_AUDIO.enable();
+          finishPreloader();
+        });
+        btnOff.addEventListener('click', () => {
+          if (window.SITE_AUDIO && window.SITE_AUDIO.disable) window.SITE_AUDIO.disable();
+          finishPreloader();
+        });
+      } else {
+        setTimeout(finishPreloader, 1350);
+      }
     }
   }
 

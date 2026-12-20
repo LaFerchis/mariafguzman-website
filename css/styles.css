@@ -2012,3 +2012,310 @@ main {
   border-color: rgba(235, 208, 140, 0.72);
   background: rgba(235, 208, 140, 0.14);
 }
+
+
+/* =========================================================================
+   v45 UPGRADE — Ambient Audio Toggle, Preloader Choice, Scroll Bar &
+                 Colossal Portal Transitions
+   ========================================================================= */
+
+/* 1. Subtle 1px circular audio button in header .nav-right */
+.audio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(188, 210, 245, 0.28);
+  background: rgba(5, 10, 22, 0.48);
+  color: var(--slate);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.28s ease, color 0.28s ease, background 0.28s ease;
+}
+.audio-btn:hover,
+.audio-btn:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+  outline: none;
+}
+.audio-btn .audio-wave {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.audio-btn .audio-mute-line {
+  opacity: 0.9;
+  transition: opacity 0.25s ease;
+}
+.audio-btn.is-on {
+  border-color: rgba(235, 208, 140, 0.62);
+  color: var(--gold);
+  background: rgba(235, 208, 140, 0.08);
+}
+.audio-btn.is-on .audio-wave {
+  opacity: 1;
+}
+.audio-btn.is-on .audio-mute-line {
+  opacity: 0;
+}
+
+@media (max-width: 400px) {
+  .audio-btn {
+    width: 27px;
+    height: 27px;
+  }
+}
+
+/* 2. Preloader sound choice prompt (index.html) */
+.preloader-sound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+.preloader-sound-q {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.02rem;
+  letter-spacing: 0.04em;
+  color: rgba(244, 239, 230, 0.76);
+}
+.preloader-sound-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.preloader-sound-btn {
+  padding: 0.42rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 140, 0.36);
+  background: rgba(5, 10, 22, 0.52);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+.preloader-sound-btn:hover,
+.preloader-sound-btn:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(235, 208, 140, 0.10);
+  outline: none;
+}
+.preloader-sound-btn.is-primary {
+  border-color: rgba(235, 208, 140, 0.72);
+  color: var(--gold);
+}
+
+/* 3. Subtle 1px golden scroll progress bar on long pages */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 1px;
+  width: 0%;
+  z-index: 90;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(235, 208, 140, 0.65), rgba(255, 245, 214, 0.98));
+  box-shadow: 0 0 8px rgba(235, 208, 140, 0.45);
+  transition: width 0.08s linear;
+}
+body[data-sky="digital"] .scroll-progress-bar {
+  background: linear-gradient(90deg, rgba(159, 217, 224, 0.72), rgba(235, 208, 140, 0.92));
+  box-shadow: 0 0 8px rgba(159, 217, 224, 0.45);
+}
+
+/* 4. Smooth portal arrival fade-in */
+html.portal-arriving body {
+  opacity: 0;
+}
+body {
+  transition: opacity 0.48s ease;
+}
+
+/* 5. World Portal Transitions Overlay */
+.world-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+.world-portal.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.portal-light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.68s ease;
+}
+.world-portal.is-opening .portal-light {
+  opacity: 1;
+}
+
+/* --- LITERARY WING: Colossal towering divine doors over clouds --- */
+.portal-literary {
+  background: #02050e;
+}
+.portal-literary .portal-light {
+  background: radial-gradient(ellipse 42% 110% at 50% 42%,
+    rgba(220, 234, 255, 0.92) 0%,
+    rgba(136, 174, 232, 0.38) 38%,
+    rgba(2, 6, 18, 0.95) 82%);
+}
+.portal-door {
+  position: absolute;
+  top: -12vh;
+  bottom: -6vh;
+  width: 50.5vw;
+  will-change: transform;
+  transition: transform 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.portal-door-left { left: 0; transform: translateX(0); }
+.portal-door-right { right: 0; transform: translateX(0); }
+.world-portal.is-opening .portal-door-left { transform: translateX(-82%); }
+.world-portal.is-opening .portal-door-right { transform: translateX(82%); }
+
+.portal-literary .portal-door {
+  background: linear-gradient(180deg, #060d20 0%, #0d1a38 42%, #182a4e 80%, #0b1428 100%);
+  border-color: rgba(215, 229, 255, 0.48);
+  box-shadow: inset 0 0 60px rgba(2, 5, 14, 0.88);
+}
+.portal-literary .portal-door-left {
+  border-right: 1px solid rgba(235, 208, 140, 0.52);
+}
+.portal-literary .portal-door-right {
+  border-left: 1px solid rgba(235, 208, 140, 0.52);
+}
+/* Monumental vertical fluting & towering celestial panel lines lost upward */
+.door-arch-lines {
+  position: absolute;
+  inset: -10% 10% 8% 10%;
+  border-left: 1px solid rgba(215, 229, 255, 0.22);
+  border-right: 1px solid rgba(215, 229, 255, 0.22);
+  background:
+    repeating-linear-gradient(90deg,
+      transparent 0%,
+      transparent 24%,
+      rgba(215, 229, 255, 0.10) 24.4%,
+      transparent 24.8%,
+      transparent 75%,
+      rgba(215, 229, 255, 0.10) 75.4%,
+      transparent 75.8%),
+    linear-gradient(180deg, transparent 0%, rgba(235, 208, 140, 0.08) 55%, rgba(215, 229, 255, 0.04) 100%);
+}
+.door-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(215, 229, 255, 0.2) 0%, rgba(235, 208, 140, 0.65) 55%, rgba(215, 229, 255, 0.15) 100%);
+}
+.portal-door-left .door-seam { right: 8px; }
+.portal-door-right .door-seam { left: 8px; }
+
+/* Atmospheric clouds along the base of the colossal doors */
+.portal-clouds {
+  position: absolute;
+  left: -8vw;
+  right: -8vw;
+  bottom: -4vh;
+  height: 28vh;
+  pointer-events: none;
+  z-index: 4;
+}
+.pcloud {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%,
+    rgba(216, 228, 248, 0.34) 0%,
+    rgba(128, 152, 198, 0.18) 42%,
+    transparent 74%);
+  filter: blur(18px);
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+}
+.pcloud-1 { width: 52vw; height: 22vh; left: -4vw; bottom: -2vh; }
+.pcloud-2 { width: 56vw; height: 24vh; left: 26vw; bottom: -6vh; opacity: 0.9; }
+.pcloud-3 { width: 48vw; height: 20vh; right: -4vw; bottom: -1vh; }
+.world-portal.is-opening .pcloud-1 { transform: translate(-12vw, 3vh); opacity: 0.2; }
+.world-portal.is-opening .pcloud-2 { transform: translateY(6vh) scale(1.12); opacity: 0.15; }
+.world-portal.is-opening .pcloud-3 { transform: translate(12vw, 3vh); opacity: 0.2; }
+
+/* --- RESEARCH CONSERVATORY: Warm golden nocturnal archway --- */
+.portal-research {
+  background: #040814;
+}
+.portal-research .portal-light {
+  background: radial-gradient(ellipse 46% 96% at 50% 50%,
+    rgba(255, 242, 206, 0.72) 0%,
+    rgba(235, 208, 140, 0.24) 44%,
+    rgba(4, 8, 20, 0.95) 86%);
+}
+.portal-research .portal-door {
+  background: linear-gradient(180deg, #050a18 0%, #0b1428 50%, #081020 100%);
+  box-shadow: inset 0 0 48px rgba(2, 5, 14, 0.85);
+}
+.portal-research .portal-door-left { border-right: 1px solid rgba(235, 208, 140, 0.65); }
+.portal-research .portal-door-right { border-left: 1px solid rgba(235, 208, 140, 0.65); }
+.res-arch-trim {
+  position: absolute;
+  inset: 8vh 14% 8vh 14%;
+  border: 1px solid rgba(235, 208, 140, 0.22);
+}
+
+/* --- DIGITAL CULTURE HUB: Minimalist turquoise gaming portal --- */
+.portal-digital {
+  background: #030914;
+}
+.portal-digital .portal-light {
+  background: radial-gradient(circle at 50% 50%,
+    rgba(159, 217, 224, 0.68) 0%,
+    rgba(52, 146, 162, 0.22) 45%,
+    rgba(3, 9, 20, 0.96) 85%);
+}
+.portal-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.24;
+  background-image:
+    linear-gradient(rgba(159, 217, 224, 0.24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(159, 217, 224, 0.24) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+}
+.portal-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  border: 1px solid rgba(159, 217, 224, 0.85);
+  box-shadow: 0 0 36px rgba(159, 217, 224, 0.48), inset 0 0 24px rgba(159, 217, 224, 0.28);
+  transform: scale(0.35);
+  opacity: 0;
+  transition: transform 0.88s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+}
+.world-portal.is-active .portal-ring { opacity: 1; transform: scale(0.9); }
+.world-portal.is-opening .portal-ring { transform: scale(14); opacity: 0.12; }
+.world-portal.is-opening .portal-grid { transform: scale(1.18); opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .world-portal,
+  .scroll-progress-bar {
+    display: none !important;
+  }
+}
