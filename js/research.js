@@ -7,7 +7,7 @@
   const RCOPY = {
     en: {
       pageTitle: 'Research Conservatory — María F. Guzmán',
-      backHome: '← Back to Archive',
+      backHome: '← Back Home',
       eyebrow: 'Academic Archive · Ph.D. in Spanish',
       title: 'Research Conservatory',
       subtitle: 'Doctoral Researcher in Spanish · Collaborative Specialization in Women & Gender Studies · University of Toronto (2026–2030)',
@@ -114,7 +114,7 @@
     },
     es: {
       pageTitle: 'Conservatorio de Investigación — María F. Guzmán',
-      backHome: '← Volver al Archivo',
+      backHome: '← Inicio',
       eyebrow: 'Archivo Académico · Doctorado en Español',
       title: 'Research Conservatory',
       subtitle: 'Investigadora doctoral en Español · Especialización colaborativa en Estudios de la Mujer y de Género · University of Toronto (2026–2030)',

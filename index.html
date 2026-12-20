@@ -17,6 +17,29 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- Editorial Preloader (AcademicRex + 1px gold line, once per session) -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-rex-wrap">
+                <svg class="preloader-rex" width="54" height="45" viewBox="0 0 36 30" fill="none" stroke="#ebd08c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22.8 14.2 C27.2 14.8 31.8 13.4 34.4 10.6 C32 15.2 28.2 17.8 22.8 18.4" />
+          <path d="M13 11.5 C17.5 13 21.5 14 23 14.2 L23 18.4 C19 19.6 15.2 19.5 12.8 18 C11.4 16.5 11.4 13.8 13 11.5 Z" />
+          <path d="M21 18.4 L20.2 26.2 L17.6 26.2" />
+          <path d="M15.2 18.6 L14.4 26.2 L11.8 26.2" />
+          <path d="M12.2 14.8 L9.2 16.2" />
+          <path d="M12.8 15.8 L10.2 17.4" />
+          <g>
+            <path d="M13.2 11.4 C13.5 7.4 10.6 5.6 7.4 6.0 L2.6 7.4 L2.8 9.6 L7.6 10.2 L3.4 11.2 L4.8 12.4 L11.4 12.2" />
+            <circle cx="8.2" cy="8.1" r="0.85" fill="#ebd08c" stroke="none" />
+          </g>
+        </svg>
+      </div>
+      <div class="preloader-name">MARÍA F. GUZMÁN</div>
+      <div class="preloader-track">
+        <div class="preloader-bar" id="preloader-bar"></div>
+      </div>
+    </div>
+  </div>
   <!-- Dedicated Dynamic Twilight Backdrop (scroll-interpolated via CSS vars) -->
   <div class="sky-backdrop" aria-hidden="true"></div>
 
@@ -41,12 +64,7 @@
           <span id="lang-es">ES</span>
         </button>
 
-        <button class="mobile-menu-btn" type="button" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-dropdown">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2">
-            <line x1="2" y1="5.5" x2="14" y2="5.5"></line>
-            <line x1="2" y1="10.5" x2="14" y2="10.5"></line>
-          </svg>
-        </button>
+        <button class="menu-trigger" type="button" id="menu-trigger" aria-label="Open menu" aria-expanded="false" aria-controls="super-menu" data-copy="menuBtn">MENU</button>
       </div>
     </header>
 
@@ -56,6 +74,41 @@
       <a href="#literary" data-jump-realm="literary" data-copy="navWriting">Creative Writing</a>
       <a href="#digital" data-jump-realm="digital" data-copy="navDigital">Digital Culture</a>
     </nav>
+
+  <!-- Full-Screen Editorial Super Menu (Option A — Clean & Responsive) -->
+  <div class="super-menu" id="super-menu" role="dialog" aria-modal="true" aria-label="Site navigation" aria-hidden="true">
+    <div class="super-menu-top">
+      <a href="#hero" class="brand-link super-menu-brand" data-close-menu>María F. Guzmán</a>
+      <button type="button" class="super-menu-close" id="super-menu-close" aria-label="Close menu" data-copy="menuClose">CLOSE &times;</button>
+    </div>
+    <nav class="super-menu-nav" aria-label="Full screen navigation">
+      <a href="#hero" class="super-menu-link" data-menu-action="home">
+        <span class="sm-title-row">
+          <span class="sm-star">✦</span>
+          <span data-copy="menuHome">HOME</span>
+          <span class="sm-star">✦</span>
+        </span>
+      </a>
+      <a href="research.html" class="super-menu-link">
+        <span class="sm-title-row" data-copy="menuResearch">RESEARCH CONSERVATORY</span>
+        <span class="sm-sub" data-copy="menuResearchSub">Academic Archive</span>
+      </a>
+      <a href="#literary" class="super-menu-link" data-jump-realm="literary">
+        <span class="sm-title-row" data-copy="menuLiterary">LITERARY WING</span>
+        <span class="sm-sub" data-copy="menuLiterarySub">S. Samuels</span>
+      </a>
+      <a href="#digital" class="super-menu-link" data-jump-realm="digital">
+        <span class="sm-title-row" data-copy="menuDigital">DIGITAL CULTURE HUB</span>
+        <span class="sm-sub" data-copy="menuDigitalSub">TuMaestra_</span>
+      </a>
+      <a href="contact.html" class="super-menu-link">
+        <span class="sm-title-row" data-copy="menuContact">CONTACT</span>
+      </a>
+    </nav>
+    <div class="super-menu-foot">
+      <span data-copy="menuLocation">Mexico &middot; Canada</span>
+    </div>
+  </div>
 
     <!-- Subtle Right-Edge 3-Dot Reading Progress Rail -->
     <nav class="progress-rail" aria-label="Scene navigation">
@@ -97,7 +150,6 @@
           <div class="realm-row realm-row-research" id="research-row">
             <article class="realm realm-research" id="research" data-realm="research" tabindex="0" role="button" aria-label="Open Research Conservatory details">
               <div class="realm-meta">
-                <span class="realm-weight">40%</span>
                 <span class="realm-emblem" aria-hidden="true">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3.8L17.2 12.8L14.6 18.4H9.4L6.8 12.8L12 3.8Z" />
@@ -131,7 +183,6 @@
                     <path d="M13.2 14.1L16.4 10.8" stroke-width="0.85" />
                   </svg>
                 </span>
-                <span class="realm-weight">35%</span>
               </div>
               <h3 class="realm-title">Literary Wing</h3>
               <div class="realm-hairline" aria-hidden="true"></div>
@@ -146,7 +197,6 @@
           <div class="realm-row realm-row-digital" id="digital-row">
             <article class="realm realm-digital" id="digital" data-realm="digital" tabindex="0" role="button" aria-label="Open Digital Culture Hub details">
               <div class="realm-meta">
-                <span class="realm-weight">25%</span>
                 <span class="realm-emblem" aria-hidden="true">
                   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="16" y1="10.8" x2="16" y2="13.2" stroke-width="0.95" opacity="0.55" />
@@ -167,7 +217,7 @@
               </div>
               <h3 class="realm-title">Digital Culture Hub</h3>
               <div class="realm-hairline" aria-hidden="true"></div>
-              <p class="realm-subtitle" data-copy="digSub">TuMaestra_ &middot; Gaming, streaming, anime, and digital culture.</p>
+              <p class="realm-subtitle" data-copy="digSub">TuMaestra_, gaming, streaming, anime, and digital culture.</p>
               <div class="realm-cta-wrap">
                 <span class="realm-cta" data-copy="enterCta">Enter &rarr;</span>
               </div>

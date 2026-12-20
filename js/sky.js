@@ -177,6 +177,7 @@
   ];
   const ptero = { progress: 0.14, duration: 50, wingPhase: 0, dipOffset: 0, dipVel: 0 };
   const pointer = { x: -999, y: -999, vx: 0, vy: 0, lastX: -999, lastY: -999, active: false, impulse: 0, wakeCooldown: 0 };
+  const skyParallax = { x: 0, y: 0 };
   
   function initSky() {
     const isMobile = cw <= 720;
@@ -185,14 +186,16 @@
     for (let i = 0; i < starCount; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 2.6 + Math.random() * 2.8;
+      const depth = 0.38 + Math.random() * 0.87;
       stars.push({
         x: Math.random() * cw,
         y: Math.random() * ch,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
         baseSpeed: spd,
-        r: 0.65 + Math.random() * 1.25,
-        sparkle: Math.random() < 0.14,
+        depth: depth,
+        r: (0.55 + Math.random() * 0.95) * (0.78 + depth * 0.34),
+        sparkle: Math.random() < 0.15,
         color: STAR_PALETTE[Math.floor(Math.random() * STAR_PALETTE.length)],
         alpha: 0.42 + Math.random() * 0.48,
         phase: Math.random() * Math.PI * 2,
@@ -1316,25 +1319,42 @@
       }
     }
 
-    /* 2. Zero-Gravity Multi-Tone Stars (~105) */
+    /* 2. Zero-Gravity Multi-Tone Stars (~105) with Inertial Layered Mouse Parallax */
+    if (!prefersReduced && !isMobileFrame) {
+      const targetPx = pointer.active ? ((pointer.x / Math.max(cw, 1)) - 0.5) * -28 : 0;
+      const targetPy = pointer.active ? ((pointer.y / Math.max(ch, 1)) - 0.5) * -22 : 0;
+      const ease = Math.min(1, dt * 3.4);
+      skyParallax.x += (targetPx - skyParallax.x) * ease;
+      skyParallax.y += (targetPy - skyParallax.y) * ease;
+    } else {
+      skyParallax.x *= 0.9;
+      skyParallax.y *= 0.9;
+    }
+
+    const starInteractR = interactRadius * 1.18;
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
+      const depth = s.depth || 0.75;
+      const rx = s.x + skyParallax.x * depth;
+      const ry = s.y + skyParallax.y * depth;
+
       if (pointer.active) {
-        const dx = s.x - pointer.x;
-        const dy = s.y - pointer.y;
+        const dx = rx - pointer.x;
+        const dy = ry - pointer.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < interactRadius && dist > 0.5) {
-          const force = (1 - dist / interactRadius) * 26 * (1 + pointer.impulse * 0.4);
-          s.vx += (dx / dist) * force * dt;
-          s.vy += (dy / dist) * force * dt;
-          s.energy = Math.min(1, s.energy + (1 - dist / interactRadius) * 0.35);
+        if (dist < starInteractR && dist > 0.5) {
+          const proximity = 1 - dist / starInteractR;
+          const force = proximity * 38 * depth * (1 + pointer.impulse * 0.45);
+          s.vx += (dx / dist) * force * dt + pointer.vx * 0.035 * proximity * depth;
+          s.vy += (dy / dist) * force * dt + pointer.vy * 0.035 * proximity * depth;
+          s.energy = Math.min(1, s.energy + proximity * 0.42);
         }
-        if (dist < constellationR) nearCandidates.push({ node: s, dist });
+        if (dist < constellationR) nearCandidates.push({ node: { x: rx, y: ry }, dist });
       }
   
       if (!prefersReduced) {
-        s.vx *= 0.992;
-        s.vy *= 0.992;
+        s.vx *= 0.988;
+        s.vy *= 0.988;
         const spd = Math.hypot(s.vx, s.vy);
         if (spd < s.baseSpeed * 0.7) {
           s.vx += Math.cos(t * 0.22 + s.phase) * 0.08;
@@ -1342,30 +1362,33 @@
         }
         s.x += s.vx * dt;
         s.y += s.vy * dt;
-        s.energy *= 0.96;
-        if (s.x < -12) s.x = cw + 12;
-        if (s.x > cw + 12) s.x = -12;
-        if (s.y < -12) s.y = ch + 12;
-        if (s.y > ch + 12) s.y = -12;
+        s.energy *= 0.955;
+        if (s.x < -28) s.x = cw + 28;
+        if (s.x > cw + 28) s.x = -28;
+        if (s.y < -28) s.y = ch + 28;
+        if (s.y > ch + 28) s.y = -28;
       }
-  
+
+      const drawX = s.x + skyParallax.x * depth;
+      const drawY = s.y + skyParallax.y * depth;
       const heroBoost = scrollRatio < 0.26 ? (1 + (1 - scrollRatio / 0.26) * 0.28) : 1;
-      let a = (s.alpha * (0.72 + Math.sin(t * 1.15 + s.phase) * 0.28) + s.energy * 0.2) * heroBoost;
-      a *= textDimFactor(s.x, s.y, 16, s.sparkle ? 0.36 : 0.52);
+      let a = (s.alpha * (0.72 + Math.sin(t * 1.15 + s.phase) * 0.28) + s.energy * 0.3) * heroBoost;
+      a *= textDimFactor(drawX, drawY, 16, s.sparkle ? 0.36 : 0.52);
       a = Math.min(a, 0.98);
+      const starColor = s.energy > 0.22 ? '#ebd08c' : s.color;
   
       if (s.sparkle) {
-        drawFourPointStar(ctx, s.x, s.y, s.r * 3.1, s.color, a * 0.92);
+        drawFourPointStar(ctx, drawX, drawY, s.r * (3.1 + s.energy * 0.75), starColor, a * 0.94);
       } else {
         ctx.save();
         ctx.globalAlpha = a;
-        ctx.fillStyle = s.color;
-        if (scrollRatio < 0.26 && s.r > 1.2) {
-          ctx.shadowColor = s.color;
-          ctx.shadowBlur = 5;
+        ctx.fillStyle = starColor;
+        if ((scrollRatio < 0.26 && s.r > 1.2) || s.energy > 0.16) {
+          ctx.shadowColor = s.energy > 0.16 ? '#ebd08c' : s.color;
+          ctx.shadowBlur = s.energy > 0.16 ? (6 + s.energy * 6) : 5;
         }
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.arc(drawX, drawY, s.r * (1 + s.energy * 0.25), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }

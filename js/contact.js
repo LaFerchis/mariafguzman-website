@@ -8,7 +8,7 @@
   const CCOPY = {
     en: {
       pageTitle: 'Contact — María F. Guzmán',
-      backHome: '← Back to Archive',
+      backHome: '← Back Home',
       eyebrow: 'Write a note',
       title: 'Contact',
       subtitle: 'Academic inquiries, literary collaborations, or streaming messages—choose the world below and write your note.',
@@ -35,7 +35,7 @@
     },
     es: {
       pageTitle: 'Contacto — María F. Guzmán',
-      backHome: '← Volver al Archivo',
+      backHome: '← Inicio',
       eyebrow: 'Escribe una nota',
       title: 'Contacto',
       subtitle: 'Consultas académicas, colaboraciones literarias o mensajes sobre streaming—elige el mundo y escribe tu mensaje.',

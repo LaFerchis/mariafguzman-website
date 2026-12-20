@@ -1204,3 +1204,323 @@ main {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* =========================================================================
+   v33 UPGRADE — Editorial Preloader, Full-Screen Super Menu & Hero Scale
+   ========================================================================= */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #081228 0%, #03060f 75%);
+  transition: opacity 0.65s ease, visibility 0.65s ease;
+}
+.preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.preloader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 2rem;
+}
+.preloader-rex-wrap {
+  animation: rexFloat 2.4s ease-in-out infinite;
+}
+@keyframes rexFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+.preloader-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: clamp(1.35rem, 3.2vw, 2.15rem);
+  letter-spacing: 0.28em;
+  color: #f4efe6;
+  text-align: center;
+  padding-left: 0.28em;
+}
+.preloader-track {
+  width: min(240px, 60vw);
+  height: 1px;
+  background: rgba(235, 208, 140, 0.22);
+  overflow: hidden;
+}
+.preloader-bar {
+  width: 0%;
+  height: 100%;
+  background: #ebd08c;
+  transition: width 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Minimalist MENU trigger */
+.menu-trigger {
+  background: transparent;
+  border: 1px solid rgba(235, 208, 140, 0.38);
+  color: #f4efe6;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+.menu-trigger:hover,
+.menu-trigger:focus-visible {
+  border-color: #ebd08c;
+  color: #ebd08c;
+  background: rgba(235, 208, 140, 0.08);
+  outline: none;
+}
+
+/* Full-screen editorial super menu */
+.super-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem clamp(1.5rem, 4vw, 3.5rem) 2rem;
+  background: radial-gradient(circle at 50% 45%, rgba(8, 18, 40, 0.97) 0%, rgba(3, 6, 15, 0.99) 75%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.38s ease, visibility 0.38s ease;
+}
+.super-menu.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.super-menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.super-menu-close {
+  background: transparent;
+  border: 1px solid rgba(235, 208, 140, 0.35);
+  color: #f4efe6;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+.super-menu-close:hover {
+  border-color: #ebd08c;
+  color: #ebd08c;
+}
+.super-menu-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.9rem, 2.2vh, 1.65rem);
+  margin: auto 0;
+}
+.super-menu-link {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(1.9rem, 4.6vw, 3.6rem);
+  letter-spacing: 0.08em;
+  color: #f4efe6;
+  text-decoration: none;
+  transition: color 0.28s ease, transform 0.28s ease;
+}
+.super-menu-link::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 0;
+  height: 1px;
+  background: #ebd08c;
+  transform: translateX(-50%);
+  transition: width 0.32s ease;
+}
+.super-menu-link:hover,
+.super-menu-link:focus-visible {
+  color: #ebd08c;
+  transform: translateY(-2px);
+  outline: none;
+}
+.super-menu-link:hover::after,
+.super-menu-link:focus-visible::after {
+  width: 100%;
+}
+.sm-star {
+  font-size: 0.45em;
+  color: #ebd08c;
+  vertical-align: middle;
+}
+.sm-sub {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  color: rgba(235, 208, 140, 0.72);
+  text-transform: none;
+}
+.super-menu-foot {
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(244, 239, 230, 0.48);
+}
+
+/* More editorial hero name scale */
+.hero-title {
+  font-size: clamp(3.1rem, 8.2vw, 6.8rem);
+  letter-spacing: 0.02em;
+}
+
+/* Hide old inline desktop nav & mobile dropdown on index */
+.nav-links-desktop,
+.mobile-menu-btn,
+.mobile-dropdown {
+  display: none !important;
+}
+
+/* Subtle atmospheric hover tint per realm row */
+.realm-row-research.is-active {
+  background: radial-gradient(circle at 30% 50%, rgba(235, 208, 140, 0.06), transparent 60%);
+}
+.realm-row-literary.is-active {
+  background: radial-gradient(circle at 70% 50%, rgba(168, 130, 210, 0.07), transparent 60%);
+}
+.realm-row-digital.is-active {
+  background: radial-gradient(circle at 35% 50%, rgba(92, 165, 240, 0.07), transparent 60%);
+}
+
+
+/* =========================================================================
+   v35 UPGRADE — Option A Super Menu Typography, Spacing & Full Responsiveness
+   ========================================================================= */
+.super-menu {
+  padding: clamp(1.1rem, 3vw, 1.8rem) clamp(1.2rem, 4vw, 3.5rem) clamp(1.4rem, 3.5vh, 2.2rem);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.super-menu-nav {
+  gap: clamp(1.2rem, 3vh, 2.25rem);
+  padding: 1.5rem 0;
+}
+.super-menu-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.28rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(1.3rem, 3vw, 2.35rem);
+  letter-spacing: 0.13em;
+  line-height: 1.15;
+  padding: 0.2rem 0.5rem;
+}
+.sm-title-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+.super-menu-link::after {
+  bottom: -6px;
+}
+.sm-sub {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(0.62rem, 1.1vw, 0.72rem);
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  color: rgba(235, 208, 140, 0.72);
+  text-transform: uppercase;
+  transition: color 0.28s ease;
+}
+.super-menu-link:hover .sm-sub,
+.super-menu-link:focus-visible .sm-sub {
+  color: rgba(235, 208, 140, 0.96);
+}
+.super-menu-foot {
+  padding-top: 0.75rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.26em;
+  color: rgba(244, 239, 230, 0.45);
+}
+
+/* Responsive polish across tablets & phones */
+@media (max-width: 720px) {
+  .site-header {
+    padding: 0.9rem 1.1rem;
+  }
+  .brand-link {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  .nav-right {
+    gap: 0.55rem;
+  }
+  .menu-trigger,
+  .super-menu-close {
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
+    padding: 0.42rem 0.78rem;
+  }
+  .hero-title {
+    font-size: clamp(2.5rem, 10.5vw, 3.8rem);
+    line-height: 1.06;
+  }
+  .preloader-name {
+    font-size: clamp(1.1rem, 5.2vw, 1.65rem);
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+  }
+  .super-menu-nav {
+    gap: 1.35rem;
+  }
+  .super-menu-link {
+    font-size: clamp(1.22rem, 5.4vw, 1.7rem);
+    letter-spacing: 0.1em;
+    min-height: 44px;
+  }
+  .sm-sub {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand-link {
+    font-size: 0.92rem;
+  }
+  .menu-trigger {
+    padding: 0.38rem 0.68rem;
+    letter-spacing: 0.14em;
+  }
+  .super-menu-link {
+    font-size: 1.12rem;
+  }
+}
