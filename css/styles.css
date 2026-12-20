@@ -1695,3 +1695,37 @@ main {
   }
   .sm-meteor { opacity: 0 !important; }
 }
+
+
+/* =========================================================================
+   v37 POLISH — Calm Starfield in Super Menu (No Meteors)
+   ========================================================================= */
+.sm-meteor {
+  display: none !important;
+}
+.sm-twinkle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.14;
+  animation: smStarPulse 4.8s ease-in-out infinite;
+}
+.sm-tone-gold {
+  background: #ebd08c;
+  box-shadow: 0 0 7px rgba(235, 208, 140, 0.85);
+}
+.sm-tone-ivory {
+  background: #fff9ec;
+  box-shadow: 0 0 6px rgba(255, 249, 236, 0.8);
+}
+.sm-tone-silver {
+  background: #c9dbff;
+  box-shadow: 0 0 6px rgba(201, 219, 255, 0.78);
+}
+.sm-tone-rose {
+  background: #e8b8cb;
+  box-shadow: 0 0 6px rgba(232, 184, 203, 0.75);
+}
+@keyframes smStarPulse {
+  0%, 100% { opacity: 0.10; transform: scale(0.72); }
+  50% { opacity: 0.92; transform: scale(1.38); }
+}

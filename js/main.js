@@ -140,11 +140,11 @@
     el.addEventListener('focus', () => setActive(true));
     el.addEventListener('mouseleave', () => setActive(false));
     el.addEventListener('blur', () => setActive(false));
-    el.addEventListener('click', () => { if (key === 'research') { window.location.href = 'research.html'; return; } openModal(key, el); });
+    el.addEventListener('click', () => { if (key === 'research') { window.location.href = 'research.html'; return; } if (key === 'literary') { window.location.href = 'literary.html'; return; } openModal(key, el); });
     el.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (key === 'research') { window.location.href = 'research.html'; return; }
+        if (key === 'research') { window.location.href = 'research.html'; return; } if (key === 'literary') { window.location.href = 'literary.html'; return; }
         openModal(key, el);
       }
     });

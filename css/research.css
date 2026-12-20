@@ -748,3 +748,15 @@ body[data-sky="research"] .site-footer {
     white-space: nowrap;
   }
 }
+
+
+/* =========================================================================
+   v37 POLISH — Centered About Section (research.html)
+   ========================================================================= */
+#about .sec-heading {
+  text-align: center;
+}
+#about .about-prose {
+  max-width: 66ch;
+  margin: 0 auto;
+}

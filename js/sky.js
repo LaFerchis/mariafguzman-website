@@ -97,6 +97,7 @@
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SKY_MODE = document.body.dataset.sky || 'default';
   const IS_RESEARCH_SKY = SKY_MODE === 'research';
+  const IS_LITERARY_SKY = SKY_MODE === 'literary';
   const SHOW_RESEARCH_GAMEPAD = true;
   
   const STAR_PALETTE = [
@@ -199,7 +200,8 @@
         baseSpeed: spd,
         depth: depth,
         r: (0.55 + Math.random() * 0.95) * (0.78 + depth * 0.34),
-        sparkle: Math.random() < 0.15,
+        kind: (Math.random() < 0.50 ? 'dot' : (Math.random() < 0.48 ? 'orb' : (Math.random() < 0.60 ? 'glint' : 'sixray'))),
+        sparkle: Math.random() < 0.14,
         color: STAR_PALETTE[Math.floor(Math.random() * STAR_PALETTE.length)],
         alpha: 0.42 + Math.random() * 0.48,
         phase: Math.random() * Math.PI * 2,
@@ -333,24 +335,66 @@
   
   /* Fine-Line Vector Drawers */
   function drawFourPointStar(c, x, y, size, color, alpha) {
+    // Organic astronomical glint: delicate tapered diffraction rays + luminous soft core
     c.save();
     c.translate(x, y);
     c.globalAlpha = alpha;
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, size * 1.15);
+    g.addColorStop(0, '#fffdf7');
+    g.addColorStop(0.28, color);
+    g.addColorStop(1, 'rgba(235, 208, 140, 0)');
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(0, 0, size * 1.15, 0, Math.PI * 2);
+    c.fill();
+
+    // Ultra-thin diffraction crosshairs
     c.strokeStyle = color;
-    c.fillStyle = '#eef4ff';
-    c.shadowColor = color;
-    c.shadowBlur = 11;
-    c.lineWidth = 0.85;
+    c.lineWidth = 0.55;
+    c.globalAlpha = alpha * 0.72;
     c.beginPath();
-    c.moveTo(0, -size);
-    c.quadraticCurveTo(size * 0.14, -size * 0.14, size, 0);
-    c.quadraticCurveTo(size * 0.14, size * 0.14, 0, size);
-    c.quadraticCurveTo(-size * 0.14, size * 0.14, -size, 0);
-    c.quadraticCurveTo(-size * 0.14, -size * 0.14, 0, -size);
-    c.closePath();
+    c.moveTo(-size * 1.1, 0); c.lineTo(size * 1.1, 0);
+    c.moveTo(0, -size * 1.1); c.lineTo(0, size * 1.1);
     c.stroke();
+    c.restore();
+  }
+
+  function drawSixRayStar(c, x, y, size, color, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.globalAlpha = alpha * 0.78;
+    c.strokeStyle = color;
+    c.lineWidth = 0.5;
+    for (let k = 0; k < 3; k++) {
+      const a = (k * Math.PI) / 3;
+      const len = k === 0 ? size * 1.05 : size * 0.82;
+      c.beginPath();
+      c.moveTo(-Math.cos(a) * len, -Math.sin(a) * len);
+      c.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+      c.stroke();
+    }
+    c.globalAlpha = alpha;
+    c.fillStyle = '#fffdf7';
+    c.shadowColor = color;
+    c.shadowBlur = 7;
     c.beginPath();
-    c.arc(0, 0, Math.max(0.9, size * 0.12), 0, Math.PI * 2);
+    c.arc(0, 0, Math.max(0.85, size * 0.22), 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+  function drawOrbStar(c, x, y, r, color, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.globalAlpha = alpha;
+    const haloR = r * 3.4;
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, haloR);
+    g.addColorStop(0, '#fffdf7');
+    g.addColorStop(0.32, color);
+    g.addColorStop(1, 'rgba(235, 208, 140, 0)');
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(0, 0, haloR, 0, Math.PI * 2);
     c.fill();
     c.restore();
   }
@@ -1381,18 +1425,24 @@
       a = Math.min(a, 1);
       const starColor = s.energy > 0.18 ? '#f5dfa2' : s.color;
   
-      if (s.sparkle || s.energy > 0.42) {
-        drawFourPointStar(ctx, drawX, drawY, s.r * (3.1 + s.energy * 1.35), starColor, Math.min(1, a * 0.98));
+      const kind = s.kind || 'dot';
+      const boostR = s.r * (1 + s.energy * 0.38);
+      if (kind === 'glint') {
+        drawFourPointStar(ctx, drawX, drawY, boostR * 2.5, starColor, Math.min(1, a * 0.96));
+      } else if (kind === 'sixray') {
+        drawSixRayStar(ctx, drawX, drawY, boostR * 2.6, starColor, Math.min(1, a * 0.95));
+      } else if (kind === 'orb') {
+        drawOrbStar(ctx, drawX, drawY, boostR * 1.15, starColor, Math.min(1, a * 0.95));
       } else {
         ctx.save();
         ctx.globalAlpha = a;
         ctx.fillStyle = starColor;
-        if ((scrollRatio < 0.26 && s.r > 1.15) || s.energy > 0.12) {
-          ctx.shadowColor = s.energy > 0.12 ? '#ebd08c' : s.color;
-          ctx.shadowBlur = s.energy > 0.12 ? (8 + s.energy * 10) : 5;
+        if ((scrollRatio < 0.26 && s.r > 1.1) || s.energy > 0.10) {
+          ctx.shadowColor = s.energy > 0.10 ? '#ebd08c' : s.color;
+          ctx.shadowBlur = s.energy > 0.10 ? (9 + s.energy * 11) : 5;
         }
         ctx.beginPath();
-        ctx.arc(drawX, drawY, s.r * (1 + s.energy * 0.35), 0, Math.PI * 2);
+        ctx.arc(drawX, drawY, boostR, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
