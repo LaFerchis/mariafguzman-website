@@ -1524,3 +1524,174 @@ main {
     font-size: 1.12rem;
   }
 }
+
+
+/* =========================================================================
+   v36 POLISH — Soft Realm Glows, Solid Scrolled Header, Editorial Rex Note
+                & Subtle Shooting Stars in Super Menu
+   ========================================================================= */
+
+/* 1. Remove hard rectangular box edges on realm rows; soften realm glow */
+.realm-row-research.is-active,
+.realm-row-literary.is-active,
+.realm-row-digital.is-active {
+  background: none !important;
+}
+.realm::before {
+  filter: blur(28px);
+}
+
+/* 2. Prevent scrolled header text overlap on contact.html & research.html */
+.site-header.scrolled {
+  background: rgba(4, 9, 20, 0.90);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom-color: rgba(235, 208, 140, 0.16);
+}
+
+/* 4. Editorial Marginalia Redesign for AcademicRex Note Box */
+.rex-note {
+  width: min(296px, calc(100vw - 36px));
+  background: rgba(4, 8, 18, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(235, 208, 140, 0.22);
+  border-top: 1px solid rgba(235, 208, 140, 0.62);
+  border-radius: 2px;
+  padding: 16px 18px 17px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+.rex-note-head {
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(235, 208, 140, 0.14);
+}
+.rex-note-title {
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rex-note-title::before {
+  content: '✦';
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+.rex-note-close {
+  font-size: 1.05rem;
+  color: rgba(244, 239, 230, 0.5);
+  transition: color 0.2s ease;
+}
+.rex-note-close:hover {
+  color: var(--gold);
+}
+.rex-note-text {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.54;
+  letter-spacing: 0.01em;
+  color: rgba(244, 239, 230, 0.92);
+}
+
+/* 8. Delicate Shooting Stars & Ambient Twinkles inside Super Menu */
+.super-menu {
+  overflow: hidden;
+}
+.super-menu-top,
+.super-menu-nav,
+.super-menu-foot {
+  position: relative;
+  z-index: 2;
+}
+.super-menu-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sm-twinkle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #ebd08c;
+  box-shadow: 0 0 6px rgba(235, 208, 140, 0.8);
+  opacity: 0.25;
+  animation: smTwinkle 4.5s ease-in-out infinite;
+}
+.sm-tw-1 { top: 18%; left: 16%; animation-delay: 0s; }
+.sm-tw-2 { top: 28%; right: 20%; animation-delay: 1.4s; background: #eef4ff; }
+.sm-tw-3 { top: 64%; left: 12%; animation-delay: 2.3s; }
+.sm-tw-4 { top: 72%; right: 15%; animation-delay: 0.7s; background: #eef4ff; }
+.sm-tw-5 { top: 44%; left: 82%; animation-delay: 3.1s; }
+.sm-tw-6 { top: 84%; left: 32%; animation-delay: 1.9s; }
+
+@keyframes smTwinkle {
+  0%, 100% { opacity: 0.16; transform: scale(0.85); }
+  50% { opacity: 0.78; transform: scale(1.35); }
+}
+
+.sm-meteor {
+  position: absolute;
+  height: 1px;
+  width: 110px;
+  background: linear-gradient(90deg, rgba(235, 208, 140, 0) 0%, rgba(235, 208, 140, 0.78) 78%, rgba(255, 250, 238, 0.98) 100%);
+  border-radius: 999px;
+  opacity: 0;
+  transform: rotate(24deg);
+  filter: drop-shadow(0 0 4px rgba(235, 208, 140, 0.55));
+}
+.super-menu.open .sm-meteor-1 {
+  top: 14%;
+  left: -140px;
+  animation: smMeteorPass1 7.5s linear 0.6s infinite;
+}
+.super-menu.open .sm-meteor-2 {
+  top: 38%;
+  left: -140px;
+  width: 85px;
+  animation: smMeteorPass2 11s linear 3.8s infinite;
+}
+.super-menu.open .sm-meteor-3 {
+  top: 66%;
+  left: -140px;
+  width: 95px;
+  animation: smMeteorPass3 9.5s linear 6.5s infinite;
+}
+
+@keyframes smMeteorPass1 {
+  0%   { transform: translate(0, 0) rotate(22deg); opacity: 0; }
+  4%   { opacity: 0.85; }
+  16%  { transform: translate(115vw, 44vh) rotate(22deg); opacity: 0; }
+  100% { transform: translate(115vw, 44vh) rotate(22deg); opacity: 0; }
+}
+@keyframes smMeteorPass2 {
+  0%   { transform: translate(0, 0) rotate(18deg); opacity: 0; }
+  3%   { opacity: 0.68; }
+  14%  { transform: translate(110vw, 34vh) rotate(18deg); opacity: 0; }
+  100% { transform: translate(110vw, 34vh) rotate(18deg); opacity: 0; }
+}
+@keyframes smMeteorPass3 {
+  0%   { transform: translate(0, 0) rotate(25deg); opacity: 0; }
+  4%   { opacity: 0.62; }
+  15%  { transform: translate(112vw, 48vh) rotate(25deg); opacity: 0; }
+  100% { transform: translate(112vw, 48vh) rotate(25deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-meteor,
+  .sm-twinkle {
+    animation: none !important;
+    opacity: 0.2;
+  }
+  .sm-meteor { opacity: 0 !important; }
+}

@@ -159,6 +159,15 @@
     });
   }
 
+  // Keep fixed header legible over form fields when scrolling
+  const siteHeader = document.getElementById('site-header');
+  function onContactScroll() {
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    if (siteHeader) siteHeader.classList.toggle('scrolled', y > 20);
+  }
+  window.addEventListener('scroll', onContactScroll, { passive: true });
+  onContactScroll();
+
   // Boot the living canvas sky
   if (window.SITE_SKY && window.SITE_SKY.start) {
     window.SITE_SKY.start();

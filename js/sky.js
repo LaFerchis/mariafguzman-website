@@ -136,10 +136,14 @@
     { type: 'gamepad',      nx: 0.89, ny: 0.39, gold: true,  scale: 0.84, angle:  0.06 }
   ];
   const EMBLEM_SEEDS_RESEARCH_MOBILE = [
-    { type: 'quetzalhead',  nx: 0.85, ny: 0.16, gold: true, scale: 0.82, angle: -0.04 },
-    { type: 'pyramid',      nx: 0.14, ny: 0.20, gold: true, scale: 0.78, angle:  0.00 },
-    { type: 'elote',        nx: 0.14, ny: 0.84, gold: true, scale: 0.78, angle:  0.20 },
-    { type: 'gamepad',      nx: 0.86, ny: 0.78, gold: true, scale: 0.76, angle: -0.06 }
+    { type: 'voluta',       nx: 0.11, ny: 0.14, gold: true,  scale: 0.78, angle: -0.08 },
+    { type: 'quetzalhead',  nx: 0.88, ny: 0.17, gold: true,  scale: 0.78, angle: -0.04 },
+    { type: 'pyramid',      nx: 0.12, ny: 0.34, gold: true,  scale: 0.74, angle:  0.00 },
+    { type: 'gamepad',      nx: 0.89, ny: 0.42, gold: true,  scale: 0.72, angle:  0.06 },
+    { type: 'elote',        nx: 0.88, ny: 0.62, gold: false, scale: 0.74, angle:  0.20 },
+    { type: 'volcano',      nx: 0.12, ny: 0.74, gold: true,  scale: 0.78, angle:  0.00 },
+    { type: 'cordillera',   nx: 0.85, ny: 0.82, gold: true,  scale: 0.74, angle:  0.00 },
+    { type: 'feather',      nx: 0.18, ny: 0.90, gold: true,  scale: 0.70, angle: -0.40 }
   ];
 
   // Lighter mobile layout (<= 720px): 4 well-spaced emblems near edges, scaled down
@@ -1372,23 +1376,23 @@
       const drawX = s.x + skyParallax.x * depth;
       const drawY = s.y + skyParallax.y * depth;
       const heroBoost = scrollRatio < 0.26 ? (1 + (1 - scrollRatio / 0.26) * 0.28) : 1;
-      let a = (s.alpha * (0.72 + Math.sin(t * 1.15 + s.phase) * 0.28) + s.energy * 0.3) * heroBoost;
-      a *= textDimFactor(drawX, drawY, 16, s.sparkle ? 0.36 : 0.52);
-      a = Math.min(a, 0.98);
-      const starColor = s.energy > 0.22 ? '#ebd08c' : s.color;
+      let a = (s.alpha * (0.72 + Math.sin(t * 1.15 + s.phase) * 0.28) + s.energy * 0.45) * heroBoost;
+      a *= textDimFactor(drawX, drawY, 16, s.sparkle ? 0.38 : 0.54);
+      a = Math.min(a, 1);
+      const starColor = s.energy > 0.18 ? '#f5dfa2' : s.color;
   
-      if (s.sparkle) {
-        drawFourPointStar(ctx, drawX, drawY, s.r * (3.1 + s.energy * 0.75), starColor, a * 0.94);
+      if (s.sparkle || s.energy > 0.42) {
+        drawFourPointStar(ctx, drawX, drawY, s.r * (3.1 + s.energy * 1.35), starColor, Math.min(1, a * 0.98));
       } else {
         ctx.save();
         ctx.globalAlpha = a;
         ctx.fillStyle = starColor;
-        if ((scrollRatio < 0.26 && s.r > 1.2) || s.energy > 0.16) {
-          ctx.shadowColor = s.energy > 0.16 ? '#ebd08c' : s.color;
-          ctx.shadowBlur = s.energy > 0.16 ? (6 + s.energy * 6) : 5;
+        if ((scrollRatio < 0.26 && s.r > 1.15) || s.energy > 0.12) {
+          ctx.shadowColor = s.energy > 0.12 ? '#ebd08c' : s.color;
+          ctx.shadowBlur = s.energy > 0.12 ? (8 + s.energy * 10) : 5;
         }
         ctx.beginPath();
-        ctx.arc(drawX, drawY, s.r * (1 + s.energy * 0.25), 0, Math.PI * 2);
+        ctx.arc(drawX, drawY, s.r * (1 + s.energy * 0.35), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -1524,7 +1528,8 @@
       let totalDrawn = 0;
   
       ctx.save();
-      ctx.lineWidth = 0.65;
+      ctx.lineWidth = 0.72;
+      const connectedNodes = new Set();
       for (let i = 0; i < pool.length && totalDrawn < maxLines; i++) {
         for (let j = i + 1; j < pool.length && totalDrawn < maxLines; j++) {
           if (deg[i] >= 2 || deg[j] >= 2) continue;
@@ -1532,23 +1537,37 @@
           const bN = pool[j].node;
           const d = Math.hypot(aN.x - bN.x, aN.y - bN.y);
           if (d < maxDist) {
-            const alpha = (1 - d / maxDist) * 0.30;
-            const mod = totalDrawn % 3;
-            ctx.strokeStyle = mod === 0
-              ? `rgba(188, 210, 245, ${alpha.toFixed(3)})`
-              : (mod === 1
-                ? `rgba(199, 190, 245, ${alpha.toFixed(3)})`
-                : `rgba(235, 208, 140, ${alpha.toFixed(3)})`);
+            const alpha = (1 - d / maxDist) * 0.36;
+            const grad = ctx.createLinearGradient(aN.x, aN.y, bN.x, bN.y);
+            if (totalDrawn % 2 === 0) {
+              grad.addColorStop(0, `rgba(235, 208, 140, ${(alpha * 1.15).toFixed(3)})`);
+              grad.addColorStop(1, `rgba(199, 214, 246, ${(alpha * 0.75).toFixed(3)})`);
+            } else {
+              grad.addColorStop(0, `rgba(218, 204, 245, ${(alpha * 0.95).toFixed(3)})`);
+              grad.addColorStop(1, `rgba(235, 208, 140, ${(alpha * 1.1).toFixed(3)})`);
+            }
+            ctx.strokeStyle = grad;
             ctx.beginPath();
             ctx.moveTo(aN.x, aN.y);
             ctx.lineTo(bN.x, bN.y);
             ctx.stroke();
+            connectedNodes.add(aN);
+            connectedNodes.add(bN);
             deg[i]++;
             deg[j]++;
             totalDrawn++;
           }
         }
       }
+      // Subtle luminous pinpoints on connected constellation nodes
+      connectedNodes.forEach(n => {
+        ctx.fillStyle = 'rgba(245, 223, 162, 0.55)';
+        ctx.shadowColor = '#ebd08c';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1.35, 0, Math.PI * 2);
+        ctx.fill();
+      });
       ctx.restore();
     }
   
