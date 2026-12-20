@@ -160,11 +160,7 @@
       const targetMap = { research: 'research.html', literary: 'literary.html', digital: 'digital.html' };
       const href = targetMap[key];
       if (!href) { openModal(key, el); return; }
-      if (window.SITE_PORTAL && window.SITE_PORTAL.enterWorld) {
-        window.SITE_PORTAL.enterWorld(href, key);
-      } else {
-        window.location.href = href;
-      }
+      window.location.href = href;
     };
     el.addEventListener('click', goRealm);
     el.addEventListener('keydown', e => {
@@ -235,13 +231,27 @@
       if (btnOff) btnOff.textContent = curLang === 'es' ? 'Sin sonido' : 'Silent';
 
       if (soundWrap && btnOn && btnOff) {
+        let done = false;
+        const closeOnce = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(autoSilentTimer);
+          finishPreloader();
+        };
+        // Default silent entry if visitor doesn't click anything (~3.2s)
+        const autoSilentTimer = setTimeout(() => {
+          if (window.SITE_AUDIO && !window.SITE_AUDIO.isEnabled()) {
+            window.SITE_AUDIO.disable();
+          }
+          closeOnce();
+        }, 3200);
         btnOn.addEventListener('click', () => {
           if (window.SITE_AUDIO && window.SITE_AUDIO.enable) window.SITE_AUDIO.enable();
-          finishPreloader();
+          closeOnce();
         });
         btnOff.addEventListener('click', () => {
           if (window.SITE_AUDIO && window.SITE_AUDIO.disable) window.SITE_AUDIO.disable();
-          finishPreloader();
+          closeOnce();
         });
       } else {
         setTimeout(finishPreloader, 1350);

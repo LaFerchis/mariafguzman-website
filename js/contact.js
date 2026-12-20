@@ -135,9 +135,17 @@
   const submitBtn = document.getElementById('contact-submit');
 
   if (form) {
-    form.addEventListener('input', () => {
+    form.addEventListener('input', e => {
       if (window.SITE_SKY && window.SITE_SKY.boostTypewriter) {
-        window.SITE_SKY.boostTypewriter();
+        window.SITE_SKY.boostTypewriter(e.target);
+      }
+      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) {
+        window.SITE_AUDIO.playSfx('typewriter');
+      }
+    });
+    form.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && window.SITE_AUDIO && window.SITE_AUDIO.playSfx) {
+        window.SITE_AUDIO.playSfx('typewriterReturn');
       }
     });
     form.addEventListener('submit', async e => {

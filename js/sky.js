@@ -261,6 +261,8 @@
   const bhSurge = { active: false, elapsed: 0, duration: 3.4, bx: 0, by: 0, strength: 0, clicks: 0, panicIdx: 0 };
   let typewriterBoost = 0;
   let typewriterPhase = 0;
+  const typewriterFocus = { active: 0, tx: 0, ty: 0, hasTarget: false };
+  let nebulaPulse = 0;
   let sentLetters = [];
   let volcanoErupt = 0;
   let monarchBoost = 0;
@@ -2037,24 +2039,38 @@
       spawnShootingStar();
     }
 
-    // Research: click volcano for a mini golden eruption
-    if (IS_RESEARCH_SKY && Math.hypot(pt.x - lastVolcanoPos.x, pt.y - lastVolcanoPos.y) < 46) {
-      volcanoErupt = 1.6;
+    // Research: click volcano for a lively golden eruption
+    if (IS_RESEARCH_SKY && Math.hypot(pt.x - lastVolcanoPos.x, pt.y - lastVolcanoPos.y) < 72) {
+      volcanoErupt = 2.4;
       if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('volcano');
-      for (let i = 0; i < 16; i++) {
-        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.1;
-        const spd = 38 + Math.random() * 68;
+      ripples.push({ x: lastVolcanoPos.x, y: lastVolcanoPos.y - 10, r: 8, maxR: 130, life: 1.0 });
+      for (let i = 0; i < 24; i++) {
+        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.25;
+        const spd = 48 + Math.random() * 88;
         sparks.push({
           char: i % 3 === 0 ? '✦' : '·',
           color: i % 2 === 0 ? '#ebd08c' : '#e8b8cb',
-          x: lastVolcanoPos.x,
+          x: lastVolcanoPos.x + (Math.random() - 0.5) * 8,
           y: lastVolcanoPos.y - 10,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          size: 11 + Math.random() * 6,
+          size: 12 + Math.random() * 6,
           life: 1.0,
-          decay: 0.55 + Math.random() * 0.28
+          decay: 0.42 + Math.random() * 0.24
         });
+      }
+    }
+
+    // Research: click bottom-right golden nebula to trigger a stardust constellation pulse
+    if (IS_RESEARCH_SKY && scrollRatio > 0.62) {
+      const nebEl = document.querySelector('.research-nebula');
+      if (nebEl) {
+        const nr = nebEl.getBoundingClientRect();
+        if (e.clientX >= nr.left && e.clientX <= nr.right && e.clientY >= nr.top && e.clientY <= nr.bottom) {
+          if (window.SITE_SKY && window.SITE_SKY.triggerResearchNebulaPulse) {
+            window.SITE_SKY.triggerResearchNebulaPulse(pt.x, pt.y);
+          }
+        }
       }
     }
 
@@ -2133,7 +2149,7 @@
   let t = 0;
   
   /* Smooth dimming helper: lowers opacity/glow when sky items pass behind titles or subtitles */
-  const TEXT_ZONE_SELECTOR = '.hero-title, .hero-subtitle, .hero-tagline, .hero-cta, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta, .res-eyebrow, .res-title, .res-subtitle, .res-subnav, .sec-heading, .sec-subheading, .about-prose, .interests-list, .interests-list li, .cv-year, .cv-entry, .cv-note, .pub-list li, .contact-form, .direct-emails, .site-footer, .lit-wing-eyebrow, .lit-author-title, .lit-identity, .lit-lead, .lit-kicker, .book-title, .book-meta, .book-synopsis, .book-availability, .lit-section-intro, .saga-step, .lit-work-block, .lit-excerpt, .ian-spotlight, .dig-eyebrow, .dig-title, .dig-tagline, .dig-lead, .dig-metrics, .dig-platform, .dig-minigame-slot';
+  const TEXT_ZONE_SELECTOR = '.hero-title, .hero-subtitle, .hero-tagline, .hero-cta, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta, .res-eyebrow, .res-title, .res-subtitle, .res-subnav, .sec-heading, .sec-subheading, .about-prose, .interests-list, .interests-list li, .cv-year, .cv-entry, .cv-note, .pub-list li, .contact-form, .direct-emails, .site-footer, .lit-wing-eyebrow, .lit-author-title, .lit-identity, .lit-lead, .lit-kicker, .book-title, .book-meta, .book-synopsis, .book-availability, .lit-section-intro, .saga-step, .lit-work-block, .lit-excerpt, .ian-spotlight, .dig-title, .dig-tagline, .dig-lead, .dig-manifesto, .dig-subnav, .dig-media-card, .dig-scene-slide, .dig-char-card, .dig-obsession-card, .dig-project-card, .dig-experiment-card, .dig-research-note';
   let textZones = [];
 
   function refreshTextZones() {
@@ -2173,8 +2189,10 @@
       typewriterPhase += dt * (2.6 * typewriterBoost);
       typewriterBoost = Math.max(0, typewriterBoost - dt * 0.9);
     }
-    if (volcanoErupt > 0) volcanoErupt = Math.max(0, volcanoErupt - dt * 0.8);
+    if (volcanoErupt > 0) volcanoErupt = Math.max(0, volcanoErupt - dt * 0.55);
     if (monarchBoost > 0) monarchBoost = Math.max(0, monarchBoost - dt * 0.55);
+    if (typewriterFocus.active > 0) typewriterFocus.active = Math.max(0, typewriterFocus.active - dt);
+    if (nebulaPulse > 0) nebulaPulse = Math.max(0, nebulaPulse - dt * 0.45);
     if (pointer.wakeCooldown > 0) pointer.wakeCooldown -= dt;
   
     scrollRatio = lerp(scrollRatio, STATE.targetScrollRatio, Math.min(1, dt * 8));
@@ -2229,7 +2247,7 @@
           const dx = d.x + Math.sin(t * 0.24 + d.phase) * d.driftX;
           const dy = d.yFrac * ch + Math.cos(t * 0.20 + d.phase) * d.driftY;
           const wave = Math.pow(0.5 + 0.5 * Math.sin(t * d.speed + d.phase), 2.1);
-          const da = d.baseAlpha * (0.24 + 0.95 * wave) * bottomReveal * textDimFactor(dx, dy, 18, 0.28);
+          const da = Math.min(1, d.baseAlpha * (0.24 + 0.95 * wave + nebulaPulse * 0.55) * bottomReveal * textDimFactor(dx, dy, 18, 0.28));
           if (da <= 0.015) continue;
           if (d.isSpark) {
             drawFourPointStar(ctx, dx, dy, d.r * (2.4 + wave * 1.7), '#fff4d6', da);
@@ -2536,8 +2554,13 @@
   
     /* 4. Balanced 4-Quadrant Sky Emblems — IDENTICAL Physics & Constellation Eligibility */
     emblems.forEach(e => {
-      const tx = e.homeX + Math.sin(t * e.driftFreqX + e.phase) * e.ampX;
-      const ty = e.homeY + Math.cos(t * e.driftFreqY + e.phase) * e.ampY;
+      const isFocusedTypewriter = IS_CONTACT_SKY && e.type === 'typewriter' && e.gold && typewriterFocus.active > 0 && typewriterFocus.hasTarget;
+      const tx = isFocusedTypewriter
+        ? typewriterFocus.tx
+        : e.homeX + Math.sin(t * e.driftFreqX + e.phase) * e.ampX;
+      const ty = isFocusedTypewriter
+        ? typewriterFocus.ty
+        : e.homeY + Math.cos(t * e.driftFreqY + e.phase) * e.ampY;
   
       if (pointer.active) {
         const dx = e.x - pointer.x;
@@ -2591,11 +2614,12 @@
         (STATE.activeRealm === 'literary' && (e.type === 'feather' || e.type === 'section')) ||
         (STATE.activeRealm === 'digital' && (e.type === 'gamepad' || e.type === 'gba'));
   
-      const eDim = textDimFactor(e.x, e.y, isMobileFrame ? 44 : 38, isMobileFrame ? 0.05 : 0.08);
-      const mobileIconQuiet = isMobileFrame ? 0.62 : 0.78;
-      const alpha = Math.min((e.gold ? (goldBalanced ? 0.78 : 0.46) : (goldBalanced ? 0.64 : 0.38)) + (matched ? 0.18 : 0) + e.energy * 0.16, 0.88) * eDim * mobileIconQuiet * eBhAlpha;
+      const eDim = isFocusedTypewriter ? 0.96 : textDimFactor(e.x, e.y, isMobileFrame ? 44 : 38, isMobileFrame ? 0.05 : 0.08);
+      const mobileIconQuiet = isFocusedTypewriter ? 0.95 : (isMobileFrame ? 0.62 : 0.78);
+      const alpha = Math.min((e.gold ? (goldBalanced ? 0.78 : 0.46) : (goldBalanced ? 0.64 : 0.38)) + (matched ? 0.18 : 0) + e.energy * 0.16 + (isFocusedTypewriter ? 0.16 : 0), 0.96) * eDim * mobileIconQuiet * eBhAlpha;
       const stroke = e.gold ? '#ebd08c' : (IS_LITERARY_SKY ? '#d7e5ff' : (IS_DIGITAL_SKY ? '#9fd9e0' : '#c7bef5'));
-      const sc = e.scale * (matched ? (e.type === 'gba' || e.type === 'gamepad' ? 1.12 + Math.sin(t * 3.8) * 0.04 : 1.1) : 1.0) * eBhScale;
+      const twBoostScale = isFocusedTypewriter ? (isMobileFrame ? 1.24 : 1.42) : 1.0;
+      const sc = e.scale * twBoostScale * (matched ? (e.type === 'gba' || e.type === 'gamepad' ? 1.12 + Math.sin(t * 3.8) * 0.04 : 1.1) : 1.0) * eBhScale;
       const angle = e.baseAngle + Math.sin(t * 0.42 + e.phase) * 0.08 + e.rotOffset;
   
       if (e.type === 'feather') drawFeather(ctx, e.x, e.y, angle, sc, stroke, alpha);
@@ -2705,7 +2729,7 @@
   
     /* 7. Single Open Golden Book near Research Conservatory (scroll > 0.52, unified physics) */
     const bookReveal = Math.min(Math.max((scrollRatio - 0.52) / 0.14, 0), 1);
-    if (bookReveal > 0.01 && !IS_LITERARY_SKY && !IS_CONTACT_SKY) {
+    if (bookReveal > 0.01 && !IS_LITERARY_SKY && !IS_CONTACT_SKY && !IS_DIGITAL_SKY) {
       const btx = openBook.nx * cw + Math.sin(t * 0.24 + openBook.phase) * 14;
       const bty = openBook.ny * ch + Math.cos(t * 0.20 + openBook.phase) * 12;
       if (pointer.active) {
@@ -3069,6 +3093,7 @@
       bhSurge.active = true;
       bhSurge.elapsed = 0;
       bhSurge.clicks++;
+      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('blackhole');
 
       // Burst of starlight sparks drawn inward around the event horizon
       for (let i = 0; i < 16; i++) {
@@ -3146,8 +3171,56 @@
         }
       }
     },
-    boostTypewriter() {
-      typewriterBoost = Math.min(2.2, typewriterBoost + 0.85);
+    boostTypewriter(targetEl) {
+      typewriterBoost = Math.min(2.4, typewriterBoost + 0.95);
+      typewriterFocus.active = 2.6;
+      if (targetEl && targetEl.getBoundingClientRect) {
+        const r = targetEl.getBoundingClientRect();
+        const isMob = cw <= 720;
+        typewriterFocus.tx = isMob
+          ? Math.min(cw - 44, r.right - 22)
+          : Math.min(cw - 64, r.right + 58);
+        typewriterFocus.ty = isMob
+          ? Math.max(82, r.top - 20)
+          : Math.max(94, Math.min(ch - 72, r.top + Math.min(36, r.height * 0.45)));
+        typewriterFocus.hasTarget = true;
+      }
+    },
+    triggerResearchNebulaPulse(ox, oy) {
+      if (!IS_RESEARCH_SKY) return;
+      nebulaPulse = 1.6;
+      monarchBoost = Math.max(monarchBoost, 1.0);
+      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('nebula');
+      const cx = ox || cw * 0.72;
+      const cy = oy || ch * 0.78;
+      ripples.push({ x: cx, y: cy, r: 10, maxR: 260, life: 1.0 });
+      for (let i = 0; i < 22; i++) {
+        const ang = (Math.PI * 2 * i) / 22 + Math.random() * 0.25;
+        const spd = 42 + Math.random() * 76;
+        sparks.push({
+          char: i % 2 === 0 ? '✦' : '·',
+          color: i % 3 === 0 ? '#fff4d6' : (i % 3 === 1 ? '#ebd08c' : '#c7bef5'),
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 11 + Math.random() * 6,
+          life: 1.0,
+          decay: 0.42 + Math.random() * 0.2
+        });
+      }
+      if (rexBtn && rexNote && rexNoteText) {
+        const lang = STATE.currentLang || 'en';
+        rexNoteText.textContent = lang === 'es'
+          ? '¡Cuidado con la nebulosa! Casi salen volando mis notas de investigación.'
+          : 'Careful with the nebula! My research notes almost floated away.';
+        rexNote.classList.add('open');
+        rexBtn.setAttribute('aria-expanded', 'true');
+        clearTimeout(rexNoteTimer);
+        rexNoteTimer = setTimeout(() => {
+          rexNote.classList.remove('open');
+          rexBtn.setAttribute('aria-expanded', 'false');
+        }, 5200);
+      }
     },
     launchSentLetter() {
       if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('mail');

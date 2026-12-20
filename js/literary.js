@@ -83,7 +83,7 @@
       footerCredit: '© 2027 S. Samuels · Conceived, designed &amp; handcrafted by the author',
       rexPanicNotes: [
         'Heeelp! The black hole is pulling me in! Hold onto my little wings!',
-        'Help! My chubby wings can’t fight this much gravity!',
+        'Help! My wings can’t fight this much gravity!',
         'Somebody help! First the feathers, then the letters, and now me!'
       ],
       rexNotes: [
@@ -158,7 +158,7 @@
       footerCredit: '© 2027 S. Samuels · Concebido, diseñado y tejido a mano por la autora',
       rexPanicNotes: [
         '¡Ayudaaa! ¡Me está jalando el hoyo negro! ¡Agárrenme las alitas!',
-        '¡Ayuda! ¡Mis alitas gorditas no pueden contra tanta gravedad!',
+        '¡Ayuda! ¡Mis alitas no pueden contra tanta gravedad!',
         '¡Auxilio! ¡Primero las plumas, luego las letras y ahora yo!'
       ],
       rexNotes: [
