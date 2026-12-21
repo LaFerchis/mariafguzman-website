@@ -289,6 +289,33 @@
       duckBgm(1000);
       tone(1568, 1560, 0.36, 0.052, 'sine', 0);
       tone(587.33, 587.33, 0.55, 0.048, 'sine', 0.12);
+    } else if (kind === 'jump') {
+      tone(340, 620, 0.11, 0.068, 'triangle', 0);
+    } else if (kind === 'doubleJump') {
+      tone(520, 880, 0.12, 0.068, 'sine', 0);
+      tone(740, 1080, 0.10, 0.045, 'triangle', 0.05);
+    } else if (kind === 'collect') {
+      tone(784, 1046.5, 0.09, 0.060, 'sine', 0);
+      tone(1046.5, 1318.5, 0.12, 0.050, 'sine', 0.05);
+    } else if (kind === 'shieldBreak') {
+      duckBgm(900);
+      tone(880, 320, 0.24, 0.075, 'triangle', 0);
+      tone(660, 220, 0.26, 0.060, 'sine', 0.06);
+    } else if (kind === 'overtake') {
+      duckBgm(1100);
+      tone(587.33, 587.33, 0.10, 0.060, 'triangle', 0);
+      tone(783.99, 783.99, 0.11, 0.060, 'triangle', 0.09);
+      tone(1174.66, 1174.66, 0.24, 0.065, 'sine', 0.18);
+    } else if (kind === 'worldShift') {
+      duckBgm(1200);
+      tone(440, 659.25, 0.22, 0.055, 'sine', 0);
+      tone(659.25, 880, 0.30, 0.052, 'sine', 0.12);
+    } else if (kind === 'stumble') {
+      tone(220, 95, 0.22, 0.082, 'sawtooth', 0);
+    } else if (kind === 'gameover') {
+      duckBgm(1800);
+      tone(320, 92, 0.45, 0.085, 'triangle', 0);
+      tone(190, 56, 0.58, 0.080, 'sine', 0.12);
     }
   }
 

@@ -15,6 +15,8 @@
       menuLiterarySub: 'S. Samuels',
       menuDigital: 'DIGITAL CULTURE HUB',
       menuDigitalSub: 'TuMaestra_',
+      menuGame: 'ACADEMIC REX ARCADE',
+      menuGameSub: 'Mini-Game · Global Leaderboard',
       menuContact: 'CONTACT',
       menuLocation: 'Mexico · Canada'
     },
@@ -28,6 +30,8 @@
       menuLiterarySub: 'S. Samuels · Escritura Creativa',
       menuDigital: 'DIGITAL CULTURE HUB',
       menuDigitalSub: 'TuMaestra_ · Cultura Digital',
+      menuGame: 'ACADEMIC REX ARCADE',
+      menuGameSub: 'Mini-juego · Récord global',
       menuContact: 'CONTACTO',
       menuLocation: 'México · Canadá'
     }

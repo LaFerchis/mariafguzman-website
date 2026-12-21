@@ -2350,3 +2350,63 @@ body {
   flex-wrap: wrap;
   justify-content: center;
 }
+
+
+/* =========================================================================
+   v54 UPGRADE — Compact PLAY / JUGAR Pill beside AcademicRex (Zero-Search!)
+   ========================================================================= */
+.rex-widget {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px;
+}
+
+.rex-play-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 140, 0.48);
+  background: rgba(5, 11, 24, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: var(--font-ui);
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 12px rgba(235, 208, 140, 0.14);
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+
+.rex-play-pill:hover,
+.rex-play-pill:focus-visible {
+  border-color: var(--gold);
+  color: #fff8e6;
+  background: rgba(235, 208, 140, 0.18);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+body[data-sky="digital"] .rex-play-pill {
+  border-color: rgba(159, 217, 224, 0.55);
+  color: var(--sea-teal);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.48), 0 0 12px rgba(159, 217, 224, 0.16);
+}
+body[data-sky="digital"] .rex-play-pill:hover,
+body[data-sky="digital"] .rex-play-pill:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+@media (max-width: 720px) {
+  .rex-play-pill {
+    padding: 4px 9px;
+    font-size: 0.52rem;
+    letter-spacing: 0.14em;
+  }
+}

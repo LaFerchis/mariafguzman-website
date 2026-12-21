@@ -954,3 +954,24 @@ body[data-sky="research"] .res-neb-trigger:hover ~ .res-neb-img {
     animation: none !important;
   }
 }
+
+
+/* =========================================================================
+   v54 FIX — Research Nebula AcademicRex Dialog Position on Mobile ONLY
+   Keeps the bottom nebula 100% uncovered when tapped on phones
+   ========================================================================= */
+@media (max-width: 720px) {
+  body[data-sky="research"] .rex-note[data-nebula-note="1"] {
+    bottom: auto !important;
+    top: 84px !important;
+    right: 16px !important;
+    left: auto !important;
+    width: min(264px, calc(100vw - 32px));
+    padding: 14px 20px 16px;
+    border-radius: 22px;
+    transform-origin: top right;
+  }
+  body[data-sky="research"] .rex-note[data-nebula-note="1"]::before {
+    display: none !important;
+  }
+}

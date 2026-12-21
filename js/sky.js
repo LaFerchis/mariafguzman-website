@@ -3454,6 +3454,7 @@
     }
   
     delete rexNote.dataset.bhPanic;
+    delete rexNote.dataset.nebulaNote;
     rexBtn.classList.remove('bh-resisting');
     rexNoteText.textContent = window.SITE_COPY[STATE.currentLang].rexNotes[rexNoteIndex];
     rexNote.classList.add('open');
@@ -3479,6 +3480,27 @@
       rexBtn.setAttribute('aria-expanded', 'false');
     }
   });
+
+
+  /* Inject sleek PLAY / JUGAR arcade pill beside AcademicRex on all pages */
+  const rexWidgetEl = document.getElementById('rex-widget');
+  if (rexWidgetEl && !document.getElementById('rex-play-pill') && document.body.dataset.sky !== 'game') {
+    const pill = document.createElement('a');
+    pill.href = 'game.html';
+    pill.id = 'rex-play-pill';
+    pill.className = 'rex-play-pill';
+    const syncPillLang = () => {
+      let l = document.documentElement.lang;
+      try { if (localStorage.getItem('mfg_lang') === 'es') l = 'es'; } catch {}
+      const isEs = l === 'es';
+      pill.textContent = isEs ? '✦ JUGAR' : '✦ PLAY';
+      pill.setAttribute('aria-label', isEs ? 'Jugar Academic Rex Arcade' : 'Play Academic Rex Arcade');
+    };
+    syncPillLang();
+    rexWidgetEl.insertBefore(pill, rexWidgetEl.firstChild);
+    const pillObs = new MutationObserver(syncPillLang);
+    pillObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
 
   window.addEventListener('resize', resizeCanvas);
 
@@ -3570,6 +3592,7 @@
         rexNoteTimer = setTimeout(() => {
           rexNote.classList.remove('open');
           delete rexNote.dataset.bhPanic;
+    delete rexNote.dataset.nebulaNote;
           rexBtn.setAttribute('aria-expanded', 'false');
         }, 5800);
       }
@@ -3699,12 +3722,14 @@
         ];
         const arr = lang === 'es' ? linesEs : linesEn;
         rexNoteText.textContent = arr[(nebulaBloom.clicks - 1) % arr.length];
+        rexNote.dataset.nebulaNote = '1';
         rexNote.classList.add('open');
         lastRexNoteOpenAt = performance.now();
         rexBtn.setAttribute('aria-expanded', 'true');
         clearTimeout(rexNoteTimer);
         rexNoteTimer = setTimeout(() => {
           rexNote.classList.remove('open');
+          delete rexNote.dataset.nebulaNote;
           rexBtn.setAttribute('aria-expanded', 'false');
         }, 5600);
       }
@@ -3816,6 +3841,7 @@
       if (rexNote) {
         rexNote.classList.remove('open');
         delete rexNote.dataset.bhPanic;
+    delete rexNote.dataset.nebulaNote;
         if (rexBtn) rexBtn.setAttribute('aria-expanded', 'false');
       }
     }
