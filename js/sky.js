@@ -101,6 +101,7 @@
   const IS_LITERARY_SKY = SKY_MODE === 'literary';
   const IS_CONTACT_SKY = SKY_MODE === 'contact';
   const IS_DIGITAL_SKY = SKY_MODE === 'digital';
+  const IS_GAME_SKY = SKY_MODE === 'game';
   const SHOW_RESEARCH_GAMEPAD = true;
   
   const STAR_PALETTE = [
@@ -481,24 +482,25 @@
   
     lastSawShootingStar = true;
     if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('star');
-    rexBtn.classList.add('stargazing');
-    clearTimeout(rexStargazeTimer);
-    rexStargazeTimer = setTimeout(() => rexBtn.classList.remove('stargazing'), 3400);
-  
-    const rect = rexBtn.getBoundingClientRect();
-    const origin = getCanvasPoint(rect.left + rect.width * 0.45, rect.top + rect.height * 0.25);
-    for (let i = 0; i < 3; i++) {
-      sparks.push({
-        char: '\u2726',
-        color: i % 2 === 0 ? '#ebd08c' : '#e8b8cb',
-        x: origin.x + (Math.random() - 0.5) * 14,
-        y: origin.y,
-        vx: (Math.random() - 0.5) * 32,
-        vy: -18 - Math.random() * 24,
-        size: 10 + Math.random() * 4,
-        life: 1.0,
-        decay: 0.72
-      });
+    if (rexBtn) {
+      rexBtn.classList.add('stargazing');
+      clearTimeout(rexStargazeTimer);
+      rexStargazeTimer = setTimeout(() => rexBtn.classList.remove('stargazing'), 3400);
+      const rect = rexBtn.getBoundingClientRect();
+      const origin = getCanvasPoint(rect.left + rect.width * 0.45, rect.top + rect.height * 0.25);
+      for (let i = 0; i < 3; i++) {
+        sparks.push({
+          char: '\u2726',
+          color: i % 2 === 0 ? '#ebd08c' : '#e8b8cb',
+          x: origin.x + (Math.random() - 0.5) * 14,
+          y: origin.y,
+          vx: (Math.random() - 0.5) * 32,
+          vy: -18 - Math.random() * 24,
+          size: 10 + Math.random() * 4,
+          life: 1.0,
+          decay: 0.72
+        });
+      }
     }
   
   }
@@ -2220,7 +2222,7 @@
     pointer.y = pt.y;
     pointer.active = true;
   
-    if (!rexBtn.classList.contains('stargazing')) {
+    if (rexBtn && rexHead && !rexBtn.classList.contains('stargazing')) {
       const rect = rexBtn.getBoundingClientRect();
       const lean = Math.max(-10, Math.min(12, Math.atan2(e.clientY - (rect.top + 18), e.clientX - (rect.left + 28)) * 5.2));
       rexHead.style.transform = `rotate(${lean.toFixed(1)}deg)`;
@@ -2248,7 +2250,7 @@
   
   /* Click-to-spawn estrellitas + unified radial impulse on stars, glyphs & emblems */
   window.addEventListener('pointerdown', e => {
-    if (e.target.closest('button, a, .modal-backdrop, .modal-card, .rex-widget, .rex-note, .progress-rail, nav, .realm')) {
+    if (e.target.closest('button, a, input, textarea, select, .arena-frame, .mode-tabs, .dino-strip, .hall-panel, .modal-backdrop, .modal-card, .rex-widget, .rex-note, .progress-rail, nav, .realm')) {
       return;
     }
     const pt = getCanvasPoint(e.clientX, e.clientY);
@@ -2346,7 +2348,7 @@
   
   window.addEventListener('pointerleave', () => {
     pointer.active = false;
-    if (!rexBtn.classList.contains('stargazing')) rexHead.style.transform = '';
+    if (rexBtn && rexHead && !rexBtn.classList.contains('stargazing')) rexHead.style.transform = '';
   });
   
   /* =======================================================================
@@ -2809,7 +2811,8 @@
   
       const rot = g.baseRot + Math.sin(t * 0.22 + g.phase) * 0.24 + g.rotOffset;
       let a = g.alpha * (0.76 + Math.sin(t * 0.8 + g.phase) * 0.24) + g.energy * 0.26;
-      const gDim = textDimFactor(g.x, g.y, isMobileFrame ? 34 : 28, g.isSection ? 0.05 : 0.10);
+      const typingNow = IS_CONTACT_SKY && document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
+      const gDim = textDimFactor(g.x, g.y, isMobileFrame ? 36 : 28, typingNow ? 0.04 : (g.isSection ? 0.05 : 0.10));
       a *= gDim * (isMobileFrame ? 0.72 : 0.88);
       a = Math.min(a, 0.96);
   
@@ -2905,7 +2908,16 @@
         (STATE.activeRealm === 'literary' && (e.type === 'feather' || e.type === 'section')) ||
         (STATE.activeRealm === 'digital' && (e.type === 'gamepad' || e.type === 'gba'));
   
-      const eDim = isFocusedTypewriter ? 0.96 : textDimFactor(e.x, e.y, isMobileFrame ? 44 : 38, isMobileFrame ? 0.05 : 0.08);
+      let eDim = isFocusedTypewriter ? 0.92 : textDimFactor(e.x, e.y, isMobileFrame ? 44 : 38, isMobileFrame ? 0.05 : 0.08);
+      if (isFocusedTypewriter && isMobileFrame) {
+        const activeInp = document.activeElement;
+        if (activeInp && (activeInp.tagName === 'INPUT' || activeInp.tagName === 'TEXTAREA')) {
+          const ar = activeInp.getBoundingClientRect();
+          if (e.x >= ar.left - 18 && e.x <= ar.right + 18 && e.y >= ar.top - 12 && e.y <= ar.bottom + 12) {
+            eDim = 0.24;
+          }
+        }
+      }
       const mobileIconQuiet = isFocusedTypewriter ? 0.95 : (isMobileFrame ? 0.62 : 0.78);
       const alpha = Math.min((e.gold ? (goldBalanced ? 0.78 : 0.46) : (goldBalanced ? 0.64 : 0.38)) + (matched ? 0.18 : 0) + e.energy * 0.16 + (isFocusedTypewriter ? 0.16 : 0), 0.96) * eDim * mobileIconQuiet * eBhAlpha;
       const stroke = e.gold ? '#ebd08c' : (IS_LITERARY_SKY ? '#d7e5ff' : (IS_DIGITAL_SKY ? '#9fd9e0' : '#c7bef5'));
@@ -3032,7 +3044,7 @@
   
     /* 7. Single Open Golden Book near Research Conservatory (scroll > 0.52, unified physics) */
     const bookReveal = Math.min(Math.max((scrollRatio - 0.52) / 0.14, 0), 1);
-    if (bookReveal > 0.01 && !IS_LITERARY_SKY && !IS_CONTACT_SKY && !IS_DIGITAL_SKY) {
+    if (bookReveal > 0.01 && !IS_LITERARY_SKY && !IS_CONTACT_SKY && !IS_DIGITAL_SKY && !IS_GAME_SKY) {
       const btx = openBook.nx * cw + Math.sin(t * 0.24 + openBook.phase) * 14;
       const bty = openBook.ny * ch + Math.cos(t * 0.20 + openBook.phase) * 12;
       if (pointer.active) {
@@ -3238,7 +3250,7 @@
           ctx.restore();
         }
       }
-    } else if (!IS_CONTACT_SKY) {
+    } else if (!IS_CONTACT_SKY && !IS_GAME_SKY) {
       const pteroReveal = Math.min(Math.max((scrollRatio - 0.22) / 0.14, 0), 1);
       if (!prefersReduced) {
         ptero.progress += dt / ptero.duration;
@@ -3389,7 +3401,7 @@
   /* =======================================================================
      6. AcademicRex CELEBRATION & MARGINALIA NOTES
      ======================================================================= */
-  rexBtn.addEventListener('click', e => {
+  if (rexBtn) rexBtn.addEventListener('click', e => {
     e.stopPropagation();
     if (IS_DIGITAL_SKY) {
       rexBtn.classList.remove('is-driving');
@@ -3467,15 +3479,15 @@
     }, 7000);
   });
   
-  rexNoteClose.addEventListener('click', e => {
+  if (rexNoteClose && rexNote) rexNoteClose.addEventListener('click', e => {
     e.stopPropagation();
     rexNote.classList.remove('open');
-    rexBtn.setAttribute('aria-expanded', 'false');
+    if (rexBtn) rexBtn.setAttribute('aria-expanded', 'false');
   });
   
   document.addEventListener('click', e => {
     if (performance.now() - lastRexNoteOpenAt < 450) return;
-    if (rexNote.classList.contains('open') && !rexNote.contains(e.target) && !rexBtn.contains(e.target) && !e.target.closest('#literary-blackhole, #research-nebula, #res-neb-trigger, #res-volcano-btn, #dig-planet-btn, #dig-rex-ref')) {
+    if (rexNote && rexBtn && rexNote.classList.contains('open') && !rexNote.contains(e.target) && !rexBtn.contains(e.target) && !e.target.closest('#literary-blackhole, #research-nebula, #res-neb-trigger, #res-volcano-btn, #dig-planet-btn, #dig-rex-ref')) {
       rexNote.classList.remove('open');
       rexBtn.setAttribute('aria-expanded', 'false');
     }
@@ -3614,10 +3626,10 @@
         const r = targetEl.getBoundingClientRect();
         const isMob = cw <= 720;
         typewriterFocus.tx = isMob
-          ? Math.min(cw - 44, r.right - 22)
+          ? Math.min(cw - 36, r.right - 16)
           : Math.min(cw - 64, r.right + 58);
         typewriterFocus.ty = isMob
-          ? Math.max(82, Math.min(ch - 120, r.top - 16))
+          ? Math.max(74, Math.min(ch - 230, r.top - 42))
           : Math.max(96, Math.min(ch - 110, r.top + 26));
         typewriterFocus.hasTarget = true;
       }

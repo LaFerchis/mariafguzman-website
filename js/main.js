@@ -293,4 +293,21 @@
     }
   });
 
+
+  /* v57 Subtle Scroll Reveal for Bridge & Archive Realms */
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const revTargets = document.querySelectorAll('#bridge-statement, .archive-realms .realm-row');
+    revTargets.forEach(el => el.classList.add('reveal-pending'));
+    const revIO = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.remove('reveal-pending');
+          en.target.classList.add('reveal-visible');
+          revIO.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.14 });
+    revTargets.forEach(el => revIO.observe(el));
+  }
+
 })();

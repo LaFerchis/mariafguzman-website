@@ -4,25 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Academic Rex Arcade — María F. Guzmán</title>
-  <meta name="description" content="Academic Rex Arcade — Escape the Event Horizon or climb the Nebula with 5 colored academic dinosaurs, inkwell boosts, end-of-run trivia, and a global Top 10 leaderboard." />
+  <meta name="description" content="Academic Rex Arcade — Escape the Event Horizon or climb the Nebula with 5 colored academic dinosaurs, live Mario-Party style preview, inkwell boosts, end-of-run trivia, and a global Top 10 leaderboard." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=55" />
-  <link rel="stylesheet" href="css/research.css?v=55" />
-  <link rel="stylesheet" href="css/game.css?v=55" />
+  <link rel="stylesheet" href="css/styles.css?v=58" />
+  <link rel="stylesheet" href="css/research.css?v=58" />
+  <link rel="stylesheet" href="css/game.css?v=58" />
 </head>
 <body data-sky="game">
+  <!-- Exact same starry twilight sky backdrop & live star canvas as index.html -->
   <div class="sky-backdrop" aria-hidden="true"></div>
+  <canvas id="sky" aria-hidden="true"></canvas>
 
   <!-- Fixed Global Header -->
   <header class="site-header" id="site-header">
     <a href="index.html" class="back-link" data-gcopy="backHome">← Home</a>
 
     <div class="nav-right">
-      <button type="button" class="arcade-music-btn is-on" id="arcade-music-btn" aria-pressed="true" title="Toggle arcade soundtrack">♪ ARCADE</button>
+      <button type="button" class="arcade-music-btn is-on" id="arcade-music-btn" aria-pressed="true" title="Toggle arcade soundtrack & SFX">♪ ARCADE</button>
       <button class="lang-btn" type="button" id="lang-toggle" aria-label="Switch language between English and Spanish">
         <span class="lang-active" id="lang-en">EN</span>
         <span class="lang-divider">|</span>
@@ -41,8 +43,6 @@
       <span class="sm-twinkle sm-tone-gold" style="left:11%;top:48%;width:1.8px;height:1.8px;animation-duration:4.9s;animation-delay:0.6s;"></span>
       <span class="sm-twinkle sm-tone-ivory" style="left:19%;top:67%;width:2.2px;height:2.2px;animation-duration:5.8s;animation-delay:1.8s;"></span>
       <span class="sm-twinkle sm-tone-rose" style="left:9%;top:82%;width:1.6px;height:1.6px;animation-duration:4.5s;animation-delay:2.7s;"></span>
-      <span class="sm-twinkle sm-tone-gold" style="left:27%;top:88%;width:2.4px;height:2.4px;animation-duration:3.9s;animation-delay:0.9s;"></span>
-      <span class="sm-twinkle sm-tone-silver" style="left:34%;top:14%;width:1.5px;height:1.5px;animation-duration:6.1s;animation-delay:1.5s;"></span>
       <span class="sm-twinkle sm-tone-gold" style="left:86%;top:10%;width:2.2px;height:2.2px;animation-duration:4.4s;animation-delay:2.9s;"></span>
       <span class="sm-twinkle sm-tone-ivory" style="left:92%;top:24%;width:1.8px;height:1.8px;animation-duration:5.0s;animation-delay:0.7s;"></span>
       <span class="sm-twinkle sm-tone-rose" style="left:85%;top:63%;width:2.2px;height:2.2px;animation-duration:4.6s;animation-delay:0.3s;"></span>
@@ -93,7 +93,7 @@
       <p class="game-eyebrow" data-gcopy="eyebrow">Interactive Universe · Color Arcade Edition</p>
       <h1 class="game-title" data-gcopy="title">Academic Rex Arcade</h1>
 
-      <!-- Mode Switcher: 01 Event Horizon Escape | 02 Nebula Jump -->
+      <!-- Sleek Mode Switcher Pills -->
       <div class="mode-tabs" role="tablist" aria-label="Game modes">
         <button type="button" class="mode-tab is-active" id="tab-horizon" data-mode="horizon" role="tab" aria-selected="true">
           <span class="mode-num">01</span>
@@ -114,11 +114,11 @@
 
     <section class="arcade-layout">
       <div class="arcade-main">
-        <!-- 5-Dino Squad Selector -->
+        <!-- 5-Dino Squad Selector (open-sky floating pills) -->
         <div class="dino-strip" id="dino-strip" role="radiogroup" aria-label="Choose your dinosaur"></div>
         <p class="dino-ability-bar" id="dino-ability-bar"></p>
 
-        <!-- Playable Canvas Stage -->
+        <!-- Playable Canvas Stage with LIVE Mario-Party-style Preview -->
         <div class="arena-frame" id="arena-frame">
           <canvas id="game-canvas" aria-label="Academic Rex playable game arena"></canvas>
 
@@ -139,31 +139,25 @@
             </div>
           </div>
 
-          <!-- Start Overlay with Clear Instructions -->
-          <div class="arena-overlay is-visible" id="start-overlay">
-            <p class="ov-kicker" id="ov-mode-kicker">Mode 01 · Event Horizon Escape</p>
-            <h2 class="ov-heading" id="ov-start-title" data-gcopy="readyHeading">Ready to play?</h2>
-
-            <div class="ov-guide-grid">
-              <div class="ov-guide-item">
-                <span class="ov-guide-ico is-danger">▲</span>
-                <strong data-gcopy="guideAvoidTitle">Jump / Dodge</strong>
-                <span id="guide-avoid-text">Books, pyramids, volcanoes, Quetzalcóatl, typewriters, CRT &amp; 404.</span>
-              </div>
-              <div class="ov-guide-item">
-                <span class="ov-guide-ico is-gold">✒</span>
-                <strong data-gcopy="guideCollectTitle">Collect (+PTS)</strong>
-                <span data-gcopy="guideCollectDesc">Inkwells (+35 &amp; boost), volutas, feathers &amp; Matilda/Hana charms.</span>
-              </div>
-              <div class="ov-guide-item">
-                <span class="ov-guide-ico is-teal">✦</span>
-                <strong data-gcopy="guideTrickTitle">Mode Trick</strong>
-                <span id="guide-trick-text">Stay near the black hole rim for ×3 points &amp; pass Top 10 banners.</span>
-              </div>
+          <!-- Mario-Party-Style Transparent Start Dock (Live Demo Runs Right Behind It!) -->
+          <div class="arena-overlay is-preview-dock is-visible" id="start-overlay">
+            <div class="mp-preview-pill" id="mp-preview-pill">
+              <span class="mp-dot">●</span>
+              <span id="mp-preview-label">LIVE PREVIEW · MODE 01</span>
             </div>
 
-            <button type="button" class="ov-play-btn" id="btn-start" data-gcopy="startBtn">Play ▸</button>
-            <p class="ov-controls" id="ov-controls-hint">Space / ↑: Jump &amp; Double Jump · ↓: Duck / Slam</p>
+            <div class="mp-bottom-dock">
+              <div class="mp-rules-strip">
+                <span class="mp-rule"><i class="is-danger">▲</i> <span id="guide-avoid-text">Jump books, volcanoes, Quetzalcóatl, CRT &amp; 404</span></span>
+                <span class="mp-rule"><i class="is-gold">✒</i> <span id="guide-collect-text">Inkwells +35 &amp; Matilda/Hana +50</span></span>
+                <span class="mp-rule"><i class="is-teal">✦</i> <span id="guide-trick-text">Black hole rim = ×3 PTS</span></span>
+              </div>
+
+              <div class="mp-start-row">
+                <button type="button" class="ov-play-btn" id="btn-start" data-gcopy="startBtn">Play ▸</button>
+                <span class="ov-controls" id="ov-controls-hint">Space / ↑: Jump &amp; Double Jump · ↓: Duck</span>
+              </div>
+            </div>
           </div>
 
           <!-- Game Over + Bonus Trivia + Leaderboard Submit Overlay -->
@@ -206,14 +200,14 @@
           </div>
         </div>
 
-        <!-- Touch Action Bar (switches automatically to ↻ REMATCH on Game Over!) -->
+        <!-- Touch Action Bar (auto-switches right thumb to ↻ REMATCH on Game Over) -->
         <div class="touch-controls" id="touch-controls">
           <button type="button" class="touch-btn touch-duck" id="touch-left" data-gcopy="touchDuck">↓ Duck / Slam</button>
           <button type="button" class="touch-btn touch-jump" id="touch-right" data-gcopy="touchJump">↑ Jump / Glide</button>
         </div>
       </div>
 
-      <!-- Persistent Top 10 Hall of Fame Panel -->
+      <!-- Persistent Top 10 Hall of Fame (Airy hairline editorial panel) -->
       <aside class="hall-panel" aria-labelledby="hall-title">
         <div class="hall-head">
           <div>
@@ -241,8 +235,9 @@
     </nav>
   </footer>
 
-  <script src="js/audio.js?v=55"></script>
-  <script src="js/supermenu.js?v=55"></script>
-  <script src="js/game.js?v=55"></script>
+  <script src="js/audio.js?v=58"></script>
+  <script src="js/sky.js?v=58"></script>
+  <script src="js/supermenu.js?v=58"></script>
+  <script src="js/game.js?v=58"></script>
 </body>
 </html>

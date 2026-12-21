@@ -975,3 +975,28 @@ body[data-sky="research"] .res-neb-trigger:hover ~ .res-neb-img {
     display: none !important;
   }
 }
+
+/* v57 mobile contact & research layer guards */
+body[data-sky="research"] .site-footer {
+  position: relative;
+  z-index: 8 !important;
+}
+@media (max-width: 720px) {
+  body[data-sky="contact"] .contact-form:focus-within .field-input,
+  body[data-sky="contact"] .contact-form:focus-within .field-textarea {
+    background: rgba(4, 9, 20, 0.72);
+  }
+  body[data-sky="research"] .research-nebula {
+    bottom: 155px !important;
+    height: 205px !important;
+    z-index: 2 !important;
+    pointer-events: none;
+  }
+  body[data-sky="research"] .res-neb-trigger {
+    right: 10%;
+    bottom: 18%;
+    width: 175px;
+    height: 115px;
+    z-index: 3;
+  }
+}

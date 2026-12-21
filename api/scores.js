@@ -4,7 +4,7 @@
 // Storage. Gracefully reports unconfigured if run before connecting Redis.
 // =========================================================================
 
-const VALID_MODES = new Set(['horizon', 'orbital']);
+const VALID_MODES = new Set(['horizon', 'nebula', 'orbital']);
 const VALID_DINOS = new Set(['rex', 'ptero', 'biblio', 'glosa', 'narraptor']);
 const MAX_SCORE = 99999;
 
@@ -101,7 +101,7 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ ok: false, error: 'invalid_score' });
       }
       // Basic anti-cheat sanity check: impossible score per second
-      if (durationMs > 0 && score > Math.max(180, (durationMs / 1000) * 185)) {
+      if (durationMs > 0 && score > Math.max(280, (durationMs / 1000) * 210)) {
         return res.status(400).json({ ok: false, error: 'score_rate_invalid' });
       }
 

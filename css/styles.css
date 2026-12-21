@@ -2474,3 +2474,99 @@ body {
     letter-spacing: 0.14em;
   }
 }
+
+/* v55.1 Index subtle polish: gentle ambient pulse on Explore CTA */
+.hero-cta {
+  text-shadow: 0 0 18px rgba(235, 208, 140, 0.16);
+}
+.hero-cta:hover {
+  text-shadow: 0 0 24px rgba(235, 208, 140, 0.42);
+}
+
+/* =========================================================================
+   v57 INDEX POLISH — Subtle Cosmic Life Without Breaking Editorial Beauty
+   ========================================================================= */
+.scene-hero::before {
+  content: '';
+  position: absolute;
+  left: clamp(12px, 6vw, 90px);
+  bottom: clamp(70px, 10vh, 130px);
+  width: min(620px, 86vw);
+  height: min(320px, 42vh);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 36% 52%, rgba(235, 208, 140, 0.09) 0%, rgba(159, 217, 224, 0.05) 44%, transparent 74%);
+  filter: blur(26px);
+  pointer-events: none;
+  animation: heroAuraDrift 11s ease-in-out infinite alternate;
+  z-index: 0;
+}
+.hero-inner { position: relative; z-index: 1; }
+
+@keyframes heroAuraDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+  100% { transform: translate3d(18px, -10px, 0) scale(1.07); opacity: 1; }
+}
+
+/* Shimmering golden accent hairline under Explore CTA */
+.hero-cta::after {
+  background: linear-gradient(90deg, rgba(188,210,245,0.45), var(--gold), #fff8e6, var(--gold));
+  background-size: 220% 100%;
+  animation: ctaShimmer 5.5s linear infinite;
+}
+@keyframes ctaShimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 220% 50%; }
+}
+
+/* Subtle cinematic scroll reveal on Bridge & Archive rows */
+.scene-bridge .bridge-statement,
+.archive-realms .realm-row {
+  transition: opacity 0.85s var(--ease-editorial), transform 0.85s var(--ease-editorial);
+}
+.reveal-pending {
+  opacity: 0 !important;
+  transform: translateY(24px) !important;
+}
+.reveal-visible {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+/* =========================================================================
+   v58 INDEX COSMIC EDITORIAL FINISHING TOUCHES
+   ========================================================================= */
+.hero-constellation-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  opacity: 0.9;
+}
+.hero-constellation-rule .hcr-star {
+  font-size: 0.68rem;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(235, 208, 140, 0.78);
+  animation: hcrStarTwinkle 3.8s ease-in-out infinite;
+}
+.hero-constellation-rule .hcr-line {
+  display: block;
+  width: clamp(68px, 14vw, 152px);
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold) 0%, rgba(188, 210, 245, 0.42) 65%, transparent 100%);
+  transform-origin: left center;
+  animation: hcrDraw 1.35s var(--ease-editorial) both;
+}
+@keyframes hcrDraw {
+  from { transform: scaleX(0); opacity: 0; }
+  to   { transform: scaleX(1); opacity: 1; }
+}
+@keyframes hcrStarTwinkle {
+  0%, 100% { opacity: 0.72; transform: scale(0.95); }
+  50%      { opacity: 1;    transform: scale(1.16); }
+}
+
+/* Subtle glass halo hover on archive realms */
+.realm-row.is-active .realm-emblem,
+.realm:hover .realm-emblem {
+  filter: drop-shadow(0 0 14px rgba(235, 208, 140, 0.85));
+}
