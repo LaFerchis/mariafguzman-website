@@ -1,26 +1,12 @@
-Carpeta para los recursos visuales de Digital Culture Hub (digital.html).
-Coloca aquí tus archivos con estos nombres exactos (todas las proporciones originales se conservan sin recortar rostros ni elementos importantes):
+Recursos ya incluidos dentro de assets/digital/ en v48:
+- maria-stream-1.jpg, maria-stream-2.jpg, maria-stream-3.jpg (fotos reales de TuMaestra_)
+- vtuber-girl.gif, vtuber-duck.gif (avatares VTuber animados con fondo transparente)
+- hana-face.png, hana-autumn.png, matilda-fly.png (Hana y Matilda volando en el cielo de digital.html)
+- dino-tree.gif (tu arbol de Navidad con dinosaurios animado)
+- social-poster-1.jpg, social-poster-2.jpg (portadas de tus dos videos de @tumaestra_)
 
-=== GAMING & STREAMING ===
-- vtuber-1.png               (Avatar VTuber)
-- vtuber-2.png               (Avatar VTuber alternativo)
-- twitch-clip-1.mp4          (Clip real de Twitch en MP4)
-
-=== ANIME & POP CULTURE — ESCENAS FAVORITAS (Carrusel) ===
-- scene-naruto-sasuke.jpg    (Naruto y Sasuke con sus collares)
-- scene-edward-alphonse.jpg  (Edward y Alphonse de espaldas)
-- scene-edward-flowers.jpg   (La mano de Edward entre las flores)
-- scene-meruem-komugi.jpg    (Meruem y Komugi jugando Gungi — se muestra completa)
-
-=== PERSONAJES FEMENINOS QUE ADMIRO (Cuadrícula) ===
-- char-yoruichi.jpg          (Yoruichi Shihōin — Bleach)
-- char-mirko.jpg             (Mirko / Rumi Usagiyama — My Hero Academia)
-- char-casca.jpg             (Casca — Berserk)
-- char-olivier.jpg           (Olivier Mira Armstrong — Fullmetal Alchemist: Brotherhood)
-- char-soifon.jpg            (Soi Fon — Bleach)
-- char-oscar.jpg             (Oscar François de Jarjayes — The Rose of Versailles)
-- char-san.jpg               (San — Princess Mononoke — se muestra completa)
-
-=== PEQUEÑAS OBSESIONES ===
-- obsession-mudkip.jpg       (Imagen de Mudkip)
-- obsession-dino-tree.jpg    (Fotografía de tu árbol de Navidad con dinosaurios)
+Opcional para reproducir los 2 videos largos de @tumaestra_ directamente en la pagina:
+Coloca tus dos archivos MP4 en esta carpeta con estos nombres exactos:
+- social-video-1.mp4  (Screen_Recording_20261220_204644_Instagram.mp4)
+- social-video-2.mp4  (Screen_Recording_20261220_204855_Instagram.mp4 — nota: GitHub web pide < 25 MB por archivo)
+Si no se suben esos dos MP4, la pagina muestra automaticamente las portadas reales con enlace directo a @tumaestra_.

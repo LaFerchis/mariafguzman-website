@@ -10,16 +10,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=46" />
-  <link rel="stylesheet" href="css/research.css?v=46" />
+  <link rel="stylesheet" href="css/styles.css?v=52" />
+  <link rel="stylesheet" href="css/research.css?v=52" />
 </head>
 <body data-sky="research">
   <!-- Dedicated Dynamic Twilight Backdrop -->
   <div class="sky-backdrop" aria-hidden="true"></div>
-  <!-- Soft multi-toned diffused nebula anchored at the bottom-right -->
-  <div class="research-nebula" aria-hidden="true">
-    <div class="res-neb-img"></div>
+  <!-- Interactive chromatic cosmic nebula anchored at the bottom-right -->
+  <div class="research-nebula" id="research-nebula" data-palette="0">
+    <div class="res-neb-aura" aria-hidden="true"></div>
+    <div class="res-neb-img" aria-hidden="true"></div>
+    <button type="button" class="res-neb-trigger" id="res-neb-trigger" aria-label="Click the nebula to expand and shift its cosmic colors">
+      <span class="res-neb-hint" data-rcopy="nebHint">✦ Bloom</span>
+    </button>
   </div>
+
+  <!-- Synced clickable hotspot over the floating volcano so it never dodges clicks -->
+  <button type="button" class="res-volcano-btn" id="res-volcano-btn" aria-label="Click the volcano to trigger a golden eruption">
+    <span class="res-volcano-hint" aria-hidden="true">✦</span>
+  </button>
 
   <!-- Custom Research Canvas Sky (voluta, monarch, volcano, open book, feather) -->
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -411,6 +420,13 @@
           </div>
         </li>
         <li class="cv-row">
+          <span class="cv-year">2027</span>
+          <div class="cv-entry" data-rcopy="dphAcademicRex">
+            <strong>Academic Rex</strong> — Interactive Website Guide &amp; Playable Mini-Game.
+            <span class="cv-note">Interactive website guide and playable mini-game designed to encourage visitors to explore academic content.</span>
+          </div>
+        </li>
+        <li class="cv-row">
           <span class="cv-year">2025</span>
           <div class="cv-entry" data-rcopy="dph2025">
             <strong>“Autobiografía de una María”</strong> — Audio recording.
@@ -632,9 +648,9 @@
     <span data-rcopy="backToTop">Top</span>
   </button>
 
-  <script src="js/audio.js?v=46"></script>
-  <script src="js/sky.js?v=46"></script>
-  <script src="js/supermenu.js?v=46"></script>
-  <script src="js/research.js?v=46"></script>
+  <script src="js/audio.js?v=52"></script>
+  <script src="js/sky.js?v=52"></script>
+  <script src="js/supermenu.js?v=52"></script>
+  <script src="js/research.js?v=52"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* =========================================================================
-   DIGITAL CULTURE HUB — TuMaestra_
-   Exact definitive ES/EN copy, accessible galleries & AcademicRex hook.
-   Zero invented stats, bios, schedules, or third-party images.
+   DIGITAL CULTURE HUB — TuMaestra_ (v49)
+   Open-sky box-free layout, streamlined Anime & Pop Culture,
+   frameless cutouts & transparent VTuber GIFs, Ringed Planet + Tetris!
    ========================================================================= */
 (() => {
   'use strict';
@@ -14,123 +14,16 @@
   });
   STATE.activeRealm = 'digital';
 
-  const ANIME_SCENES = [
+  const SOCIAL_REELS = [
     {
-      src: 'assets/digital/scene-naruto-sasuke.jpg',
-      work: 'Naruto',
-      alt: {
-        es: 'Escena de Naruto: Naruto y Sasuke con sus collares.',
-        en: 'Scene from Naruto: Naruto and Sasuke with their necklaces.'
-      },
-      pending: {
-        es: 'Naruto y Sasuke con sus collares · Imagen pendiente',
-        en: 'Naruto and Sasuke with their necklaces · Image pending'
-      }
+      gif: 'assets/digital/social-reel-1.gif',
+      caption: { es: 'Clase #3 — ¿Y por qué vemos anime?', en: 'Class #3 — And why do we watch anime?' },
+      alt: { es: 'GIF de TuMaestra_: Mi primer crush — Clase #3 sobre anime.', en: 'TuMaestra_ GIF: My first crush — Class #3 on anime.' }
     },
     {
-      src: 'assets/digital/scene-edward-alphonse.jpg',
-      work: 'Fullmetal Alchemist: Brotherhood',
-      alt: {
-        es: 'Escena de Fullmetal Alchemist: Brotherhood: Edward y Alphonse de espaldas.',
-        en: 'Scene from Fullmetal Alchemist: Brotherhood: Edward and Alphonse from behind.'
-      },
-      pending: {
-        es: 'Edward y Alphonse de espaldas · Imagen pendiente',
-        en: 'Edward and Alphonse from behind · Image pending'
-      }
-    },
-    {
-      src: 'assets/digital/scene-edward-flowers.jpg',
-      work: 'Fullmetal Alchemist: Brotherhood',
-      alt: {
-        es: 'Escena de Fullmetal Alchemist: Brotherhood: la mano de Edward entre las flores.',
-        en: 'Scene from Fullmetal Alchemist: Brotherhood: Edward’s hand among the flowers.'
-      },
-      pending: {
-        es: 'La mano de Edward entre las flores · Imagen pendiente',
-        en: 'Edward’s hand among the flowers · Image pending'
-      }
-    },
-    {
-      src: 'assets/digital/scene-meruem-komugi.jpg',
-      work: 'Hunter × Hunter',
-      alt: {
-        es: 'Escena de Hunter × Hunter: Meruem y Komugi jugando Gungi.',
-        en: 'Scene from Hunter × Hunter: Meruem and Komugi playing Gungi.'
-      },
-      pending: {
-        es: 'Meruem y Komugi jugando Gungi · Imagen pendiente',
-        en: 'Meruem and Komugi playing Gungi · Image pending'
-      }
-    }
-  ];
-
-  const FEMALE_CHARACTERS = [
-    {
-      name: 'Yoruichi Shihōin',
-      work: 'Bleach',
-      src: 'assets/digital/char-yoruichi.jpg',
-      alt: { es: 'Yoruichi Shihōin de Bleach.', en: 'Yoruichi Shihōin from Bleach.' }
-    },
-    {
-      name: 'Mirko (Rumi Usagiyama)',
-      work: 'My Hero Academia',
-      src: 'assets/digital/char-mirko.jpg',
-      alt: { es: 'Mirko (Rumi Usagiyama) de My Hero Academia.', en: 'Mirko (Rumi Usagiyama) from My Hero Academia.' }
-    },
-    {
-      name: 'Casca',
-      work: 'Berserk',
-      src: 'assets/digital/char-casca.jpg',
-      alt: { es: 'Casca de Berserk.', en: 'Casca from Berserk.' }
-    },
-    {
-      name: 'Olivier Mira Armstrong',
-      work: 'Fullmetal Alchemist: Brotherhood',
-      src: 'assets/digital/char-olivier.jpg',
-      alt: { es: 'Olivier Mira Armstrong de Fullmetal Alchemist: Brotherhood.', en: 'Olivier Mira Armstrong from Fullmetal Alchemist: Brotherhood.' }
-    },
-    {
-      name: 'Soi Fon',
-      work: 'Bleach',
-      src: 'assets/digital/char-soifon.jpg',
-      alt: { es: 'Soi Fon de Bleach.', en: 'Soi Fon from Bleach.' }
-    },
-    {
-      name: 'Oscar François de Jarjayes',
-      work: 'The Rose of Versailles',
-      src: 'assets/digital/char-oscar.jpg',
-      alt: { es: 'Oscar François de Jarjayes de The Rose of Versailles.', en: 'Oscar François de Jarjayes from The Rose of Versailles.' }
-    },
-    {
-      name: 'San',
-      work: 'Princess Mononoke',
-      src: 'assets/digital/char-san.jpg',
-      alt: { es: 'San de Princess Mononoke.', en: 'San from Princess Mononoke.' }
-    }
-  ];
-
-  const STREAM_MEDIA = [
-    {
-      kind: 'image',
-      src: 'assets/digital/vtuber-1.png',
-      alt: { es: 'Avatar VTuber de TuMaestra_.', en: 'VTuber avatar of TuMaestra_.' },
-      caption: { es: 'Avatar VTuber', en: 'VTuber Avatar' },
-      pending: { es: 'VTuber · Imagen pendiente', en: 'VTuber · Image pending' }
-    },
-    {
-      kind: 'image',
-      src: 'assets/digital/vtuber-2.png',
-      alt: { es: 'Avatar VTuber alternativo de TuMaestra_.', en: 'Alternate VTuber avatar of TuMaestra_.' },
-      caption: { es: 'Avatar VTuber', en: 'VTuber Avatar' },
-      pending: { es: 'VTuber · Imagen pendiente', en: 'VTuber · Image pending' }
-    },
-    {
-      kind: 'video',
-      src: 'assets/digital/twitch-clip-1.mp4',
-      alt: { es: 'Clip de transmisión en Twitch de TuMaestra_.', en: 'Twitch stream clip from TuMaestra_.' },
-      caption: { es: 'Clip de Twitch', en: 'Twitch Clip' },
-      pending: { es: 'Clip de Twitch · Video pendiente', en: 'Twitch Clip · Video pending' }
+      gif: 'assets/digital/social-reel-2.gif',
+      caption: { es: 'Mi primer Ditto · @tumaestra_', en: 'My first Ditto · @tumaestra_' },
+      alt: { es: 'GIF de TuMaestra_ mostrando su peluche de Ditto.', en: 'TuMaestra_ GIF revealing her Ditto plushie.' }
     }
   ];
 
@@ -184,43 +77,42 @@
       secGaming: 'Gaming & Streaming',
       gamingP1: 'I have always loved playing video games, long before I started streaming on Twitch. I currently stream Overwatch, Fortnite, ARC Raiders, and Age of Empires, although my streams often go far beyond the games themselves.',
       gamingP2: 'Between matches, conversations about anime, personal stories, and everyday experiences, streaming has become a space where I enjoy both playing and spending time with the people who join me. I also occasionally use different VTuber avatars, which I change over time, ranging from anime characters to a duck.',
+      gamingP3: 'Hana and her daughter Matilda are also part of the stream and are well known by my followers—I started streaming with them, and they still make regular appearances on stream.',
       twitchCta: 'Twitch (@tumaestra_) ↗',
+      vtuberLabel: 'TuMaestra_ · VTuber Avatars',
+      vtuberCap1: 'TuMaestra_ · Anime Avatar',
+      vtuberCap2: 'TuMaestra_ · Duck Avatar',
       secAnime: 'Anime & Pop Culture',
       animeP1: 'I grew up watching Inuyasha, Rurouni Kenshin, Ranma ½, Beyblade, Pokémon, and Digimon. Over the years, my interest in anime expanded across different genres and storytelling traditions, from shōnen and shōjo to seinen and josei. I keep up with new anime seasons and always try to find time to enjoy at least one episode. I also love manga, webtoons, and Korean, Japanese, and Chinese dramas.',
-      animeP2: 'Fullmetal Alchemist: Brotherhood and Hunter × Hunter hold a special place among my favorites, particularly the Chimera Ant arc of the latter. I also enjoy series such as Naruto, whose protagonist is my favorite anime character, Frieren, Bleach, Code Geass, Vinland Saga, Attack on Titan, and many others.',
+      animeP2: 'Within these stories, I am particularly drawn to female characters with their own convictions, independence, and complexity—such as San (<em>Princess Mononoke</em>), Olivier Mira Armstrong (<em>Fullmetal Alchemist: Brotherhood</em>), Casca (<em>Berserk</em>), and Mirko (<em>My Hero Academia</em>)—who stand out for their strength, autonomy, and meaningful role in the narrative.',
       animeP3: 'My interests also extend to toys, collectibles, and other forms of animation. I am interested in how these cultural expressions continue to be part of our adult lives, our memories, and the communities we build around them.',
-      scenesLabel: 'Favorite Scenes',
-      prevSceneAria: 'Previous scene',
-      nextSceneAria: 'Next scene',
-      subFemaleChars: 'Female Characters I Admire',
-      femaleCharsIntro: 'I also admire female characters who have their own convictions, independence, and the determination to act according to what they believe is right. I am particularly drawn to those who stand out for their strength, intelligence, or autonomy, but also for the complexity of their stories and the roles they play within them. I value portrayals in which women have meaningful character development and play an important part in the narrative.',
-      charPending: 'Image pending',
       subObsessions: 'Little Obsessions',
       mudkipTitle: 'Mudkip',
       mudkipText: 'My favorite Pokémon is Mudkip. It was the first Pokémon I chose in Pokémon Sapphire, and I named it Zuli because of its blue color. Even today, my friends know that a Mudkip plushie is always a welcome gift.',
-      mudkipPending: 'Mudkip · Image pending',
       dinoTitle: 'Dinosaurs',
       dinoText: 'Dinosaurs have fascinated me for as long as I can remember. It is an interest I have never outgrown, and one that continues to appear in my collections, decorations, and small personal projects.',
-      dinoPending: 'Dinosaur Christmas tree · Photo pending',
-      rexRefBtn: 'Say hello to Academic Rex →',
+      rexRefBtn: 'Race with Academic Rex →',
       secCommunity: 'TuMaestra & Community',
       commP1: 'The name TuMaestra grew out of my experience as a teacher and a curiosity for learning that has always stayed with me. Over time, I discovered that I enjoyed sharing what I knew just as much as continuing to learn from others.',
       commP2: 'That same curiosity shapes the content I share today. On Instagram and TikTok, I combine moments from my streams, humor, references to Mexican and Latin American culture, video games, anime, and educational content. I am particularly interested in opening conversations about representations of gender and race in popular culture and about who is able to find a place within gaming communities.',
       commP3: 'Through Twitch and Discord, I have built a community with whom I share much more than gaming sessions. We talk about anime, work, studies, personal experiences, and whatever else comes up. I value having a space where we can speak openly and comfortably, regardless of our different backgrounds or stages of life.',
+      watchIg: 'Watch on @tumaestra_ ↗',
       secProjects: 'Digital Projects',
       researchBridge: 'For my complete academic trajectory, visit <a href="research.html">Research Conservatory</a>.',
       secExperiments: 'Digital Experiments',
       expSiteTitle: 'This Website',
-      expSiteBody: 'This website is also one of my digital projects. I conceived, designed, and coded it using HTML, CSS, and JavaScript, bringing together different aspects of my work in a bilingual space that continues to evolve.',
+      expSiteBody: 'Self-designed and developed with AI-assisted coding, featuring academic research, creative writing, and digital projects.',
       expRexStatus: 'Coming Soon',
       expRexTitle: 'Academic Rex',
-      expRexBody: 'An interactive experiment currently in development.',
+      expRexBody: 'Interactive website guide and playable mini-game designed to encourage visitors to explore academic content.',
+      planetHint: '✦ Play Arcade Planet',
+      vtuberCredits: 'VTuber models: 松酒 · <a href="https://x.com/7Apoi_ovo" target="_blank" rel="noopener noreferrer">7Apoi (@7Apoi_ovo)</a> · <a href="https://x.com/Err_gugu" target="_blank" rel="noopener noreferrer">Erara_艾拉拉 (@Err_gugu)</a> · <a href="https://nizima.com/Item/DetailItem/50505" target="_blank" rel="noopener noreferrer">でで* (@dedekome)</a>',
       footerCredit: '© 2027 TuMaestra_ · Digital Culture Hub',
       footerContact: 'Contact',
       rexNotes: [
-        'Welcome to TuMaestra_’s Digital Culture Hub—where video games, anime, and dinosaurs live together.',
+        'Vroooom! Hop on—Academic Rex is cruising across the Digital Culture Hub!',
         'Play Brown. Play Loud.',
-        'Academic Rex is an interactive experiment in development—coming soon!'
+        'Look up! Hana, Matilda, and a little golden Mudkip are floating across the stream sky!'
       ]
     },
     es: {
@@ -239,43 +131,42 @@
       secGaming: 'Gaming & Streaming',
       gamingP1: 'Siempre me ha encantado jugar videojuegos, mucho antes de comenzar a transmitir en Twitch. Actualmente comparto partidas de Overwatch, Fortnite, ARC Raiders y Age of Empires, aunque mis transmisiones suelen ir mucho más allá del juego.',
       gamingP2: 'Entre partidas, conversaciones sobre anime, historias personales y experiencias cotidianas, el stream se ha convertido en un espacio donde disfruto tanto jugar como pasar tiempo con quienes me acompañan. En ocasiones también utilizo distintos avatares VTuber, que cambio con el tiempo, desde personajes de anime hasta un pato.',
+      gamingP3: 'Hana y su hija Matilda también forman parte del stream y son bien conocidas por mis seguidores; con ellas inicié mis transmisiones y aún siguen apareciendo en vivo.',
       twitchCta: 'Twitch (@tumaestra_) ↗',
+      vtuberLabel: 'TuMaestra_ · Avatares VTuber',
+      vtuberCap1: 'TuMaestra_ · Avatar Anime',
+      vtuberCap2: 'TuMaestra_ · Avatar Pato',
       secAnime: 'Anime & Pop Culture',
       animeP1: 'Crecí viendo Inuyasha, Rurouni Kenshin, Ranma ½, Beyblade, Pokémon y Digimon. Con los años, mi interés por el anime se extendió a distintos géneros y formas de narrar, desde el shōnen y el shōjo hasta el seinen y el josei. Actualmente sigo las nuevas temporadas y siempre intento encontrar un momento para disfrutar al menos un episodio. También me gustan el manga, los webtoons y los dramas coreanos, japoneses y chinos.',
-      animeP2: 'Fullmetal Alchemist: Brotherhood y Hunter × Hunter ocupan un lugar especial entre mis favoritos, particularmente el arco de las Hormigas Quimera de este último. También disfruto historias como Naruto, cuyo protagonista es mi personaje favorito del anime, Frieren, Bleach, Code Geass, Vinland Saga, Attack on Titan y muchas otras.',
+      animeP2: 'Dentro de estas historias admiro especialmente a personajes femeninos con convicciones propias, independencia y complejidad —como San (<em>Princess Mononoke</em>), Olivier Mira Armstrong (<em>Fullmetal Alchemist: Brotherhood</em>), Casca (<em>Berserk</em>) y Mirko (<em>My Hero Academia</em>)—, que destacan por su fortaleza, autonomía y el papel relevante que desempeñan en la narración.',
       animeP3: 'Mis intereses también se extienden a los juguetes, los coleccionables y otras formas de animación. Me interesa cómo estas expresiones continúan formando parte de nuestras vidas adultas, de nuestros recuerdos y de las comunidades que construimos alrededor de ellas.',
-      scenesLabel: 'Escenas favoritas',
-      prevSceneAria: 'Escena anterior',
-      nextSceneAria: 'Escena siguiente',
-      subFemaleChars: 'Personajes femeninos que admiro',
-      femaleCharsIntro: 'También admiro a los personajes femeninos que tienen convicciones propias, independencia y la determinación de actuar conforme a lo que consideran correcto. Me gustan especialmente aquellos que destacan por su fortaleza, inteligencia o autonomía, pero también por la complejidad de sus historias y el lugar que ocupan dentro de ellas. Valoro las representaciones en las que las mujeres tienen un desarrollo propio y desempeñan un papel importante en la narración.',
-      charPending: 'Imagen pendiente',
       subObsessions: 'Pequeñas obsesiones',
       mudkipTitle: 'Mudkip',
       mudkipText: 'Mi Pokémon favorito es Mudkip. Fue el primero que elegí en Pokémon Zafiro y lo llamé Zuli, por su color azul. Hasta el día de hoy, mis amigos saben que siempre pueden regalarme un peluche de Mudkip.',
-      mudkipPending: 'Mudkip · Imagen pendiente',
       dinoTitle: 'Dinosaurios',
       dinoText: 'Los dinosaurios me fascinan desde que tengo memoria. Es un interés que nunca he dejado atrás y que continúa apareciendo en mis colecciones, decoraciones y pequeños proyectos personales.',
-      dinoPending: 'Árbol de Navidad con dinosaurios · Foto pendiente',
-      rexRefBtn: 'Saludar a Academic Rex →',
+      rexRefBtn: 'Dar una vuelta con Academic Rex →',
       secCommunity: 'TuMaestra & Community',
       commP1: 'El nombre TuMaestra nació de mi experiencia como docente y de una curiosidad por aprender que siempre me ha acompañado. Con el tiempo descubrí que disfrutaba tanto compartir mis conocimientos como seguir aprendiendo de otras personas.',
       commP2: 'Esa misma curiosidad forma parte del contenido que comparto actualmente. En Instagram y TikTok combino momentos de mis transmisiones, humor, referencias a la cultura mexicana y latinoamericana, videojuegos, anime y contenido de divulgación. Me interesa especialmente abrir conversaciones sobre las representaciones de género y raza en la cultura popular y sobre quiénes encuentran espacio dentro de las comunidades de videojuegos.',
       commP3: 'En Twitch y Discord he construido una comunidad con la que comparto mucho más que partidas. Hablamos de anime, trabajo, estudios, experiencias personales y cualquier tema que surja. Me gusta que sea un espacio donde podamos conversar con confianza, sin importar nuestras distintas trayectorias o etapas de vida.',
+      watchIg: 'Ver en @tumaestra_ ↗',
       secProjects: 'Digital Projects',
       researchBridge: 'Para consultar mi trayectoria académica completa, visita <a href="research.html">Research Conservatory</a>.',
       secExperiments: 'Digital Experiments',
       expSiteTitle: 'This Website',
-      expSiteBody: 'Este sitio web es también uno de mis proyectos digitales. Lo concebí, diseñé y programé utilizando HTML, CSS y JavaScript, reuniendo mis distintas facetas en un espacio bilingüe que continúa evolucionando.',
+      expSiteBody: 'Diseñado y desarrollado por mí con programación asistida por IA, reuniendo investigación académica, escritura creativa y proyectos digitales.',
       expRexStatus: 'Próximamente',
       expRexTitle: 'Academic Rex',
-      expRexBody: 'Un experimento interactivo en desarrollo.',
+      expRexBody: 'Guía interactiva del sitio web y mini-juego jugable diseñado para animar a los visitantes a explorar el contenido académico.',
+      planetHint: '✦ Activar Planeta Arcade',
+      vtuberCredits: 'Modelos VTuber: 松酒 · <a href="https://x.com/7Apoi_ovo" target="_blank" rel="noopener noreferrer">7Apoi (@7Apoi_ovo)</a> · <a href="https://x.com/Err_gugu" target="_blank" rel="noopener noreferrer">Erara_艾拉拉 (@Err_gugu)</a> · <a href="https://nizima.com/Item/DetailItem/50505" target="_blank" rel="noopener noreferrer">でで* (@dedekome)</a>',
       footerCredit: '© 2027 TuMaestra_ · Digital Culture Hub',
       footerContact: 'Contacto',
       rexNotes: [
-        'Bienvenido al Digital Culture Hub de TuMaestra_, donde conviven videojuegos, anime y dinosaurios.',
+        '¡Brrruuum! ¡Súbete que Academic Rex sale a dar una vuelta por el Digital Culture Hub!',
         'Play Brown. Play Loud.',
-        'Academic Rex es un experimento interactivo en desarrollo. ¡Próximamente!'
+        '¡Mira arriba! Hana, Matilda y un Mudkip dorado están flotando por el cielo del stream.'
       ]
     }
   };
@@ -291,122 +182,37 @@
     try { localStorage.setItem('mfg_lang', lang); } catch {}
   }
 
-  // Wire clean fallback if an asset has not been provided yet
-  function attachMediaFallback(frame, pendingLabel) {
-    const media = frame.querySelector('img, video');
-    if (!media) return;
-    const onMissing = () => {
-      media.remove();
-      frame.classList.add('is-pending');
-      const span = document.createElement('span');
-      span.className = 'dig-media-placeholder';
-      span.textContent = pendingLabel;
-      frame.appendChild(span);
-    };
-    media.addEventListener('error', onMissing, { once: true });
-    if (media.tagName === 'VIDEO') {
-      const srcEl = media.querySelector('source');
-      if (srcEl) srcEl.addEventListener('error', onMissing, { once: true });
-    }
-  }
-
-  function renderStreamMedia(lang) {
-    const wrap = document.getElementById('dig-stream-media');
-    if (!wrap) return;
-    wrap.innerHTML = '';
-    STREAM_MEDIA.forEach(item => {
-      const card = document.createElement('figure');
-      card.className = 'dig-media-card';
-      const frame = document.createElement('div');
-      frame.className = 'dig-media-frame';
-
-      if (item.kind === 'video') {
-        frame.innerHTML = `<video controls playsinline preload="metadata" aria-label="${item.alt[lang]}"><source src="${item.src}" type="video/mp4" /></video>`;
-      } else {
-        frame.innerHTML = `<img src="${item.src}" alt="${item.alt[lang]}" loading="lazy" />`;
-      }
-      attachMediaFallback(frame, item.pending[lang]);
-
-      const cap = document.createElement('figcaption');
-      cap.className = 'dig-media-caption';
-      cap.textContent = item.caption[lang];
-      card.appendChild(frame);
-      card.appendChild(cap);
-      wrap.appendChild(card);
-    });
-  }
-
-  function renderScenes(lang) {
-    const track = document.getElementById('dig-scenes-track');
-    if (!track) return;
-    track.innerHTML = '';
-    ANIME_SCENES.forEach(sc => {
-      const fig = document.createElement('figure');
-      fig.className = 'dig-scene-slide';
-      const frame = document.createElement('div');
-      frame.className = 'dig-scene-frame';
-      frame.innerHTML = `<img src="${sc.src}" alt="${sc.alt[lang]}" loading="lazy" />`;
-      attachMediaFallback(frame, sc.pending[lang]);
-
-      const cap = document.createElement('figcaption');
-      cap.className = 'dig-scene-title';
-      cap.textContent = sc.work;
-      fig.appendChild(frame);
-      fig.appendChild(cap);
-      track.appendChild(fig);
-    });
-  }
-
-  function renderCharacters(lang) {
-    const grid = document.getElementById('dig-chars-grid');
+  function renderSocialReels(lang) {
+    const grid = document.getElementById('dig-reels-grid');
     if (!grid) return;
-    grid.innerHTML = '';
-    FEMALE_CHARACTERS.forEach(ch => {
-      const fig = document.createElement('figure');
-      fig.className = 'dig-char-card';
-      const frame = document.createElement('div');
-      frame.className = 'dig-char-frame';
-      frame.innerHTML = `<img src="${ch.src}" alt="${ch.alt[lang]}" loading="lazy" />`;
-      attachMediaFallback(frame, `${ch.name} · ${DCOPY[lang].charPending}`);
-
-      const cap = document.createElement('figcaption');
-      cap.className = 'dig-char-info';
-      cap.innerHTML = `<div class="dig-char-name">${ch.name}</div><div class="dig-char-work">${ch.work}</div>`;
-      fig.appendChild(frame);
-      fig.appendChild(cap);
-      grid.appendChild(fig);
-    });
-  }
-
-  function renderObsessionImages(lang) {
-    const slots = [
-      { id: 'obs-mudkip-frame', src: 'assets/digital/obsession-mudkip.jpg', alt: lang === 'es' ? 'Mudkip, Pokémon favorito.' : 'Mudkip, favorite Pokémon.', pending: DCOPY[lang].mudkipPending },
-      { id: 'obs-dino-frame', src: 'assets/digital/obsession-dino-tree.jpg', alt: lang === 'es' ? 'Árbol de Navidad decorado con dinosaurios.' : 'Christmas tree decorated with dinosaurs.', pending: DCOPY[lang].dinoPending }
-    ];
-    slots.forEach(s => {
-      const frame = document.getElementById(s.id);
-      if (!frame) return;
-      frame.className = 'dig-media-frame';
-      frame.innerHTML = `<img src="${s.src}" alt="${s.alt}" loading="lazy" />`;
-      attachMediaFallback(frame, s.pending);
-    });
-  }
-
-  function renderProjects(lang) {
-    const grid = document.getElementById('dig-projects-grid');
-    if (!grid) return;
-    grid.innerHTML = PROJECTS.map(p => `
-      <article class="dig-project-card">
-        <div class="dig-project-head">
-          <h3 class="dig-project-name">${p.name}</h3>
-          <span class="dig-project-year">${p.year}</span>
+    grid.innerHTML = SOCIAL_REELS.map(item => `
+      <figure class="dig-reel-card">
+        <div class="dig-reel-frame">
+          <a href="https://www.instagram.com/tumaestra_" target="_blank" rel="noopener noreferrer" class="dig-reel-fallback">
+            <img src="${item.gif}" alt="${item.alt[lang]}" loading="lazy" />
+            <span class="dig-reel-badge">${DCOPY[lang].watchIg}</span>
+          </a>
         </div>
-        <p class="dig-project-desc">${p[lang]}</p>
-      </article>
+        <figcaption class="dig-reel-caption">${item.caption[lang]}</figcaption>
+      </figure>
     `).join('');
   }
 
-  const HTML_KEYS = new Set(['researchBridge']);
+  function renderProjects(lang) {
+    const list = document.getElementById('dig-projects-list');
+    if (!list) return;
+    list.innerHTML = PROJECTS.map(p => `
+      <li class="dig-project-row">
+        <span class="dig-project-year">${p.year}</span>
+        <div>
+          <h3 class="dig-project-name">${p.name}</h3>
+          <p class="dig-project-desc">${p[lang]}</p>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  const HTML_KEYS = new Set(['animeP2', 'researchBridge', 'vtuberCredits']);
 
   function renderLang(lang) {
     STATE.currentLang = lang;
@@ -421,15 +227,7 @@
       }
     });
 
-    const prevBtn = document.getElementById('scenes-prev');
-    const nextBtn = document.getElementById('scenes-next');
-    if (prevBtn) prevBtn.setAttribute('aria-label', DCOPY[lang].prevSceneAria);
-    if (nextBtn) nextBtn.setAttribute('aria-label', DCOPY[lang].nextSceneAria);
-
-    renderStreamMedia(lang);
-    renderScenes(lang);
-    renderCharacters(lang);
-    renderObsessionImages(lang);
+    renderSocialReels(lang);
     renderProjects(lang);
 
     const enEl = document.getElementById('lang-en');
@@ -455,31 +253,27 @@
     });
   }
 
-  // Accessible horizontal carousel controls (buttons + keyboard arrows)
-  const scenesTrack = document.getElementById('dig-scenes-track');
-  const prevSceneBtn = document.getElementById('scenes-prev');
-  const nextSceneBtn = document.getElementById('scenes-next');
-  function stepCarousel(dir) {
-    if (!scenesTrack) return;
-    const slide = scenesTrack.querySelector('.dig-scene-slide');
-    const step = slide ? slide.getBoundingClientRect().width + 20 : 320;
-    scenesTrack.scrollBy({ left: dir * step, behavior: 'smooth' });
-  }
-  if (prevSceneBtn) prevSceneBtn.addEventListener('click', () => stepCarousel(-1));
-  if (nextSceneBtn) nextSceneBtn.addEventListener('click', () => stepCarousel(1));
-  if (scenesTrack) {
-    scenesTrack.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); stepCarousel(1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); stepCarousel(-1); }
-    });
-  }
-
-  // Discreet AcademicRex reference button in Little Obsessions -> triggers existing Rex
   const rexRef = document.getElementById('dig-rex-ref');
   if (rexRef) {
     rexRef.addEventListener('click', () => {
       const rexBtn = document.getElementById('rex-btn');
       if (rexBtn) rexBtn.click();
+    });
+  }
+
+  // Interactive Ringed Planet button
+  const planetBtn = document.getElementById('dig-planet-btn');
+  if (planetBtn) {
+    planetBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      planetBtn.classList.remove('is-pulsing');
+      void planetBtn.offsetWidth;
+      planetBtn.classList.add('is-pulsing');
+      setTimeout(() => planetBtn.classList.remove('is-pulsing'), 1750);
+      const r = planetBtn.getBoundingClientRect();
+      if (window.SITE_SKY && window.SITE_SKY.triggerDigitalArcadePulse) {
+        window.SITE_SKY.triggerDigitalArcadePulse(r.left + r.width * 0.5, r.top + r.height * 0.5);
+      }
     });
   }
 
@@ -517,7 +311,6 @@
     window.SITE_SKY.start();
   }
 
-  // Subtle 1px scroll progress bar at top of viewport
   let progBar = document.getElementById('scroll-progress-bar');
   if (!progBar) {
     progBar = document.createElement('div');

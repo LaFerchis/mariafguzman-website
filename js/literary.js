@@ -80,6 +80,7 @@
       other3Body: 'Through poetry, autoethnographic fiction, and experimental writing, I explore the relationships between memory, territory, and different forms of existence. My projects draw on family histories and oral narratives, experiences of resistance, and questions of gender, race, and justice, engaging with Indigenous and multispecies perspectives that open up ways of thinking about coexistence beyond the boundaries of the human.',
       footerContact: 'Contact',
       bhHint: '✦ Pull',
+      artCredit: 'Arcángel artwork (Laia & wings): Yeye',
       footerCredit: '© 2027 S. Samuels · Conceived, designed &amp; handcrafted by the author',
       rexPanicNotes: [
         'Heeelp! The black hole is pulling me in! Hold onto my little wings!',
@@ -155,6 +156,7 @@
       other3Body: 'A través de la poesía, la ficción autoetnográfica y la escritura experimental, exploro las relaciones entre memoria, territorio y distintas formas de existencia. Mis proyectos recuperan historias familiares y orales, experiencias de resistencia y cuestiones de género, raza y justicia, en diálogo con perspectivas indígenas y multiespecie que permiten pensar la convivencia más allá de los límites de lo humano.',
       footerContact: 'Contacto',
       bhHint: '✦ Tocar',
+      artCredit: 'Ilustración de Arcángel (Laia y las alas): Yeye',
       footerCredit: '© 2027 S. Samuels · Concebido, diseñado y tejido a mano por la autora',
       rexPanicNotes: [
         '¡Ayudaaa! ¡Me está jalando el hoyo negro! ¡Agárrenme las alitas!',

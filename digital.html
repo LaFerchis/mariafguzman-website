@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Digital Culture Hub — TuMaestra_</title>
-  <meta name="description" content="Digital Culture Hub — TuMaestra_: Gaming, Animation & Digital Culture, Play Brown. Play Loud., Twitch streaming, anime, and digital projects." />
+  <meta name="description" content="Digital Culture Hub — TuMaestra_: Gaming, Animation & Digital Culture, Play Brown. Play Loud., Twitch streaming, VTubers, Hana & Matilda, and digital projects." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=46" />
-  <link rel="stylesheet" href="css/research.css?v=46" />
-  <link rel="stylesheet" href="css/digital.css?v=46" />
+  <link rel="stylesheet" href="css/styles.css?v=52" />
+  <link rel="stylesheet" href="css/research.css?v=52" />
+  <link rel="stylesheet" href="css/digital.css?v=52" />
 </head>
-<body data-sky="digital">
+<body data-sky="digital" data-arcade="0">
   <div class="sky-backdrop" aria-hidden="true"></div>
   <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -98,21 +98,28 @@
   </div>
 
   <main class="research-shell digital-shell" id="top">
-    <!-- 1. ENCABEZADO -->
+    <!-- 1. ENCABEZADO (Frameless cutout portrait of TuMaestra_ resting on hairline) -->
     <section class="dig-hero">
-      <h1 class="dig-title" data-dcopy="title">Digital Culture Hub</h1>
-      <p class="dig-tagline" data-dcopy="tagline">TuMaestra_ · Gaming, Animation &amp; Digital Culture</p>
-      <p class="dig-lead" data-dcopy="lead">Video games, anime, and digital culture have been part of my life since the nights I spent watching Inuyasha and Samurai X during elementary and middle school. I also grew up playing PlayStation and Nintendo, especially Pokémon and The Legend of Zelda. Over time, these interests have become spaces for creating, learning, and sharing with others. Through my livestreams, online content, and digital projects, I continue exploring new ways to play, imagine, and build communities.</p>
+      <div class="dig-hero-grid">
+        <div class="dig-hero-text">
+          <h1 class="dig-title" data-dcopy="title">Digital Culture Hub</h1>
+          <p class="dig-tagline" data-dcopy="tagline">TuMaestra_ · Gaming, Animation &amp; Digital Culture</p>
+          <p class="dig-lead" data-dcopy="lead">Video games, anime, and digital culture have been part of my life since the nights I spent watching Inuyasha and Samurai X during elementary and middle school. I also grew up playing PlayStation and Nintendo, especially Pokémon and The Legend of Zelda. Over time, these interests have become spaces for creating, learning, and sharing with others. Through my livestreams, online content, and digital projects, I continue exploring new ways to play, imagine, and build communities.</p>
+        </div>
+        <figure class="dig-hero-cutout">
+          <img src="assets/digital/maria-stream-1.png" alt="TuMaestra_ with headset and microphone" />
+        </figure>
+      </div>
     </section>
 
-    <!-- 2. PLAY BROWN. PLAY LOUD. (Featured visually immediately after the header) -->
+    <!-- 2. PLAY BROWN. PLAY LOUD. -->
     <section class="dig-manifesto" aria-labelledby="play-brown-heading">
       <h2 class="dig-manifesto-title" id="play-brown-heading" data-dcopy="manifestoTitle">Play Brown. Play Loud.</h2>
       <div class="dig-manifesto-rule" aria-hidden="true"></div>
       <p class="dig-manifesto-body" data-dcopy="manifestoBody">Play Brown, Play Loud comes from my belief that equity must also exist within video games, the communities surrounding them, and the spaces where we share our experiences as players and content creators. I want women and racialized people to be able to participate, express themselves, and find representations that reflect the diversity of their experiences.</p>
     </section>
 
-    <!-- 10. INTERNAL NAVIGATION (Exact 5 items) -->
+    <!-- INTERNAL NAVIGATION (Exact 5 items) -->
     <nav class="res-subnav dig-subnav" aria-label="Digital Culture Hub navigation">
       <a href="#gaming-streaming" class="is-current" data-dcopy="navGaming">Gaming &amp; Streaming</a>
       <a href="#anime-pop-culture" data-dcopy="navAnime">Anime &amp; Pop Culture</a>
@@ -121,79 +128,88 @@
       <a href="#digital-experiments" data-dcopy="navExperiments">Digital Experiments</a>
     </nav>
 
-    <!-- 3. GAMING & STREAMING -->
+    <!-- 3. GAMING & STREAMING (Frameless Transparent VTuber GIFs on luminous hairline) -->
     <section class="res-section" id="gaming-streaming">
       <h2 class="sec-heading dig-section-heading" data-dcopy="secGaming">Gaming &amp; Streaming</h2>
       <div class="about-prose dig-prose">
         <p data-dcopy="gamingP1">I have always loved playing video games, long before I started streaming on Twitch. I currently stream Overwatch, Fortnite, ARC Raiders, and Age of Empires, although my streams often go far beyond the games themselves.</p>
         <p data-dcopy="gamingP2">Between matches, conversations about anime, personal stories, and everyday experiences, streaming has become a space where I enjoy both playing and spending time with the people who join me. I also occasionally use different VTuber avatars, which I change over time, ranging from anime characters to a duck.</p>
+        <p data-dcopy="gamingP3">Hana and her daughter Matilda are also part of the stream and are well known by my followers—I started streaming with them, and they still make regular appearances on stream.</p>
       </div>
 
       <div class="dig-link-row">
         <a href="https://www.twitch.tv/tumaestra_" target="_blank" rel="noopener noreferrer" class="dig-btn dig-btn-primary" data-dcopy="twitchCta">Twitch (@tumaestra_) ↗</a>
       </div>
 
-      <!-- Real VTuber avatars & Twitch clips shelf (populated with author-provided files only) -->
-      <div class="dig-stream-media" id="dig-stream-media"></div>
+      <!-- Frameless Transparent Animated VTuber GIFs resting on a luminous hairline -->
+      <div class="dig-vtuber-stage">
+        <span class="dig-vtuber-label" data-dcopy="vtuberLabel">TuMaestra_ · VTuber Avatars</span>
+        <div class="dig-vtuber-pair">
+          <figure class="dig-vtuber-figure">
+            <div class="dig-vtuber-pedestal">
+              <img src="assets/digital/vtuber-girl.gif" alt="TuMaestra_ anime VTuber avatar waving" class="dig-vtuber-gif" loading="lazy" />
+            </div>
+            <figcaption class="dig-vtuber-caption" data-dcopy="vtuberCap1">TuMaestra_ · Anime Avatar</figcaption>
+          </figure>
+          <figure class="dig-vtuber-figure">
+            <div class="dig-vtuber-pedestal">
+              <img src="assets/digital/vtuber-duck.gif" alt="TuMaestra_ duck VTuber avatar" class="dig-vtuber-gif" loading="lazy" />
+            </div>
+            <figcaption class="dig-vtuber-caption" data-dcopy="vtuberCap2">TuMaestra_ · Duck Avatar</figcaption>
+          </figure>
+        </div>
+      </div>
     </section>
 
-    <!-- 4. ANIME & POP CULTURE (+ Subsections 5 & 6) -->
+    <!-- 4. ANIME & POP CULTURE (Streamlined + Little Obsessions box-free!) -->
     <section class="res-section" id="anime-pop-culture">
       <h2 class="sec-heading dig-section-heading" data-dcopy="secAnime">Anime &amp; Pop Culture</h2>
       <div class="about-prose dig-prose">
         <p data-dcopy="animeP1">I grew up watching Inuyasha, Rurouni Kenshin, Ranma ½, Beyblade, Pokémon, and Digimon. Over the years, my interest in anime expanded across different genres and storytelling traditions, from shōnen and shōjo to seinen and josei. I keep up with new anime seasons and always try to find time to enjoy at least one episode. I also love manga, webtoons, and Korean, Japanese, and Chinese dramas.</p>
-        <p data-dcopy="animeP2">Fullmetal Alchemist: Brotherhood and Hunter × Hunter hold a special place among my favorites, particularly the Chimera Ant arc of the latter. I also enjoy series such as Naruto, whose protagonist is my favorite anime character, Frieren, Bleach, Code Geass, Vinland Saga, Attack on Titan, and many others.</p>
+        <p data-dcopy="animeP2">Within these stories, I am particularly drawn to female characters with their own convictions, independence, and complexity—such as San (<em>Princess Mononoke</em>), Olivier Mira Armstrong (<em>Fullmetal Alchemist: Brotherhood</em>), Casca (<em>Berserk</em>), and Mirko (<em>My Hero Academia</em>)—who stand out for their strength, autonomy, and meaningful role in the narrative.</p>
         <p data-dcopy="animeP3">My interests also extend to toys, collectibles, and other forms of animation. I am interested in how these cultural expressions continue to be part of our adult lives, our memories, and the communities we build around them.</p>
       </div>
 
-      <!-- Favorite Scenes Horizontal Carousel -->
-      <div class="dig-subsection">
-        <div class="dig-carousel-head">
-          <span class="dig-carousel-label" data-dcopy="scenesLabel">Favorite Scenes</span>
-          <div class="dig-carousel-controls">
-            <button type="button" class="dig-carousel-btn" id="scenes-prev" aria-label="Previous scene">←</button>
-            <button type="button" class="dig-carousel-btn" id="scenes-next" aria-label="Next scene">→</button>
-          </div>
-        </div>
-        <div class="dig-scenes-track" id="dig-scenes-track" tabindex="0" role="region" aria-label="Favorite anime scenes gallery"></div>
-      </div>
-
-      <!-- 5. PERSONAJES FEMENINOS QUE ADMIRO (Subsection) -->
-      <div class="dig-subsection" id="female-characters">
-        <h3 class="dig-sub-heading" data-dcopy="subFemaleChars">Female Characters I Admire</h3>
-        <div class="about-prose dig-prose">
-          <p data-dcopy="femaleCharsIntro">I also admire female characters who have their own convictions, independence, and the determination to act according to what they believe is right. I am particularly drawn to those who stand out for their strength, intelligence, or autonomy, but also for the complexity of their stories and the roles they play within them. I value portrayals in which women have meaningful character development and play an important part in the narrative.</p>
-        </div>
-        <div class="dig-chars-grid" id="dig-chars-grid"></div>
-      </div>
-
-      <!-- 6. PEQUEÑAS OBSESIONES / LITTLE OBSESSIONS (Subsection) -->
+      <!-- LITTLE OBSESSIONS — Open-sky frameless editorial rows (zero boxes!) -->
       <div class="dig-subsection" id="little-obsessions">
         <h3 class="dig-sub-heading" data-dcopy="subObsessions">Little Obsessions</h3>
-        <div class="dig-obsessions-grid">
-          <article class="dig-obsession-card">
-            <h4 class="dig-obsession-title" data-dcopy="mudkipTitle">Mudkip</h4>
-            <div class="dig-media-frame" id="obs-mudkip-frame"></div>
-            <p class="dig-obsession-text" data-dcopy="mudkipText">My favorite Pokémon is Mudkip. It was the first Pokémon I chose in Pokémon Sapphire, and I named it Zuli because of its blue color. Even today, my friends know that a Mudkip plushie is always a welcome gift.</p>
-          </article>
+        <div class="dig-obsessions-stack">
+          <div class="dig-obs-row">
+            <div class="dig-obs-visual">
+              <img src="assets/digital/mudkip-cutout.png" alt="Mudkip Pokémon cutout" class="dig-mudkip-cutout" loading="lazy" />
+            </div>
+            <div class="dig-obs-copy">
+              <h4 class="dig-obsession-title" data-dcopy="mudkipTitle">Mudkip</h4>
+              <p class="dig-obsession-text" data-dcopy="mudkipText">My favorite Pokémon is Mudkip. It was the first Pokémon I chose in Pokémon Sapphire, and I named it Zuli because of its blue color. Even today, my friends know that a Mudkip plushie is always a welcome gift.</p>
+            </div>
+          </div>
 
-          <article class="dig-obsession-card">
-            <h4 class="dig-obsession-title" data-dcopy="dinoTitle">Dinosaurs</h4>
-            <div class="dig-media-frame" id="obs-dino-frame"></div>
-            <p class="dig-obsession-text" data-dcopy="dinoText">Dinosaurs have fascinated me for as long as I can remember. It is an interest I have never outgrown, and one that continues to appear in my collections, decorations, and small personal projects.</p>
-            <button type="button" class="dig-rex-whisper" id="dig-rex-ref" data-dcopy="rexRefBtn">Say hello to Academic Rex →</button>
-          </article>
+          <div class="dig-obs-row is-reverse">
+            <div class="dig-obs-copy">
+              <h4 class="dig-obsession-title" data-dcopy="dinoTitle">Dinosaurs</h4>
+              <p class="dig-obsession-text" data-dcopy="dinoText">Dinosaurs have fascinated me for as long as I can remember. It is an interest I have never outgrown, and one that continues to appear in my collections, decorations, and small personal projects.</p>
+              <button type="button" class="dig-rex-whisper" id="dig-rex-ref" data-dcopy="rexRefBtn">Race with Academic Rex →</button>
+            </div>
+            <div class="dig-obs-visual">
+              <img src="assets/digital/dino-tree.gif" alt="Christmas tree decorated with dinosaurs and Santa-hat pterodactyl" class="dig-dino-gif" loading="lazy" />
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 7. TUMAESTRA & COMMUNITY -->
+    <!-- 5. TUMAESTRA & COMMUNITY -->
     <section class="res-section" id="community">
       <h2 class="sec-heading dig-section-heading" data-dcopy="secCommunity">TuMaestra &amp; Community</h2>
-      <div class="about-prose dig-prose">
-        <p data-dcopy="commP1">The name TuMaestra grew out of my experience as a teacher and a curiosity for learning that has always stayed with me. Over time, I discovered that I enjoyed sharing what I knew just as much as continuing to learn from others.</p>
-        <p data-dcopy="commP2">That same curiosity shapes the content I share today. On Instagram and TikTok, I combine moments from my streams, humor, references to Mexican and Latin American culture, video games, anime, and educational content. I am particularly interested in opening conversations about representations of gender and race in popular culture and about who is able to find a place within gaming communities.</p>
-        <p data-dcopy="commP3">Through Twitch and Discord, I have built a community with whom I share much more than gaming sessions. We talk about anime, work, studies, personal experiences, and whatever else comes up. I value having a space where we can speak openly and comfortably, regardless of our different backgrounds or stages of life.</p>
+      <div class="dig-comm-grid">
+        <figure class="dig-comm-cutout">
+          <img src="assets/digital/maria-stream-2.png" alt="TuMaestra_ smiling in her Mexico jersey and headset" loading="lazy" />
+        </figure>
+        <div class="about-prose dig-comm-prose">
+          <p data-dcopy="commP1">The name TuMaestra grew out of my experience as a teacher and a curiosity for learning that has always stayed with me. Over time, I discovered that I enjoyed sharing what I knew just as much as continuing to learn from others.</p>
+          <p data-dcopy="commP2">That same curiosity shapes the content I share today. On Instagram and TikTok, I combine moments from my streams, humor, references to Mexican and Latin American culture, video games, anime, and educational content. I am particularly interested in opening conversations about representations of gender and race in popular culture and about who is able to find a place within gaming communities.</p>
+          <p data-dcopy="commP3">Through Twitch and Discord, I have built a community with whom I share much more than gaming sessions. We talk about anime, work, studies, personal experiences, and whatever else comes up. I value having a space where we can speak openly and comfortably, regardless of our different backgrounds or stages of life.</p>
+        </div>
       </div>
 
       <!-- Strictly authorized links only (NO Discord link) -->
@@ -202,34 +218,52 @@
         <a href="https://www.twitch.tv/tumaestra_" target="_blank" rel="noopener noreferrer" class="dig-btn dig-btn-primary">Twitch ↗</a>
         <a href="https://www.tiktok.com/@tumaestra_" target="_blank" rel="noopener noreferrer" class="dig-btn">TikTok ↗</a>
       </div>
+
+      <!-- Featured @tumaestra_ Reels (clean frameless) -->
+      <div class="dig-reels-grid" id="dig-reels-grid"></div>
     </section>
 
-    <!-- 8. DIGITAL PROJECTS -->
+    <!-- 6. DIGITAL PROJECTS (Box-free editorial list) -->
     <section class="res-section" id="digital-projects">
       <h2 class="sec-heading dig-section-heading" data-dcopy="secProjects">Digital Projects</h2>
-      <div class="dig-projects-grid" id="dig-projects-grid"></div>
+      <ul class="dig-projects-list" id="dig-projects-list"></ul>
       <p class="dig-research-note" data-dcopy="researchBridge">For my complete academic trajectory, visit <a href="research.html">Research Conservatory</a>.</p>
     </section>
 
-    <!-- 9. DIGITAL EXPERIMENTS -->
+    <!-- 7. DIGITAL EXPERIMENTS (Box-free editorial list) -->
     <section class="res-section" id="digital-experiments">
       <h2 class="sec-heading dig-section-heading" data-dcopy="secExperiments">Digital Experiments</h2>
-      <div class="dig-experiments-grid">
-        <article class="dig-experiment-card">
-          <h3 class="dig-project-name" data-dcopy="expSiteTitle">This Website</h3>
-          <p class="dig-project-desc" data-dcopy="expSiteBody">This website is also one of my digital projects. I conceived, designed, and coded it using HTML, CSS, and JavaScript, bringing together different aspects of my work in a bilingual space that continues to evolve.</p>
-        </article>
-
-        <article class="dig-experiment-card is-upcoming">
-          <span class="dig-exp-status" data-dcopy="expRexStatus">Coming Soon</span>
-          <h3 class="dig-project-name" data-dcopy="expRexTitle">Academic Rex</h3>
-          <p class="dig-project-desc" data-dcopy="expRexBody">An interactive experiment currently in development.</p>
-        </article>
-      </div>
+      <ul class="dig-projects-list">
+        <li class="dig-project-row">
+          <span class="dig-project-year">2027</span>
+          <div>
+            <h3 class="dig-project-name" data-dcopy="expSiteTitle">This Website</h3>
+            <p class="dig-project-desc" data-dcopy="expSiteBody">Self-designed and developed with AI-assisted coding, featuring academic research, creative writing, and digital projects.</p>
+          </div>
+        </li>
+        <li class="dig-project-row">
+          <span class="dig-project-year">2027</span>
+          <div>
+            <h3 class="dig-project-name"><span data-dcopy="expRexTitle">Academic Rex</span><span class="dig-exp-status" data-dcopy="expRexStatus">Coming Soon</span></h3>
+            <p class="dig-project-desc" data-dcopy="expRexBody">Interactive website guide and playable mini-game designed to encourage visitors to explore academic content.</p>
+          </div>
+        </li>
+      </ul>
     </section>
   </main>
 
-  <!-- Global Footer preserved consistently across the site -->
+  <!-- Interactive Living Cosmic Ringed Planet with Moving Rings & 2 Orbiting Moons -->
+  <div class="digital-planet-wrap">
+    <button type="button" class="dig-planet-btn" id="dig-planet-btn" aria-label="Click the ringed planet for Arcade Mode, Tetris blocks, and 8-bit music">
+      <canvas id="dig-planet-canvas" class="dig-planet-canvas" aria-hidden="true"></canvas>
+      <span class="dig-planet-hint" data-dcopy="planetHint">✦ Play Arcade Planet</span>
+    </button>
+  </div>
+
+  <!-- Single-line Discreet VTuber Artist Credits -->
+  <p class="dig-credits" data-dcopy="vtuberCredits">VTuber models: 松酒 · <a href="https://x.com/7Apoi_ovo" target="_blank" rel="noopener noreferrer">7Apoi (@7Apoi_ovo)</a> · <a href="https://x.com/Err_gugu" target="_blank" rel="noopener noreferrer">Erara_艾拉拉 (@Err_gugu)</a> · <a href="https://nizima.com/Item/DetailItem/50505" target="_blank" rel="noopener noreferrer">でで* (@dedekome)</a></p>
+
+  <!-- Global Footer -->
   <footer class="site-footer">
     <span data-dcopy="footerCredit">&copy; 2027 TuMaestra_ &middot; Digital Culture Hub</span>
     <nav class="footer-links" aria-label="External links">
@@ -245,11 +279,11 @@
     </nav>
   </footer>
 
-  <!-- Streamer AcademicRex (headphones + boom mic) -->
+  <!-- Streamer AcademicRex + Larger Slower Racing Kart -->
   <div class="rex-widget" id="rex-widget">
-    <button class="rex-btn" type="button" id="rex-btn" aria-label="AcademicRex — click for marginalia note" aria-expanded="false" aria-controls="rex-note">
-      <svg class="rex-svg" viewBox="0 -2 40 38" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <g transform="translate(2,7)">
+    <button class="rex-btn" type="button" id="rex-btn" aria-label="AcademicRex — click to drive across the Digital Culture Hub" aria-expanded="false" aria-controls="rex-note">
+      <svg class="rex-svg" viewBox="-4 -2 48 42" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g transform="translate(2,5)">
           <path class="rex-tail" d="M22.8 14.2 C27.2 14.8 31.8 13.4 34.4 10.6 C32 15.2 28.2 17.8 22.8 18.4" />
           <path d="M13 11.5 C17.5 13 21.5 14 23 14.2 L23 18.4 C19 19.6 15.2 19.5 12.8 18 C11.4 16.5 11.4 13.8 13 11.5 Z" />
           <path d="M21 18.4 L20.2 26.2 L17.6 26.2" />
@@ -259,18 +293,27 @@
           <g class="rex-head" id="rex-head">
             <path d="M13.2 11.4 C13.5 7.4 10.6 5.6 7.4 6.0 L2.6 7.4 L2.8 9.6 L7.6 10.2 L3.4 11.2 L4.8 12.4 L11.4 12.2" />
             <circle class="rex-eye" cx="8.2" cy="8.1" r="0.85" fill="currentColor" stroke="none" />
-            <!-- Streamer headphones & slim boom mic -->
             <path d="M7.6 6.2 C9.2 3.2 13.4 3.4 13.6 7.4" stroke="#ebd08c" stroke-width="1.15" />
             <ellipse cx="11.8" cy="8.0" rx="1.7" ry="2.2" stroke="#9fd9e0" fill="rgba(159,217,224,0.22)" stroke-width="1.1" />
             <path d="M10.8 9.6 Q7.8 12.2 3.6 10.8" stroke="#ebd08c" stroke-width="0.95" />
             <circle cx="3.3" cy="10.7" r="0.85" fill="#9fd9e0" stroke="none" />
+          </g>
+          <g class="rex-kart">
+            <path d="M1.2 25.5 L4.2 21.6 L10.2 21.0 L12.4 18.6 L28.2 18.6 L32.6 21.4 L34.8 25.5 Z" stroke="#ebd08c" fill="rgba(5,17,32,0.88)" stroke-width="1.25" />
+            <path d="M8.0 22.8 L29.6 22.8" stroke="#9fd9e0" stroke-width="1.0" />
+            <path d="M31.0 19.4 L34.2 15.4 L36.8 15.4" stroke="#ebd08c" stroke-width="1.15" />
+            <path d="M10.0 20.6 L8.0 17.6" stroke="#9fd9e0" stroke-width="1.0" />
+            <circle cx="9.6" cy="26.5" r="3.4" stroke="#9fd9e0" fill="#030712" stroke-width="1.3" />
+            <circle cx="9.6" cy="26.5" r="1.0" fill="#ebd08c" stroke="none" />
+            <circle cx="27.6" cy="26.5" r="3.4" stroke="#9fd9e0" fill="#030712" stroke-width="1.3" />
+            <circle cx="27.6" cy="26.5" r="1.0" fill="#ebd08c" stroke="none" />
           </g>
         </g>
       </svg>
     </button>
   </div>
 
-  <!-- Round Manga Speech Bubble (codex voluta ONLY inside) -->
+  <!-- Round Manga Speech Bubble -->
   <div class="rex-note" id="rex-note" role="dialog" aria-label="AcademicRex marginalia note">
     <div class="rex-note-head">
       <span class="rex-note-title">AcademicRex</span>
@@ -279,9 +322,10 @@
     <p class="rex-note-text" id="rex-note-text"></p>
   </div>
 
-  <script src="js/audio.js?v=46"></script>
-  <script src="js/sky.js?v=46"></script>
-  <script src="js/supermenu.js?v=46"></script>
-  <script src="js/digital.js?v=46"></script>
+  <script src="js/audio.js?v=52"></script>
+  <script src="js/sky.js?v=52"></script>
+  <script src="js/supermenu.js?v=52"></script>
+  <script src="js/planet.js?v=52"></script>
+  <script src="js/digital.js?v=52"></script>
 </body>
 </html>

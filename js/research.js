@@ -70,6 +70,8 @@
       dphWebsite: '<strong><a href="https://mariafguzman.com" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);">mariafguzman.com</a></strong> — Bilingual Digital Humanities &amp; Academic Portfolio.<span class="cv-note">Conceived, designed, and built with AI-assisted development (HTML, CSS, JavaScript), deployed via GitHub and Vercel with a privacy-preserving Web3Forms contact workflow. An interactive bilingual (EN/ES) archive bringing together academic research in Hispanic Studies and Game Studies, creative fiction (S. Samuels), and public digital culture (TuMaestra_).</span>',
       year2025Present: '2025–Present',
       year2021Present: '2021–Present',
+      dphAcademicRex: '<strong>Academic Rex</strong> — Interactive Website Guide &amp; Playable Mini-Game.<span class="cv-note">Interactive website guide and playable mini-game designed to encourage visitors to explore academic content.</span>',
+      nebHint: '✦ Bloom',
       dph2025: '<strong>“Autobiografía de una María”</strong> — Audio recording.<span class="cv-note"><em>De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá</em>. Published by Embajada de México en Canadá and Asociación Civil Centro Liquidámbar, 2025.</span>',
       dphTikTok: '<strong>TuMaestra</strong> (@tumaestra_) — TikTok.',
       dphIgTwitch: '<strong>TuMaestra</strong> (@tumaestra_) — Instagram &amp; Twitch.',
@@ -181,6 +183,8 @@
       dphWebsite: '<strong><a href="https://mariafguzman.com" style="border-bottom: 1px solid var(--gold-hairline); color: var(--ivory);">mariafguzman.com</a></strong> — Portafolio bilingüe de humanidades digitales e investigación.<span class="cv-note">Concebido, diseñado y desarrollado con apoyo de inteligencia artificial (HTML, CSS, JavaScript), desplegado en GitHub y Vercel con un sistema de contacto privado mediante Web3Forms (sin exponer el correo personal). Archivo interactivo bilingüe (EN/ES) que reúne investigación académica en Estudios Hispánicos y <em>Game Studies</em>, escritura creativa (S. Samuels) y cultura digital pública (TuMaestra_).</span>',
       year2025Present: '2025–Presente',
       year2021Present: '2021–Presente',
+      dphAcademicRex: '<strong>Academic Rex</strong> — Guía interactiva del sitio web y mini-juego jugable.<span class="cv-note">Guía interactiva y mini-juego diseñado para animar a los visitantes a explorar el contenido académico.</span>',
+      nebHint: '✦ Expandir',
       dph2025: '<strong>“Autobiografía de una María”</strong> — Grabación de audio.<span class="cv-note"><em>De la Sierra Madre al universo boreal: Presencia de autores mexicanos en Canadá</em>. Publicado por la Embajada de México en Canadá y Asociación Civil Centro Liquidámbar, 2025.</span>',
       dphTikTok: '<strong>TuMaestra</strong> (@tumaestra_) — TikTok.',
       dphIgTwitch: '<strong>TuMaestra</strong> (@tumaestra_) — Instagram y Twitch.',
@@ -269,7 +273,7 @@
     document.title = RCOPY[lang].pageTitle;
 
     const HTML_KEYS = new Set([
-      'aboutP1', 'dphWebsite', 'dph2025', 'dphTikTok', 'dphIgTwitch', 'dphNoe',
+      'aboutP1', 'dphWebsite', 'dphAcademicRex', 'dph2025', 'dphTikTok', 'dphIgTwitch', 'dphNoe',
       'dphTekio', 'dphCavana', 'dph2Helpers',
       'srvJhsc', 'srvLidera', 'srv2Helpers', 'srvScholarships',
       'srvNoe', 'srvJudge', 'srvWiwika', 'srvVillas'
@@ -385,6 +389,29 @@
   if (backToTopBtn) {
     backToTopBtn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // Interactive Chromatic Nebula button handler
+  const nebBtn = document.getElementById('res-neb-trigger');
+  if (nebBtn) {
+    nebBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const r = nebBtn.getBoundingClientRect();
+      if (window.SITE_SKY && window.SITE_SKY.triggerResearchNebulaPulse) {
+        window.SITE_SKY.triggerResearchNebulaPulse(r.left + r.width * 0.5, r.top + r.height * 0.5);
+      }
+    });
+  }
+
+  // Interactive Volcano hotspot button handler
+  const volcBtn = document.getElementById('res-volcano-btn');
+  if (volcBtn) {
+    volcBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (window.SITE_SKY && window.SITE_SKY.triggerVolcanoEruption) {
+        window.SITE_SKY.triggerVolcanoEruption();
+      }
     });
   }
 

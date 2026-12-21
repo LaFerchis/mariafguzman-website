@@ -170,8 +170,8 @@
   color: var(--silver);
   text-align: justify;
   text-justify: inter-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
+  hyphens: none;
+  -webkit-hyphens: none;
 }
 
 .book-synopsis p + p {
@@ -843,7 +843,7 @@ body[data-sky="literary"] .lit-bh-trigger:focus-visible .lit-bh-hint {
 
 /* Intense gravitational surge animation when black hole is clicked */
 body[data-sky="literary"] .literary-blackhole.is-surging .lit-bh-img {
-  animation: blackHoleSurgeSpin 3.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  animation: blackHoleSurgeSpin 4.8s cubic-bezier(0.22, 1, 0.36, 1) !important;
   filter: drop-shadow(0 0 42px rgba(145, 192, 255, 0.52)) brightness(1.18) contrast(1.08);
 }
 
@@ -857,7 +857,7 @@ body[data-sky="literary"] .literary-blackhole.is-surging .lit-bh-img {
 
 /* AcademicRex fighting the black hole's gravitational pull! */
 body[data-sky="literary"] .rex-btn.bh-resisting {
-  animation: rexGravityTug 3.4s cubic-bezier(0.25, 0.1, 0.25, 1) !important;
+  animation: rexGravityTug 4.8s cubic-bezier(0.25, 0.1, 0.25, 1) !important;
 }
 
 body[data-sky="literary"] .rex-btn.bh-resisting .rex-svg {
@@ -908,4 +908,18 @@ body[data-sky="literary"] .rex-btn.bh-resisting .rex-wings {
   body[data-sky="literary"] .rex-btn.bh-resisting .rex-wings {
     animation: none !important;
   }
+}
+
+/* Discreet artist credit for Yeye (Arcángel artwork) */
+.lit-art-credit {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(214, 224, 242, 0.44);
+  margin: 14px auto 22px;
+  padding: 0 20px;
 }

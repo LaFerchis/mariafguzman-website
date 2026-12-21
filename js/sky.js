@@ -21,6 +21,7 @@
   let lastSawShootingStar = false;
   let rexNoteIndex = 0;
   let rexNoteTimer = null;
+  let lastRexNoteOpenAt = 0;
   let rexStargazeTimer = null;
   
   const rootStyle = document.documentElement.style;
@@ -196,21 +197,22 @@
     { type: 'letter',       nx: 0.82, ny: 0.86, gold: true,  scale: 0.72, angle:  0.14 }
   ];
 
-  // Digital Culture Hub custom sky seeds: gamepads, GBA, headphones & mic (turquoise #9fd9e0)
+  // Digital Culture Hub custom sky seeds: golden vector Mudkip, gaming chair, colorful RGB keyboard, gamepads, GBA, headphones & mic
   const EMBLEM_SEEDS_DIGITAL = [
-    { type: 'headphones', nx: 0.14, ny: 0.18, gold: false, scale: 1.02, angle: -0.06 },
-    { type: 'gamepad',    nx: 0.84, ny: 0.16, gold: false, scale: 0.98, angle:  0.06 },
-    { type: 'gba',        nx: 0.12, ny: 0.50, gold: true,  scale: 0.96, angle: -0.05 },
-    { type: 'mic',        nx: 0.86, ny: 0.48, gold: false, scale: 1.00, angle:  0.04 },
-    { type: 'gamepad',    nx: 0.18, ny: 0.82, gold: false, scale: 0.94, angle: -0.08 },
-    { type: 'headphones', nx: 0.82, ny: 0.80, gold: true,  scale: 0.94, angle:  0.07 },
-    { type: 'gba',        nx: 0.72, ny: 0.90, gold: false, scale: 0.84, angle: -0.04 }
+    { type: 'gamingChair', nx: 0.11, ny: 0.20, gold: false, scale: 1.04, angle: -0.05 },
+    { type: 'gamepad',     nx: 0.86, ny: 0.16, gold: false, scale: 1.00, angle:  0.06 },
+    { type: 'mudkip',      nx: 0.10, ny: 0.44, gold: true,  scale: 1.06, angle: -0.05 },
+    { type: 'rgbKeyboard', nx: 0.86, ny: 0.48, gold: true,  scale: 1.04, angle: -0.05 },
+    { type: 'gba',         nx: 0.14, ny: 0.68, gold: true,  scale: 0.98, angle: -0.04 },
+    { type: 'headphones',  nx: 0.15, ny: 0.86, gold: false, scale: 0.96, angle: -0.06 },
+    { type: 'mic',         nx: 0.84, ny: 0.76, gold: false, scale: 0.98, angle:  0.05 },
+    { type: 'mudkip',      nx: 0.78, ny: 0.90, gold: true,  scale: 0.92, angle:  0.06 }
   ];
   const EMBLEM_SEEDS_DIGITAL_MOBILE = [
-    { type: 'headphones', nx: 0.16, ny: 0.16, gold: false, scale: 0.76, angle: -0.05 },
-    { type: 'gamepad',    nx: 0.84, ny: 0.19, gold: false, scale: 0.76, angle:  0.06 },
-    { type: 'mic',        nx: 0.86, ny: 0.56, gold: false, scale: 0.74, angle:  0.04 },
-    { type: 'gba',        nx: 0.16, ny: 0.78, gold: true,  scale: 0.74, angle: -0.05 }
+    { type: 'gamingChair', nx: 0.15, ny: 0.17, gold: false, scale: 0.78, angle: -0.04 },
+    { type: 'mudkip',      nx: 0.84, ny: 0.22, gold: true,  scale: 0.82, angle:  0.05 },
+    { type: 'rgbKeyboard', nx: 0.83, ny: 0.54, gold: true,  scale: 0.78, angle: -0.04 },
+    { type: 'gba',         nx: 0.16, ny: 0.78, gold: true,  scale: 0.74, angle: -0.05 }
   ];
 
   // Lighter mobile layout (<= 720px): 4 well-spaced emblems, scaled down
@@ -258,11 +260,87 @@
     { progress: 0.96, duration: 27, laneX: 0.36, swayAmp: 26, swayFreq: 0.68, phase: 1.1, scale: 0.66, kind: 'down',    gold: true  }
   ];
   let blackHoleStars = [];
-  const bhSurge = { active: false, elapsed: 0, duration: 3.4, bx: 0, by: 0, strength: 0, clicks: 0, panicIdx: 0 };
+  const bhSurge = { active: false, elapsed: 0, duration: 4.8, bx: 0, by: 0, strength: 0, clicks: 0, panicIdx: 0 };
   let typewriterBoost = 0;
   let typewriterPhase = 0;
   const typewriterFocus = { active: 0, tx: 0, ty: 0, hasTarget: false };
   let nebulaPulse = 0;
+  const NEBULA_PALETTES = [
+    { name: 'gold',      colors: ['#fff4d6', '#ebd08c', '#f5c78e'], ring: '235, 208, 140' },
+    { name: 'rose',      colors: ['#ffe0f2', '#e88ccc', '#b992ff'], ring: '232, 140, 204' },
+    { name: 'aurora',    colors: ['#e2fcff', '#70e0ec', '#7cb4ff'], ring: '112, 224, 236' },
+    { name: 'amethyst',  colors: ['#ebe6ff', '#a892ff', '#ebd08c'], ring: '168, 146, 255' },
+    { name: 'supernova', colors: ['#fff1d6', '#ffba80', '#f08ab2'], ring: '255, 186, 128' }
+  ];
+  const nebulaBloom = { active: false, elapsed: 0, duration: 3.6, bx: 0, by: 0, strength: 0, paletteIdx: 0, clicks: 0 };
+  const volcanoBtnEl = document.getElementById('res-volcano-btn');
+  const ARCADE_PALETTES = [
+    { ring: '159, 217, 224', colors: ['#9fd9e0', '#ebd08c', '#fff4d6'] },
+    { ring: '199, 152, 255', colors: ['#c798ff', '#ff8ad4', '#9fd9e0'] },
+    { ring: '255, 162, 134', colors: ['#ffa286', '#ebd08c', '#ff8ad4'] },
+    { ring: '235, 208, 140', colors: ['#ebd08c', '#98f5c8', '#9fd9e0'] }
+  ];
+  const arcadePulse = { active: false, elapsed: 0, duration: 2.8, bx: 0, by: 0, paletteIdx: 0, clicks: 0 };
+  let rgbSurge = 0;
+  let dogBoost = 0;
+  let kartTimer = null;
+  let tetrisPieces = [];
+  const TETRIS_SHAPES = [
+    [[0,0],[1,0],[2,0],[3,0]],
+    [[0,0],[1,0],[0,1],[1,1]],
+    [[1,0],[0,1],[1,1],[2,1]],
+    [[0,0],[0,1],[1,1],[2,1]],
+    [[2,0],[0,1],[1,1],[2,1]],
+    [[1,0],[2,0],[0,1],[1,1]],
+    [[0,0],[1,0],[1,1],[2,1]]
+  ];
+  const TETRIS_COLORS = ['#9fd9e0', '#ebd08c', '#ff8ad4', '#b992ff', '#98f5c8', '#ffa286'];
+
+  // Hana & Matilda flying stream companions (loaded only on digital.html)
+  const flyingDogs = [];
+  if (IS_DIGITAL_SKY) {
+    const dogDefs = [
+      { src: 'assets/digital/matilda-fly.png',  progress: 0.14, duration: 30, laneY: 0.28, ampY: 26, size: 78, dir:  1, phase: 0.4, tilt: -0.06 },
+      { src: 'assets/digital/hana-face.png',    progress: 0.62, duration: 34, laneY: 0.60, ampY: 22, size: 62, dir: -1, phase: 2.1, tilt:  0.08 },
+      { src: 'assets/digital/hana-room.png',    progress: 0.36, duration: 36, laneY: 0.78, ampY: 20, size: 68, dir:  1, phase: 4.0, tilt: -0.06 }
+    ];
+    dogDefs.forEach(d => {
+      const img = new Image();
+      img.src = d.src;
+      flyingDogs.push({ ...d, img, loaded: false });
+      img.onload = () => { flyingDogs[flyingDogs.length - 1] && (d.loaded = true); };
+    });
+    // Ensure loaded flag updates cleanly on each entry
+    flyingDogs.forEach(fd => {
+      fd.img.onload = () => { fd.loaded = true; };
+      if (fd.img.complete && fd.img.naturalWidth > 0) fd.loaded = true;
+    });
+  }
+
+  let arcadeRevertTimer = null;
+
+  // Floating Matilda companion on Research Conservatory (research.html)
+  const researchMatilda = {
+    img: null,
+    loaded: false,
+    progress: 0.22,
+    duration: 38,
+    laneY: 0.42,
+    ampY: 22,
+    size: 76,
+    dir: 1,
+    phase: 0.9,
+    boost: 0,
+    x: -999,
+    y: -999
+  };
+  if (IS_RESEARCH_SKY) {
+    const mImg = new Image();
+    mImg.src = 'assets/matilda-research.png';
+    researchMatilda.img = mImg;
+    mImg.onload = () => { researchMatilda.loaded = true; };
+    if (mImg.complete && mImg.naturalWidth > 0) researchMatilda.loaded = true;
+  }
   let sentLetters = [];
   let volcanoErupt = 0;
   let monarchBoost = 0;
@@ -1357,6 +1435,166 @@
     c.restore();
   }
 
+  function drawGamingChair(c, x, y, angle, scale, stroke, alpha) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.08)' : 'rgba(159, 217, 224, 0.09)';
+    c.shadowColor = stroke;
+    c.shadowBlur = 9;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.lineWidth = 1.08;
+    // Tall winged gaming backrest
+    c.beginPath();
+    c.moveTo(-5.5, -14.5);
+    c.quadraticCurveTo(0, -16.5, 5.5, -14.5);
+    c.lineTo(8.5, -5.0);
+    c.lineTo(6.8, 3.5);
+    c.lineTo(-6.8, 3.5);
+    c.lineTo(-8.5, -5.0);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    // Headrest pillow & lumbar pillow
+    c.lineWidth = 0.78;
+    c.beginPath();
+    c.roundRect(-3.6, -12.6, 7.2, 3.0, 1.2);
+    c.roundRect(-4.2, -1.5, 8.4, 2.8, 1.1);
+    c.stroke();
+    // Seat cushion & armrests
+    c.lineWidth = 1.05;
+    c.beginPath();
+    c.roundRect(-8.8, 3.5, 17.6, 3.6, 1.4);
+    c.fill(); c.stroke();
+    c.beginPath();
+    c.moveTo(-10.6, -1.2); c.lineTo(-10.6, 4.8); c.lineTo(-8.8, 4.8);
+    c.moveTo( 10.6, -1.2); c.lineTo( 10.6, 4.8); c.lineTo( 8.8, 4.8);
+    c.stroke();
+    // Gas lift stem & 3-prong wheeled base
+    c.beginPath();
+    c.moveTo(0, 7.1); c.lineTo(0, 12.6);
+    c.moveTo(-9.2, 14.4); c.lineTo(0, 12.2); c.lineTo(9.2, 14.4);
+    c.moveTo(0, 12.2); c.lineTo(0, 15.2);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawRgbKeyboard(c, x, y, angle, scale, stroke, alpha, time = 0) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.fillStyle = 'rgba(4, 12, 26, 0.35)';
+    c.shadowColor = stroke;
+    c.shadowBlur = 9;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.lineWidth = 1.05;
+    // Mechanical keyboard frame
+    c.beginPath();
+    c.roundRect(-16.5, -7.2, 33, 14.4, 2.0);
+    c.fill();
+    c.stroke();
+
+    // Animated colorful RGB keycaps wave!
+    const rgbPalette = ['#9fd9e0', '#ff8ad4', '#ebd08c', '#98f5c8', '#b992ff'];
+    const speed = 2.4 + rgbSurge * 2.8;
+    for (let row = 0; row < 3; row++) {
+      const cols = row === 2 ? 5 : 8;
+      for (let col = 0; col < cols; col++) {
+        const kx = row === 2
+          ? (col === 2 ? -5.0 : (col < 2 ? -13.8 + col * 3.8 : 4.2 + (col - 3) * 3.8))
+          : (-14.0 + col * 3.65);
+        const kw = (row === 2 && col === 2) ? 8.4 : 2.6;
+        const ky = -4.8 + row * 3.8;
+        const colorIdx = Math.floor((time * speed + col * 0.55 + row * 0.8)) % rgbPalette.length;
+        const colHex = rgbPalette[(colorIdx + rgbPalette.length) % rgbPalette.length];
+        c.fillStyle = colHex;
+        c.shadowColor = colHex;
+        c.shadowBlur = rgbSurge > 0.1 ? 8 : 4;
+        c.globalAlpha = Math.min(1, alpha * (rgbSurge > 0.1 ? 1.15 : 0.92));
+        c.fillRect(kx, ky, kw, 2.3);
+      }
+    }
+    c.restore();
+  }
+
+  function drawMudkip(c, x, y, angle, scale, stroke, alpha) {
+    // Minimalist fine-line golden vector Mudkip (head fin, star cheeks, cute eyes & tail fin)
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.fillStyle = stroke === '#ebd08c' ? 'rgba(235, 208, 140, 0.09)' : 'rgba(159, 217, 224, 0.09)';
+    c.shadowColor = stroke;
+    c.shadowBlur = 9;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.lineWidth = 1.05;
+
+    // Tail fin sweeping up-right
+    c.beginPath();
+    c.moveTo(6.5, 4.2);
+    c.bezierCurveTo(11.5, 2.5, 16.2, -3.5, 15.2, -6.2);
+    c.bezierCurveTo(13.2, -7.2, 8.2, -2.8, 6.2, 1.4);
+    c.fill(); c.stroke();
+    c.lineWidth = 0.65;
+    c.beginPath();
+    c.moveTo(8.5, 1.5); c.quadraticCurveTo(11.5, -1.2, 14.5, -4.5);
+    c.stroke();
+
+    // Tall rounded top head fin
+    c.lineWidth = 1.05;
+    c.beginPath();
+    c.moveTo(-2.6, -5.2);
+    c.bezierCurveTo(-4.0, -11.8, -3.2, -16.8, -0.4, -17.0);
+    c.bezierCurveTo(2.4, -17.2, 3.0, -11.5, 2.2, -5.2);
+    c.fill(); c.stroke();
+    c.lineWidth = 0.65;
+    c.beginPath();
+    c.moveTo(-1.1, -6.2); c.lineTo(-1.3, -15.6);
+    c.moveTo(0.8, -6.2);  c.lineTo(0.7, -15.6);
+    c.stroke();
+
+    // Round Mudkip head & little body/paws
+    c.lineWidth = 1.08;
+    c.beginPath();
+    c.ellipse(0, 0.2, 7.6, 6.2, 0, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+
+    // Little front & back paws
+    c.beginPath();
+    c.moveTo(-4.8, 5.8); c.lineTo(-4.4, 9.8); c.quadraticCurveTo(-2.8, 10.6, -1.8, 9.4); c.lineTo(-1.6, 6.4);
+    c.moveTo( 1.2, 6.4); c.lineTo( 1.4, 10.4); c.quadraticCurveTo( 3.2, 11.2,  4.4, 9.8); c.lineTo( 4.6, 5.8);
+    c.stroke();
+
+    // Iconic 3-pointed star cheek gills (left & right)
+    c.beginPath();
+    c.moveTo(-6.8, -1.5); c.lineTo(-11.4, -2.6); c.lineTo(-9.2, 0.4); c.lineTo(-11.8, 2.6); c.lineTo(-8.4, 2.8); c.lineTo(-8.6, 5.2); c.lineTo(-5.8, 3.6);
+    c.moveTo( 6.8, -1.5); c.lineTo( 11.4, -2.6); c.lineTo( 9.2, 0.4); c.lineTo( 11.8, 2.6); c.lineTo( 8.4, 2.8); c.lineTo( 8.6, 5.2); c.lineTo( 5.8, 3.6);
+    c.fill(); c.stroke();
+
+    // Cute eyes & tiny smile line
+    c.fillStyle = stroke;
+    c.beginPath();
+    c.ellipse(-2.6, -0.4, 0.9, 1.35, 0, 0, Math.PI * 2);
+    c.ellipse( 2.2, -0.4, 0.9, 1.35, 0, 0, Math.PI * 2);
+    c.fill();
+    c.lineWidth = 0.72;
+    c.beginPath();
+    c.moveTo(-4.2, 2.6); c.quadraticCurveTo(-0.2, 3.8, 3.8, 2.6);
+    c.stroke();
+    c.restore();
+  }
+
   function drawSingleScroll(c, ox, oy, rot, s, fillColor) {
     c.save();
     c.translate(ox, oy);
@@ -1688,25 +1926,29 @@
     c.restore();
   }
 
-  function drawVolcano(c, x, y, angle, scale, stroke, alpha, time = 0) {
+  function drawVolcano(c, x, y, angle, scale, stroke, alpha, time = 0, eruptLevel = 0) {
     c.save();
-    c.translate(x, y);
+    const tremorX = eruptLevel > 0.05 ? Math.sin(time * 48) * eruptLevel * 1.15 : 0;
+    const tremorY = eruptLevel > 0.05 ? Math.cos(time * 42) * eruptLevel * 0.75 : 0;
+    c.translate(x + tremorX, y + tremorY);
     c.rotate(angle);
-    c.scale(scale, scale);
+    const eruptScale = scale * (1 + Math.min(eruptLevel, 1.5) * 0.09);
+    c.scale(eruptScale, eruptScale);
     c.strokeStyle = stroke;
     c.lineCap = 'round';
     c.lineJoin = 'round';
     c.globalAlpha = alpha;
 
-    // 1. Subtle warm crater glow (soft breathing pulse)
-    const glowPulse = 0.72 + Math.sin(time * 2.1) * 0.28;
-    const grad = c.createRadialGradient(0, -8.5, 1, 0, -8.5, 12);
-    grad.addColorStop(0, `rgba(235, 150, 118, ${(0.34 * glowPulse).toFixed(3)})`);
-    grad.addColorStop(0.55, `rgba(235, 208, 140, ${(0.14 * glowPulse).toFixed(3)})`);
+    // 1. Warm crater glow (flares brightly during eruption!)
+    const glowPulse = 0.72 + Math.sin(time * 2.1) * 0.28 + eruptLevel * 0.9;
+    const glowR = 12 + eruptLevel * 11;
+    const grad = c.createRadialGradient(0, -8.5, 1, 0, -8.5, glowR);
+    grad.addColorStop(0, `rgba(255, 194, 122, ${Math.min(0.95, 0.34 * glowPulse).toFixed(3)})`);
+    grad.addColorStop(0.50, `rgba(235, 208, 140, ${Math.min(0.65, 0.16 * glowPulse).toFixed(3)})`);
     grad.addColorStop(1, 'rgba(235, 208, 140, 0)');
     c.fillStyle = grad;
     c.beginPath();
-    c.arc(0, -8.5, 12, 0, Math.PI * 2);
+    c.arc(0, -8.5, glowR, 0, Math.PI * 2);
     c.fill();
 
     // 2. Concave stratovolcano slopes & distinct open crater rim
@@ -2039,25 +2281,10 @@
       spawnShootingStar();
     }
 
-    // Research: click volcano for a lively golden eruption
-    if (IS_RESEARCH_SKY && Math.hypot(pt.x - lastVolcanoPos.x, pt.y - lastVolcanoPos.y) < 72) {
-      volcanoErupt = 2.4;
-      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('volcano');
-      ripples.push({ x: lastVolcanoPos.x, y: lastVolcanoPos.y - 10, r: 8, maxR: 130, life: 1.0 });
-      for (let i = 0; i < 24; i++) {
-        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.25;
-        const spd = 48 + Math.random() * 88;
-        sparks.push({
-          char: i % 3 === 0 ? '✦' : '·',
-          color: i % 2 === 0 ? '#ebd08c' : '#e8b8cb',
-          x: lastVolcanoPos.x + (Math.random() - 0.5) * 8,
-          y: lastVolcanoPos.y - 10,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          size: 12 + Math.random() * 6,
-          life: 1.0,
-          decay: 0.42 + Math.random() * 0.24
-        });
+    // Research: click volcano fallback (in addition to #res-volcano-btn)
+    if (IS_RESEARCH_SKY && Math.hypot(pt.x - lastVolcanoPos.x, pt.y - lastVolcanoPos.y) < 78) {
+      if (window.SITE_SKY && window.SITE_SKY.triggerVolcanoEruption) {
+        window.SITE_SKY.triggerVolcanoEruption();
       }
     }
 
@@ -2078,6 +2305,26 @@
     if (IS_RESEARCH_SKY && Math.hypot(pt.x - lastMonarchCenter.x, pt.y - lastMonarchCenter.y) < 88) {
       monarchBoost = 1.4;
       if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('monarch');
+    }
+
+    // Research: click floating Matilda for golden sparkles & happy glide
+    if (IS_RESEARCH_SKY && researchMatilda.loaded && Math.hypot(pt.x - researchMatilda.x, pt.y - researchMatilda.y) < 56) {
+      researchMatilda.boost = 1.8;
+      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('rex');
+      for (let i = 0; i < 10; i++) {
+        const ang = (Math.PI * 2 * i) / 10;
+        sparks.push({
+          char: i % 2 === 0 ? '✦' : '·',
+          color: '#ebd08c',
+          x: researchMatilda.x,
+          y: researchMatilda.y,
+          vx: Math.cos(ang) * (36 + Math.random() * 28),
+          vy: Math.sin(ang) * (36 + Math.random() * 28),
+          size: 11 + Math.random() * 4,
+          life: 1.0,
+          decay: 0.58
+        });
+      }
     }
 
     ripples.push({ x: pt.x, y: pt.y, r: 6, maxR: 175, life: 1.0 });
@@ -2149,7 +2396,7 @@
   let t = 0;
   
   /* Smooth dimming helper: lowers opacity/glow when sky items pass behind titles or subtitles */
-  const TEXT_ZONE_SELECTOR = '.hero-title, .hero-subtitle, .hero-tagline, .hero-cta, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta, .res-eyebrow, .res-title, .res-subtitle, .res-subnav, .sec-heading, .sec-subheading, .about-prose, .interests-list, .interests-list li, .cv-year, .cv-entry, .cv-note, .pub-list li, .contact-form, .direct-emails, .site-footer, .lit-wing-eyebrow, .lit-author-title, .lit-identity, .lit-lead, .lit-kicker, .book-title, .book-meta, .book-synopsis, .book-availability, .lit-section-intro, .saga-step, .lit-work-block, .lit-excerpt, .ian-spotlight, .dig-title, .dig-tagline, .dig-lead, .dig-manifesto, .dig-subnav, .dig-media-card, .dig-scene-slide, .dig-char-card, .dig-obsession-card, .dig-project-card, .dig-experiment-card, .dig-research-note';
+  const TEXT_ZONE_SELECTOR = '.hero-title, .hero-subtitle, .hero-tagline, .hero-cta, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta, .res-eyebrow, .res-title, .res-subtitle, .res-subnav, .sec-heading, .sec-subheading, .about-prose, .interests-list, .interests-list li, .cv-year, .cv-entry, .cv-note, .pub-list li, .contact-form, .direct-emails, .site-footer, .lit-wing-eyebrow, .lit-author-title, .lit-identity, .lit-lead, .lit-kicker, .book-title, .book-meta, .book-synopsis, .book-availability, .lit-section-intro, .saga-step, .lit-work-block, .lit-excerpt, .ian-spotlight, .dig-title, .dig-tagline, .dig-lead, .dig-manifesto, .dig-subnav, .dig-media-card, .dig-scene-slide, .dig-char-card, .dig-obsession-card, .dig-project-card, .dig-experiment-card, .dig-research-note, .dig-hero-cutout, .dig-comm-cutout, .dig-vtuber-figure, .dig-obs-row, .dig-project-row, .dig-reel-card, .dig-credits';
   let textZones = [];
 
   function refreshTextZones() {
@@ -2191,8 +2438,11 @@
     }
     if (volcanoErupt > 0) volcanoErupt = Math.max(0, volcanoErupt - dt * 0.55);
     if (monarchBoost > 0) monarchBoost = Math.max(0, monarchBoost - dt * 0.55);
+    if (researchMatilda.boost > 0) researchMatilda.boost = Math.max(0, researchMatilda.boost - dt * 0.65);
     if (typewriterFocus.active > 0) typewriterFocus.active = Math.max(0, typewriterFocus.active - dt);
     if (nebulaPulse > 0) nebulaPulse = Math.max(0, nebulaPulse - dt * 0.45);
+    if (rgbSurge > 0) rgbSurge = Math.max(0, rgbSurge - dt * 0.75);
+    if (dogBoost > 0) dogBoost = Math.max(0, dogBoost - dt * 0.55);
     if (pointer.wakeCooldown > 0) pointer.wakeCooldown -= dt;
   
     scrollRatio = lerp(scrollRatio, STATE.targetScrollRatio, Math.min(1, dt * 8));
@@ -2238,7 +2488,60 @@
     const springK = STATE.activeRealm === 'digital' ? 0.020 : 0.016;
     const damping = STATE.activeRealm === 'digital' ? 0.885 : 0.905;
   
-    /* 1b. Crisp Twinkling Golden Stars over the Bottom Nebula (research.html only) */
+    /* 1b. Crisp Twinkling Chromatic Stars & Supernova Shockwaves over Bottom Nebula (research.html) */
+    if (IS_RESEARCH_SKY && nebulaBloom.active) {
+      nebulaBloom.elapsed += dt;
+      if (nebulaBloom.elapsed >= nebulaBloom.duration) {
+        nebulaBloom.active = false;
+        nebulaBloom.strength = 0;
+        const nebBox = document.getElementById('research-nebula');
+        if (nebBox) nebBox.classList.remove('is-blooming');
+      } else {
+        const u = nebulaBloom.elapsed / nebulaBloom.duration;
+        const rampIn = Math.min(u / 0.14, 1);
+        const rampOut = u > 0.65 ? Math.max(0, 1 - (u - 0.65) / 0.35) : 1;
+        nebulaBloom.strength = rampIn * rampOut;
+      }
+    } else {
+      nebulaBloom.strength = 0;
+    }
+
+    const activeNebPal = NEBULA_PALETTES[nebulaBloom.paletteIdx % NEBULA_PALETTES.length];
+    if (IS_RESEARCH_SKY && nebulaBloom.active) {
+      const u = nebulaBloom.elapsed / nebulaBloom.duration;
+      const maxDiag = Math.hypot(cw, ch) * 1.05;
+      // Two sweeping luminous supernova wave rings expanding across the viewport
+      [0, 0.18].forEach((offset, idx) => {
+        const w = u - offset;
+        if (w <= 0 || w >= 0.88) return;
+        const easeW = 1 - Math.pow(1 - w / 0.88, 2.2);
+        const rad = 32 + easeW * maxDiag;
+        const ringAlpha = Math.sin((w / 0.88) * Math.PI) * (idx === 0 ? 0.56 : 0.34);
+        ctx.save();
+        ctx.strokeStyle = `rgba(${activeNebPal.ring}, ${ringAlpha.toFixed(3)})`;
+        ctx.lineWidth = idx === 0 ? 1.8 : 1.0;
+        ctx.shadowColor = activeNebPal.colors[1];
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(nebulaBloom.bx, nebulaBloom.by, rad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Soft expanding core halo burst
+      const coreR = 90 + Math.sin(u * Math.PI) * (isMobileFrame ? 170 : 280);
+      const cg = ctx.createRadialGradient(nebulaBloom.bx, nebulaBloom.by, 4, nebulaBloom.bx, nebulaBloom.by, coreR);
+      cg.addColorStop(0, `rgba(${activeNebPal.ring}, ${(nebulaBloom.strength * 0.28).toFixed(3)})`);
+      cg.addColorStop(0.5, `rgba(${activeNebPal.ring}, ${(nebulaBloom.strength * 0.10).toFixed(3)})`);
+      cg.addColorStop(1, `rgba(${activeNebPal.ring}, 0)`);
+      ctx.save();
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(nebulaBloom.bx, nebulaBloom.by, coreR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     if (IS_RESEARCH_SKY && nebulaDust.length) {
       const bottomReveal = Math.min(Math.max((scrollRatio - 0.58) / 0.28, 0), 1);
       if (bottomReveal > 0.02) {
@@ -2247,18 +2550,20 @@
           const dx = d.x + Math.sin(t * 0.24 + d.phase) * d.driftX;
           const dy = d.yFrac * ch + Math.cos(t * 0.20 + d.phase) * d.driftY;
           const wave = Math.pow(0.5 + 0.5 * Math.sin(t * d.speed + d.phase), 2.1);
-          const da = Math.min(1, d.baseAlpha * (0.24 + 0.95 * wave + nebulaPulse * 0.55) * bottomReveal * textDimFactor(dx, dy, 18, 0.28));
+          const da = Math.min(1, d.baseAlpha * (0.24 + 0.95 * wave + nebulaPulse * 0.65) * bottomReveal * textDimFactor(dx, dy, 18, 0.28));
           if (da <= 0.015) continue;
+          const c0 = activeNebPal.colors[0];
+          const c1 = activeNebPal.colors[i % 2 === 0 ? 1 : 2];
           if (d.isSpark) {
-            drawFourPointStar(ctx, dx, dy, d.r * (2.4 + wave * 1.7), '#fff4d6', da);
+            drawFourPointStar(ctx, dx, dy, d.r * (2.4 + wave * 1.7 + nebulaBloom.strength * 1.4), c0, da);
           } else {
             ctx.save();
             ctx.globalAlpha = da;
-            ctx.fillStyle = wave > 0.68 ? '#fffaf0' : '#ebd08c';
-            ctx.shadowColor = '#ebd08c';
-            ctx.shadowBlur = 5 + wave * 7;
+            ctx.fillStyle = wave > 0.68 ? c0 : c1;
+            ctx.shadowColor = c1;
+            ctx.shadowBlur = 5 + wave * 7 + nebulaBloom.strength * 8;
             ctx.beginPath();
-            ctx.arc(dx, dy, d.r * (0.9 + wave * 0.38), 0, Math.PI * 2);
+            ctx.arc(dx, dy, d.r * (0.9 + wave * 0.38 + nebulaBloom.strength * 0.35), 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
           }
@@ -2405,6 +2710,18 @@
       }
   
       if (!prefersReduced) {
+        if (IS_RESEARCH_SKY && nebulaBloom.strength > 0.01) {
+          const ndx = s.x - nebulaBloom.bx;
+          const ndy = s.y - nebulaBloom.by;
+          const ndist = Math.hypot(ndx, ndy);
+          const waveR = 32 + (1 - Math.pow(1 - Math.min(nebulaBloom.elapsed / (nebulaBloom.duration * 0.88), 1), 2.2)) * Math.hypot(cw, ch) * 1.05;
+          if (Math.abs(ndist - waveR) < 110 && ndist > 4) {
+            const band = 1 - Math.abs(ndist - waveR) / 110;
+            s.vx += (ndx / ndist) * band * 120 * dt;
+            s.vy += (ndy / ndist) * band * 120 * dt;
+            s.energy = Math.min(1, s.energy + band * 0.72);
+          }
+        }
         if (IS_LITERARY_SKY && bhSurge.strength > 0.01) {
           const bdx = bhSurge.bx - s.x;
           const bdy = bhSurge.by - s.y;
@@ -2450,7 +2767,9 @@
       let a = (s.alpha * (0.72 + Math.sin(t * 1.15 + s.phase) * 0.28) + s.energy * 0.45) * heroBoost;
       a *= textDimFactor(drawX, drawY, 16, s.sparkle ? 0.38 : 0.54);
       a = Math.min(a, 1);
-      const starColor = s.energy > 0.18 ? '#f5dfa2' : s.color;
+      const starColor = s.energy > 0.18
+        ? (IS_RESEARCH_SKY && nebulaBloom.paletteIdx > 0 ? activeNebPal.colors[1] : '#f5dfa2')
+        : s.color;
   
       const kind = s.kind || 'dot';
       const boostR = s.r * (1 + s.energy * 0.38);
@@ -2562,7 +2881,8 @@
         ? typewriterFocus.ty
         : e.homeY + Math.cos(t * e.driftFreqY + e.phase) * e.ampY;
   
-      if (pointer.active) {
+      const isGroundedVolcano = (IS_RESEARCH_SKY && e.type === 'volcano') || isFocusedTypewriter;
+      if (pointer.active && !isGroundedVolcano) {
         const dx = e.x - pointer.x;
         const dy = e.y - pointer.y;
         const dist = Math.hypot(dx, dy);
@@ -2579,35 +2899,47 @@
       let eBhScale = 1;
       let eBhAlpha = 1;
       if (!prefersReduced) {
-        if (IS_LITERARY_SKY && bhSurge.strength > 0.01) {
-          const bdx = bhSurge.bx - e.x;
-          const bdy = bhSurge.by - e.y;
-          const bdist = Math.hypot(bdx, bdy);
-          const pullR = Math.max(cw, ch) * 0.98;
-          if (bdist < pullR && bdist > 8) {
-            const prox = 1 - bdist / pullR;
-            const nx = bdx / bdist, ny = bdy / bdist;
-            const pull = (0.85 + prox * 2.65) * bhSurge.strength;
-            const swirl = (0.50 + prox * 1.55) * bhSurge.strength;
-            e.vx += nx * pull - ny * swirl;
-            e.vy += ny * pull + nx * swirl;
-            e.vAngle += (0.045 + prox * 0.14) * bhSurge.strength;
-            e.energy = Math.min(1, e.energy + prox * 0.4 * bhSurge.strength);
+        if (isFocusedTypewriter) {
+          // Smooth direct glide right beside the active field (no downward dip or spring bounce)
+          const glide = Math.min(1, dt * 4.5);
+          e.x += (tx - e.x) * glide;
+          e.y += (ty - e.y) * glide;
+          e.vx = 0;
+          e.vy = 0;
+          e.rotOffset *= 0.9;
+          e.vAngle = 0;
+          e.energy = Math.min(1, e.energy + dt * 1.5);
+        } else {
+          if (IS_LITERARY_SKY && bhSurge.strength > 0.01) {
+            const bdx = bhSurge.bx - e.x;
+            const bdy = bhSurge.by - e.y;
+            const bdist = Math.hypot(bdx, bdy);
+            const pullR = Math.max(cw, ch) * 0.98;
+            if (bdist < pullR && bdist > 8) {
+              const prox = 1 - bdist / pullR;
+              const nx = bdx / bdist, ny = bdy / bdist;
+              const pull = (0.85 + prox * 2.65) * bhSurge.strength;
+              const swirl = (0.50 + prox * 1.55) * bhSurge.strength;
+              e.vx += nx * pull - ny * swirl;
+              e.vy += ny * pull + nx * swirl;
+              e.vAngle += (0.045 + prox * 0.14) * bhSurge.strength;
+              e.energy = Math.min(1, e.energy + prox * 0.4 * bhSurge.strength);
+            }
+            if (bdist < 185) {
+              const near = Math.max(0, bdist / 185);
+              eBhScale = 0.26 + near * 0.74;
+              eBhAlpha = Math.max(0.08, near);
+            }
           }
-          if (bdist < 185) {
-            const near = Math.max(0, bdist / 185);
-            eBhScale = 0.26 + near * 0.74;
-            eBhAlpha = Math.max(0.08, near);
-          }
+          const effSpring = (IS_LITERARY_SKY && bhSurge.strength > 0.05) ? springK * (1 - bhSurge.strength * 0.84) : springK;
+          e.vx = (e.vx + (tx - e.x) * effSpring) * damping;
+          e.vy = (e.vy + (ty - e.y) * effSpring) * damping;
+          e.x += e.vx;
+          e.y += e.vy;
+          e.rotOffset = (e.rotOffset + e.vAngle) * 0.96;
+          e.vAngle *= 0.94;
+          e.energy *= 0.96;
         }
-        const effSpring = (IS_LITERARY_SKY && bhSurge.strength > 0.05) ? springK * (1 - bhSurge.strength * 0.84) : springK;
-        e.vx = (e.vx + (tx - e.x) * effSpring) * damping;
-        e.vy = (e.vy + (ty - e.y) * effSpring) * damping;
-        e.x += e.vx;
-        e.y += e.vy;
-        e.rotOffset = (e.rotOffset + e.vAngle) * 0.96;
-        e.vAngle *= 0.94;
-        e.energy *= 0.96;
       }
   
       const matched =
@@ -2645,7 +2977,19 @@
       else if (e.type === 'pyramid') drawPyramid(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'elote') drawElote(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'monarch') drawMonarch(ctx, e.x, e.y, angle, sc, stroke, alpha);
-      else if (e.type === 'volcano') { lastVolcanoPos.x = e.x; lastVolcanoPos.y = e.y; drawVolcano(ctx, e.x, e.y, angle, sc, stroke, alpha, t + volcanoErupt * 2.2); }
+      else if (e.type === 'volcano') {
+        lastVolcanoPos.x = e.x;
+        lastVolcanoPos.y = e.y;
+        if (volcanoBtnEl) {
+          volcanoBtnEl.style.left = `${e.x.toFixed(1)}px`;
+          volcanoBtnEl.style.top = `${e.y.toFixed(1)}px`;
+        }
+        const vAlpha = Math.min(0.98, alpha + volcanoErupt * 0.28);
+        drawVolcano(ctx, e.x, e.y, angle, sc, stroke, vAlpha, t + volcanoErupt * 2.4, volcanoErupt);
+      }
+      else if (e.type === 'mudkip') drawMudkip(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'gamingChair') drawGamingChair(ctx, e.x, e.y, angle, sc, stroke, alpha);
+      else if (e.type === 'rgbKeyboard') drawRgbKeyboard(ctx, e.x, e.y, angle, sc, stroke, alpha, t);
       else if (e.type === 'headphones') drawHeadphones(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'mic') drawMic(ctx, e.x, e.y, angle, sc, stroke, alpha);
       else if (e.type === 'cordillera') drawCordillera(ctx, e.x, e.y, angle, sc, stroke, alpha);
@@ -2806,6 +3150,43 @@
           drawMigratingMonarch(ctx, mx, my, glideAngle, flap, m.scale * (isMobileFrame ? 0.74 : 1.0), mAlpha);
         }
       }
+
+      // Floating Matilda gliding gently across the Research Conservatory sky
+      if (researchMatilda.loaded) {
+        if (!prefersReduced) {
+          researchMatilda.progress += (dt / researchMatilda.duration) * (1 + researchMatilda.boost * 2.4);
+          if (researchMatilda.progress > 1.14) {
+            researchMatilda.progress = -0.14;
+            researchMatilda.dir = researchMatilda.dir === 1 ? -1 : 1;
+            researchMatilda.laneY = 0.24 + Math.random() * 0.52;
+          }
+        }
+        if (researchMatilda.progress >= -0.10 && researchMatilda.progress <= 1.10) {
+          const mdx = researchMatilda.dir === 1
+            ? researchMatilda.progress * cw
+            : (1 - researchMatilda.progress) * cw;
+          const mdy = researchMatilda.laneY * ch + Math.sin(t * 0.9 + researchMatilda.phase) * (isMobileFrame ? 14 : researchMatilda.ampY);
+          researchMatilda.x = mdx;
+          researchMatilda.y = mdy;
+          const edgeFade = Math.min(Math.max((researchMatilda.progress + 0.08) / 0.14, 0), 1)
+                         * Math.min(Math.max((1.08 - researchMatilda.progress) / 0.14, 0), 1);
+          const mDim = textDimFactor(mdx, mdy, 48, 0.12);
+          const matAlpha = (isMobileFrame ? 0.58 : 0.76) * edgeFade * mDim;
+          if (matAlpha > 0.02) {
+            const drawW = researchMatilda.size * (isMobileFrame ? 0.72 : 1.0);
+            const drawH = drawW * (researchMatilda.img.naturalHeight / Math.max(researchMatilda.img.naturalWidth, 1));
+            ctx.save();
+            ctx.translate(mdx, mdy);
+            ctx.rotate(Math.sin(t * 1.1 + researchMatilda.phase) * 0.08);
+            if (researchMatilda.dir === -1) ctx.scale(-1, 1);
+            ctx.globalAlpha = matAlpha;
+            ctx.shadowColor = 'rgba(235, 208, 140, 0.36)';
+            ctx.shadowBlur = 10;
+            ctx.drawImage(researchMatilda.img, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+            ctx.restore();
+          }
+        }
+      }
     } else if (IS_LITERARY_SKY) {
       const activeFalling = isMobileFrame ? fallingFeathers.slice(0, 4) : fallingFeathers;
       for (let i = 0; i < activeFalling.length; i++) {
@@ -2834,6 +3215,104 @@
           else if (ff.kind === 'wingsFold') drawArchangelWingsFolded(ctx, fx, fy, swayTilt, fScale, fStroke, fAlpha * 0.92);
           else if (ff.kind === 'wingsWide') drawArchangelWingsWide(ctx, fx, fy, swayTilt, fScale, fStroke, fAlpha * 0.92);
           else drawFeatherSlender(ctx, fx, fy, swayTilt + 0.15, fScale, fStroke, fAlpha);
+        }
+      }
+    } else if (IS_DIGITAL_SKY) {
+      // Option 1: Pixelated Arcade Glitch shockwave expanding across the sky
+      if (arcadePulse.active) {
+        arcadePulse.elapsed += dt;
+        if (arcadePulse.elapsed >= arcadePulse.duration) {
+          arcadePulse.active = false;
+        } else {
+          const u = arcadePulse.elapsed / arcadePulse.duration;
+          const apal = ARCADE_PALETTES[arcadePulse.paletteIdx % ARCADE_PALETTES.length];
+          const maxDiag = Math.hypot(cw, ch) * 1.02;
+          [0, 0.16].forEach((off, idx) => {
+            const w = u - off;
+            if (w <= 0 || w >= 0.85) return;
+            const easeW = 1 - Math.pow(1 - w / 0.85, 2.0);
+            const r = 28 + easeW * maxDiag;
+            const a = Math.sin((w / 0.85) * Math.PI) * (idx === 0 ? 0.58 : 0.34);
+            ctx.save();
+            ctx.strokeStyle = `rgba(${apal.ring}, ${a.toFixed(3)})`;
+            ctx.lineWidth = idx === 0 ? 1.8 : 1.0;
+            ctx.setLineDash([8, 6]);
+            ctx.shadowColor = apal.colors[0];
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.arc(arcadePulse.bx, arcadePulse.by, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+      }
+
+      // Falling colorful Tetris tetrominoes raining down when the Ringed Planet is clicked!
+      for (let i = tetrisPieces.length - 1; i >= 0; i--) {
+        const tp = tetrisPieces[i];
+        tp.y += tp.vy * dt;
+        tp.x += tp.vx * dt;
+        tp.rot += tp.vrot * dt;
+        tp.life -= dt * tp.decay;
+        if (tp.life <= 0 || tp.y > ch + 70) {
+          tetrisPieces.splice(i, 1);
+          continue;
+        }
+        const tDim = textDimFactor(tp.x, tp.y, 26, 0.16);
+        const ta = Math.min(0.88, tp.life) * tDim;
+        if (ta > 0.02) {
+          ctx.save();
+          ctx.translate(tp.x, tp.y);
+          ctx.rotate(tp.rot);
+          ctx.globalAlpha = ta;
+          ctx.strokeStyle = tp.color;
+          ctx.fillStyle = tp.color;
+          ctx.shadowColor = tp.color;
+          ctx.shadowBlur = 8;
+          ctx.lineWidth = 1.0;
+          const sz = tp.cell;
+          tp.cells.forEach(([cx0, cy0]) => {
+            const bx = (cx0 - 1) * sz;
+            const by = (cy0 - 0.5) * sz;
+            ctx.globalAlpha = ta * 0.24;
+            ctx.fillRect(bx, by, sz - 1.5, sz - 1.5);
+            ctx.globalAlpha = ta;
+            ctx.strokeRect(bx, by, sz - 1.5, sz - 1.5);
+          });
+          ctx.restore();
+        }
+      }
+
+      // Flying Hana & Matilda gliding cheerfully across the Digital Culture Hub sky!
+      const activeDogs = isMobileFrame ? flyingDogs.slice(0, 2) : flyingDogs;
+      for (let i = 0; i < activeDogs.length; i++) {
+        const fd = activeDogs[i];
+        if (!prefersReduced) {
+          fd.progress += (dt / fd.duration) * (1 + dogBoost * 2.2);
+          if (fd.progress > 1.14) {
+            fd.progress = -0.14;
+            fd.laneY = 0.22 + Math.random() * 0.62;
+          }
+        }
+        if (!fd.loaded || fd.progress < -0.10 || fd.progress > 1.10) continue;
+        const dx = fd.dir === 1 ? fd.progress * cw : (1 - fd.progress) * cw;
+        const dy = fd.laneY * ch + Math.sin(t * 0.95 + fd.phase) * (isMobileFrame ? fd.ampY * 0.6 : fd.ampY);
+        const edgeFade = Math.min(Math.max((fd.progress + 0.08) / 0.14, 0), 1) * Math.min(Math.max((1.08 - fd.progress) / 0.14, 0), 1);
+        const dim = textDimFactor(dx, dy, 48, 0.14);
+        const dAlpha = (isMobileFrame ? 0.62 : 0.78) * edgeFade * dim;
+        if (dAlpha > 0.02) {
+          const drawSize = fd.size * (isMobileFrame ? 0.74 : 1.0);
+          const ratio = fd.img.naturalHeight / Math.max(fd.img.naturalWidth, 1);
+          const dw = drawSize;
+          const dh = drawSize * ratio;
+          ctx.save();
+          ctx.translate(dx, dy);
+          ctx.rotate(fd.tilt + Math.sin(t * 1.15 + fd.phase) * 0.07);
+          ctx.globalAlpha = dAlpha;
+          ctx.shadowColor = 'rgba(159, 217, 224, 0.35)';
+          ctx.shadowBlur = 10;
+          ctx.drawImage(fd.img, -dw * 0.5, -dh * 0.5, dw, dh);
+          ctx.restore();
         }
       }
     } else if (!IS_CONTACT_SKY) {
@@ -2989,12 +3468,20 @@
      ======================================================================= */
   rexBtn.addEventListener('click', e => {
     e.stopPropagation();
-    rexBtn.classList.remove('trotting');
-    void rexBtn.offsetWidth;
-    rexBtn.classList.add('trotting');
-  
+    if (IS_DIGITAL_SKY) {
+      rexBtn.classList.remove('is-driving');
+      void rexBtn.offsetWidth;
+      rexBtn.classList.add('is-driving');
+      clearTimeout(kartTimer);
+      kartTimer = setTimeout(() => rexBtn.classList.remove('is-driving'), 7250);
+      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('kart');
+    } else {
+      rexBtn.classList.remove('trotting');
+      void rexBtn.offsetWidth;
+      rexBtn.classList.add('trotting');
+      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('rex');
+    }
     ptero.dipVel = 26;
-    if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('rex');
   
     const rect = rexBtn.getBoundingClientRect();
     const origin = getCanvasPoint(rect.left + rect.width * 0.3, rect.top + rect.height * 0.3);
@@ -3047,6 +3534,7 @@
     rexBtn.classList.remove('bh-resisting');
     rexNoteText.textContent = window.SITE_COPY[STATE.currentLang].rexNotes[rexNoteIndex];
     rexNote.classList.add('open');
+        lastRexNoteOpenAt = performance.now();
     rexBtn.setAttribute('aria-expanded', 'true');
     clearTimeout(rexNoteTimer);
     rexNoteTimer = setTimeout(() => {
@@ -3062,7 +3550,8 @@
   });
   
   document.addEventListener('click', e => {
-    if (rexNote.classList.contains('open') && !rexNote.contains(e.target) && !rexBtn.contains(e.target) && !e.target.closest('#literary-blackhole')) {
+    if (performance.now() - lastRexNoteOpenAt < 450) return;
+    if (rexNote.classList.contains('open') && !rexNote.contains(e.target) && !rexBtn.contains(e.target) && !e.target.closest('#literary-blackhole, #research-nebula, #res-neb-trigger, #res-volcano-btn, #dig-planet-btn, #dig-rex-ref')) {
       rexNote.classList.remove('open');
       rexBtn.setAttribute('aria-expanded', 'false');
     }
@@ -3146,12 +3635,13 @@
         rexNoteText.textContent = panicList[bhSurge.panicIdx];
         rexNote.dataset.bhPanic = '1';
         rexNote.classList.add('open');
+        lastRexNoteOpenAt = performance.now();
         rexBtn.setAttribute('aria-expanded', 'true');
 
         clearTimeout(bhRexTimer);
         bhRexTimer = setTimeout(() => {
           rexBtn.classList.remove('bh-resisting');
-        }, 3450);
+        }, 4850);
 
         clearTimeout(rexNoteTimer);
         rexNoteTimer = setTimeout(() => {
@@ -3181,45 +3671,211 @@
           ? Math.min(cw - 44, r.right - 22)
           : Math.min(cw - 64, r.right + 58);
         typewriterFocus.ty = isMob
-          ? Math.max(82, r.top - 20)
-          : Math.max(94, Math.min(ch - 72, r.top + Math.min(36, r.height * 0.45)));
+          ? Math.max(82, Math.min(ch - 120, r.top - 16))
+          : Math.max(96, Math.min(ch - 110, r.top + 26));
         typewriterFocus.hasTarget = true;
       }
     },
-    triggerResearchNebulaPulse(ox, oy) {
+    triggerVolcanoEruption() {
       if (!IS_RESEARCH_SKY) return;
-      nebulaPulse = 1.6;
-      monarchBoost = Math.max(monarchBoost, 1.0);
-      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('nebula');
-      const cx = ox || cw * 0.72;
-      const cy = oy || ch * 0.78;
-      ripples.push({ x: cx, y: cy, r: 10, maxR: 260, life: 1.0 });
-      for (let i = 0; i < 22; i++) {
-        const ang = (Math.PI * 2 * i) / 22 + Math.random() * 0.25;
-        const spd = 42 + Math.random() * 76;
+      volcanoErupt = 2.6;
+      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('volcano');
+      const vx = lastVolcanoPos.x > 0 ? lastVolcanoPos.x : cw * 0.16;
+      const vy = lastVolcanoPos.y > 0 ? lastVolcanoPos.y : ch * 0.76;
+      ripples.push({ x: vx, y: vy - 10, r: 8, maxR: 155, life: 1.0 });
+      for (let i = 0; i < 34; i++) {
+        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.35;
+        const spd = 55 + Math.random() * 115;
         sparks.push({
-          char: i % 2 === 0 ? '✦' : '·',
-          color: i % 3 === 0 ? '#fff4d6' : (i % 3 === 1 ? '#ebd08c' : '#c7bef5'),
-          x: cx, y: cy,
+          char: i % 3 === 0 ? '✦' : '·',
+          color: i % 3 === 0 ? '#fff4d6' : (i % 3 === 1 ? '#ebd08c' : '#f2a49c'),
+          x: vx + (Math.random() - 0.5) * 10,
+          y: vy - 12,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          size: 11 + Math.random() * 6,
+          size: 12 + Math.random() * 7,
           life: 1.0,
-          decay: 0.42 + Math.random() * 0.2
+          decay: 0.36 + Math.random() * 0.22
         });
       }
       if (rexBtn && rexNote && rexNoteText) {
+        rexBtn.classList.remove('trotting');
+        void rexBtn.offsetWidth;
+        rexBtn.classList.add('trotting');
         const lang = STATE.currentLang || 'en';
         rexNoteText.textContent = lang === 'es'
-          ? '¡Cuidado con la nebulosa! Casi salen volando mis notas de investigación.'
-          : 'Careful with the nebula! My research notes almost floated away.';
+          ? '¡Erupción dorada! Ese volcán tiene toda la energía de Veracruz y Puebla.'
+          : 'Golden eruption! That volcano carries all the energy of Veracruz and Puebla.';
         rexNote.classList.add('open');
+        lastRexNoteOpenAt = performance.now();
         rexBtn.setAttribute('aria-expanded', 'true');
         clearTimeout(rexNoteTimer);
         rexNoteTimer = setTimeout(() => {
           rexNote.classList.remove('open');
           rexBtn.setAttribute('aria-expanded', 'false');
         }, 5200);
+      }
+    },
+    triggerResearchNebulaPulse(ox, oy) {
+      if (!IS_RESEARCH_SKY) return;
+      nebulaBloom.clicks++;
+      nebulaBloom.paletteIdx = nebulaBloom.clicks % NEBULA_PALETTES.length;
+      nebulaBloom.active = true;
+      nebulaBloom.elapsed = 0;
+      nebulaPulse = 2.0;
+      monarchBoost = Math.max(monarchBoost, 1.45);
+
+      const pal = NEBULA_PALETTES[nebulaBloom.paletteIdx];
+      const nebBox = document.getElementById('research-nebula');
+      if (nebBox) {
+        nebBox.setAttribute('data-palette', String(nebulaBloom.paletteIdx));
+        nebBox.classList.remove('is-blooming');
+        void nebBox.offsetWidth;
+        nebBox.classList.add('is-blooming');
+        const nr = nebBox.getBoundingClientRect();
+        nebulaBloom.bx = ox || (nr.left + nr.width * 0.62);
+        nebulaBloom.by = oy || (nr.top + nr.height * 0.56);
+      } else {
+        nebulaBloom.bx = ox || cw * 0.74;
+        nebulaBloom.by = oy || ch * 0.76;
+      }
+
+      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('nebula');
+
+      // Dramatic supernova burst of chromatic stars & stardust
+      for (let i = 0; i < 38; i++) {
+        const ang = (Math.PI * 2 * i) / 38 + (Math.random() - 0.5) * 0.18;
+        const spd = 65 + Math.random() * 145;
+        sparks.push({
+          char: i % 2 === 0 ? '✦' : '·',
+          color: pal.colors[i % pal.colors.length],
+          x: nebulaBloom.bx + (Math.random() - 0.5) * 18,
+          y: nebulaBloom.by + (Math.random() - 0.5) * 18,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 12 + Math.random() * 7,
+          life: 1.0,
+          decay: 0.30 + Math.random() * 0.18
+        });
+      }
+
+      if (rexBtn && rexNote && rexNoteText) {
+        rexBtn.classList.remove('trotting');
+        void rexBtn.offsetWidth;
+        rexBtn.classList.add('trotting');
+        const lang = STATE.currentLang || 'en';
+        const linesEs = [
+          '¡Supernova en el conservatorio! Cada clic cambia los colores de la nebulosa.',
+          '¡Guau! Mira cómo se expande la nebulosa por todo el cielo.',
+          '¡Cuidado con la onda cósmica! Casi salen volando mis notas de investigación.'
+        ];
+        const linesEn = [
+          'Supernova in the conservatory! Every click shifts the nebula into a new palette.',
+          'Whoa! Watch the nebula bloom across the entire night sky.',
+          'Watch out for the cosmic wave! My research notes almost floated away.'
+        ];
+        const arr = lang === 'es' ? linesEs : linesEn;
+        rexNoteText.textContent = arr[(nebulaBloom.clicks - 1) % arr.length];
+        rexNote.classList.add('open');
+        lastRexNoteOpenAt = performance.now();
+        rexBtn.setAttribute('aria-expanded', 'true');
+        clearTimeout(rexNoteTimer);
+        rexNoteTimer = setTimeout(() => {
+          rexNote.classList.remove('open');
+          rexBtn.setAttribute('aria-expanded', 'false');
+        }, 5600);
+      }
+    },
+    triggerDigitalArcadePulse(ox, oy) {
+      if (!IS_DIGITAL_SKY) return;
+      arcadePulse.clicks++;
+      arcadePulse.paletteIdx = 1 + ((arcadePulse.clicks - 1) % 3);
+      arcadePulse.active = true;
+      arcadePulse.elapsed = 0;
+      arcadePulse.bx = ox || cw * 0.5;
+      arcadePulse.by = oy || ch * 0.72;
+      rgbSurge = 3.2;
+      dogBoost = 2.6;
+      document.body.setAttribute('data-arcade', String(arcadePulse.paletteIdx));
+      if (window.DIGITAL_PLANET && window.DIGITAL_PLANET.pulse) {
+        window.DIGITAL_PLANET.pulse(arcadePulse.paletteIdx);
+      }
+      // Automatically return the Digital Culture Hub & planet smoothly to normal after 6.8s
+      clearTimeout(arcadeRevertTimer);
+      arcadeRevertTimer = setTimeout(() => {
+        document.body.setAttribute('data-arcade', '0');
+        if (window.DIGITAL_PLANET && window.DIGITAL_PLANET.setPalette) {
+          window.DIGITAL_PLANET.setPalette(0);
+        }
+      }, 6800);
+      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('arcade');
+
+      const apal = ARCADE_PALETTES[arcadePulse.paletteIdx];
+      const pixelGlyphs = ['▪', '✦', '◆', '·'];
+      for (let i = 0; i < 36; i++) {
+        const ang = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.16;
+        const spd = 70 + Math.random() * 145;
+        sparks.push({
+          char: pixelGlyphs[i % pixelGlyphs.length],
+          color: apal.colors[i % apal.colors.length],
+          x: arcadePulse.bx, y: arcadePulse.by,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 11 + Math.random() * 6,
+          life: 1.0,
+          decay: 0.34 + Math.random() * 0.2
+        });
+      }
+
+      // Spawn colorful falling Tetris blocks across the entire sky!
+      const pieceCount = cw <= 720 ? 16 : 28;
+      for (let i = 0; i < pieceCount; i++) {
+        const shape = TETRIS_SHAPES[Math.floor(Math.random() * TETRIS_SHAPES.length)];
+        tetrisPieces.push({
+          cells: shape,
+          color: TETRIS_COLORS[i % TETRIS_COLORS.length],
+          x: 24 + Math.random() * Math.max(cw - 48, 100),
+          y: -25 - Math.random() * 240,
+          vx: (Math.random() - 0.5) * 18,
+          vy: 58 + Math.random() * 64,
+          rot: (Math.floor(Math.random() * 4) * Math.PI) / 2,
+          vrot: (Math.random() - 0.5) * 0.45,
+          cell: cw <= 720 ? 9 : 11,
+          life: 1.45 + Math.random() * 0.7,
+          decay: 0.16 + Math.random() * 0.06
+        });
+      }
+
+      // Also launch AcademicRex in his larger, slower racing kart!
+      if (rexBtn) {
+        rexBtn.classList.remove('is-driving');
+        void rexBtn.offsetWidth;
+        rexBtn.classList.add('is-driving');
+        clearTimeout(kartTimer);
+        kartTimer = setTimeout(() => rexBtn.classList.remove('is-driving'), 7250);
+      }
+      if (rexBtn && rexNote && rexNoteText) {
+        const lang = STATE.currentLang || 'en';
+        const linesEs = [
+          '¡Modo Arcade activado! ¡Cambio de paleta cósmica y vuelta en carrito!',
+          '¡RGB al máximo! Hana, Matilda y yo nos vamos de paseo por el stream.',
+          '¡Level Up! Vuelve a picar el portal para otro tema gamer nocturno.'
+        ];
+        const linesEn = [
+          'Arcade Mode engaged! Cosmic palette shift and kart lap incoming!',
+          'RGB maxed out! Hana, Matilda, and I are cruising across the stream sky.',
+          'Level Up! Click the portal again for another nocturnal gamer palette.'
+        ];
+        const arr = lang === 'es' ? linesEs : linesEn;
+        rexNoteText.textContent = arr[(arcadePulse.clicks - 1) % arr.length];
+        rexNote.classList.add('open');
+        lastRexNoteOpenAt = performance.now();
+        rexBtn.setAttribute('aria-expanded', 'true');
+        clearTimeout(rexNoteTimer);
+        rexNoteTimer = setTimeout(() => {
+          rexNote.classList.remove('open');
+          rexBtn.setAttribute('aria-expanded', 'false');
+        }, 5400);
       }
     },
     launchSentLetter() {

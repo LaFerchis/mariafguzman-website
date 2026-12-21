@@ -2319,3 +2319,34 @@ body {
     display: none !important;
   }
 }
+
+/* v49 — 3-State Audio Pill Button (OFF / SFX / ALL) */
+.audio-btn {
+  width: auto !important;
+  height: 30px;
+  padding: 0 10px;
+  gap: 5px;
+  border-radius: 999px !important;
+}
+.audio-mode-lbl {
+  font-family: var(--font-ui);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.audio-btn.is-sfx {
+  border-color: rgba(159, 217, 224, 0.62);
+  color: var(--sea-teal);
+  background: rgba(159, 217, 224, 0.08);
+}
+.audio-btn.is-sfx .audio-wave:not(.audio-wave-2) {
+  opacity: 1;
+}
+.audio-btn.is-sfx .audio-mute-line {
+  opacity: 0;
+}
+.preloader-sound-btns {
+  flex-wrap: wrap;
+  justify-content: center;
+}

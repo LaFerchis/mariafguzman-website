@@ -219,6 +219,7 @@
       const soundWrap = document.getElementById('preloader-sound');
       const soundQ = document.getElementById('preloader-sound-q');
       const btnOn = document.getElementById('preloader-sound-on');
+      const btnSfx = document.getElementById('preloader-sound-sfx');
       const btnOff = document.getElementById('preloader-sound-off');
       const finishPreloader = () => {
         preloader.classList.add('is-done');
@@ -226,9 +227,10 @@
       };
 
       const curLang = STATE.currentLang === 'es' ? 'es' : 'en';
-      if (soundQ) soundQ.textContent = curLang === 'es' ? '¿Deseas entrar con sonido ambiental?' : 'Enter with ambient sound?';
-      if (btnOn) btnOn.textContent = curLang === 'es' ? 'Con sonido' : 'With sound';
-      if (btnOff) btnOff.textContent = curLang === 'es' ? 'Sin sonido' : 'Silent';
+      if (soundQ) soundQ.textContent = curLang === 'es' ? '¿Cómo prefieres entrar?' : 'Choose your sound experience';
+      if (btnOn) btnOn.textContent = curLang === 'es' ? 'Música + efectos' : 'Music + SFX';
+      if (btnSfx) btnSfx.textContent = curLang === 'es' ? 'Solo efectos' : 'SFX only';
+      if (btnOff) btnOff.textContent = curLang === 'es' ? 'Silencio' : 'Silent';
 
       if (soundWrap && btnOn && btnOff) {
         let done = false;
@@ -238,17 +240,22 @@
           clearTimeout(autoSilentTimer);
           finishPreloader();
         };
-        // Default silent entry if visitor doesn't click anything (~3.2s)
         const autoSilentTimer = setTimeout(() => {
           if (window.SITE_AUDIO && !window.SITE_AUDIO.isEnabled()) {
             window.SITE_AUDIO.disable();
           }
           closeOnce();
-        }, 3200);
+        }, 3800);
         btnOn.addEventListener('click', () => {
           if (window.SITE_AUDIO && window.SITE_AUDIO.enable) window.SITE_AUDIO.enable();
           closeOnce();
         });
+        if (btnSfx) {
+          btnSfx.addEventListener('click', () => {
+            if (window.SITE_AUDIO && window.SITE_AUDIO.enableSfxOnly) window.SITE_AUDIO.enableSfxOnly();
+            closeOnce();
+          });
+        }
         btnOff.addEventListener('click', () => {
           if (window.SITE_AUDIO && window.SITE_AUDIO.disable) window.SITE_AUDIO.disable();
           closeOnce();
