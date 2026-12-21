@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Academic Rex Arcade — María F. Guzmán</title>
-  <meta name="description" content="Academic Rex Arcade — Escape the Event Horizon or sprint the Orbital Ring with AcademicRex, Dr. Pterodactyl, Bibliosaurus, Glosatops, and Narraptor. Compete on the global Top 10 leaderboard." />
+  <meta name="description" content="Academic Rex Arcade — Escape the Event Horizon or climb the Nebula with 5 colored academic dinosaurs, inkwell boosts, end-of-run trivia, and a global Top 10 leaderboard." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=54" />
-  <link rel="stylesheet" href="css/research.css?v=54" />
-  <link rel="stylesheet" href="css/game.css?v=54" />
+  <link rel="stylesheet" href="css/styles.css?v=55" />
+  <link rel="stylesheet" href="css/research.css?v=55" />
+  <link rel="stylesheet" href="css/game.css?v=55" />
 </head>
 <body data-sky="game">
   <div class="sky-backdrop" aria-hidden="true"></div>
@@ -22,6 +22,7 @@
     <a href="index.html" class="back-link" data-gcopy="backHome">← Home</a>
 
     <div class="nav-right">
+      <button type="button" class="arcade-music-btn is-on" id="arcade-music-btn" aria-pressed="true" title="Toggle arcade soundtrack">♪ ARCADE</button>
       <button class="lang-btn" type="button" id="lang-toggle" aria-label="Switch language between English and Spanish">
         <span class="lang-active" id="lang-en">EN</span>
         <span class="lang-divider">|</span>
@@ -42,20 +43,10 @@
       <span class="sm-twinkle sm-tone-rose" style="left:9%;top:82%;width:1.6px;height:1.6px;animation-duration:4.5s;animation-delay:2.7s;"></span>
       <span class="sm-twinkle sm-tone-gold" style="left:27%;top:88%;width:2.4px;height:2.4px;animation-duration:3.9s;animation-delay:0.9s;"></span>
       <span class="sm-twinkle sm-tone-silver" style="left:34%;top:14%;width:1.5px;height:1.5px;animation-duration:6.1s;animation-delay:1.5s;"></span>
-      <span class="sm-twinkle sm-tone-ivory" style="left:42%;top:7%;width:2.2px;height:2.2px;animation-duration:4.7s;animation-delay:3.1s;"></span>
-      <span class="sm-twinkle sm-tone-gold" style="left:53%;top:11%;width:1.8px;height:1.8px;animation-duration:5.2s;animation-delay:0.4s;"></span>
-      <span class="sm-twinkle sm-tone-ivory" style="left:64%;top:9%;width:2.5px;height:2.5px;animation-duration:4.1s;animation-delay:2.2s;"></span>
-      <span class="sm-twinkle sm-tone-silver" style="left:76%;top:15%;width:1.6px;height:1.6px;animation-duration:5.6s;animation-delay:1.3s;"></span>
       <span class="sm-twinkle sm-tone-gold" style="left:86%;top:10%;width:2.2px;height:2.2px;animation-duration:4.4s;animation-delay:2.9s;"></span>
       <span class="sm-twinkle sm-tone-ivory" style="left:92%;top:24%;width:1.8px;height:1.8px;animation-duration:5.0s;animation-delay:0.7s;"></span>
-      <span class="sm-twinkle sm-tone-gold" style="left:82%;top:33%;width:2.6px;height:2.6px;animation-duration:3.7s;animation-delay:1.9s;"></span>
-      <span class="sm-twinkle sm-tone-silver" style="left:90%;top:47%;width:1.5px;height:1.5px;animation-duration:6.2s;animation-delay:2.5s;"></span>
       <span class="sm-twinkle sm-tone-rose" style="left:85%;top:63%;width:2.2px;height:2.2px;animation-duration:4.6s;animation-delay:0.3s;"></span>
-      <span class="sm-twinkle sm-tone-ivory" style="left:93%;top:76%;width:2.0px;height:2.0px;animation-duration:5.3s;animation-delay:1.6s;"></span>
       <span class="sm-twinkle sm-tone-gold" style="left:79%;top:86%;width:2.4px;height:2.4px;animation-duration:4.0s;animation-delay:3.0s;"></span>
-      <span class="sm-twinkle sm-tone-silver" style="left:67%;top:91%;width:1.6px;height:1.6px;animation-duration:5.7s;animation-delay:1.0s;"></span>
-      <span class="sm-twinkle sm-tone-ivory" style="left:52%;top:89%;width:2.0px;height:2.0px;animation-duration:4.8s;animation-delay:2.1s;"></span>
-      <span class="sm-twinkle sm-tone-gold" style="left:38%;top:84%;width:1.8px;height:1.8px;animation-duration:5.5s;animation-delay:0.5s;"></span>
     </div>
     <div class="super-menu-top">
       <a href="index.html" class="brand-link super-menu-brand" data-close-menu>María F. Guzmán</a>
@@ -81,49 +72,46 @@
         <span class="sm-title-row" data-smcopy="menuDigital">DIGITAL CULTURE HUB</span>
         <span class="sm-sub" data-smcopy="menuDigitalSub">TuMaestra_</span>
       </a>
-      <a href="game.html" class="super-menu-link">
-        <span class="sm-title-row">
-          <span class="sm-star">✦</span>
-          <span data-smcopy="menuGame">ACADEMIC REX ARCADE</span>
-          <span class="sm-star">✦</span>
-        </span>
-        <span class="sm-sub" data-smcopy="menuGameSub">Mini-Game · Global Leaderboard</span>
-      </a>
       <a href="contact.html" class="super-menu-link">
         <span class="sm-title-row" data-smcopy="menuContact">CONTACT</span>
       </a>
     </nav>
     <div class="super-menu-foot">
+      <div class="super-menu-arcade-wrap">
+        <a href="game.html" class="super-menu-arcade-pill" data-close-menu>
+          <svg class="sm-mini-rex" viewBox="0 0 36 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.8 14.2 C27.2 14.8 31.8 13.4 34.4 10.6 C32 15.2 28.2 17.8 22.8 18.4"/><path d="M13 11.5 C17.5 13 21.5 14 23 14.2 L23 18.4 C19 19.6 15.2 19.5 12.8 18 C11.4 16.5 11.4 13.8 13 11.5 Z"/><path d="M21 18.4 L20.2 26.2 M15.2 18.6 L14.4 26.2"/><path d="M13.2 11.4 C13.5 7.4 10.6 5.6 7.4 6.0 L2.6 7.4 L2.8 9.6 L7.6 10.2 L11.4 12.2"/><circle cx="8.2" cy="8.1" r="1.1" fill="currentColor" stroke="none"/></svg>
+          <span>✦</span>
+          <span data-smcopy="menuGame">ACADEMIC REX ARCADE</span>
+        </a>
+      </div>
       <span data-smcopy="menuLocation">Mexico &middot; Canada</span>
     </div>
   </div>
 
   <main class="game-shell">
-    <!-- Compact Editorial Title + Mode Tabs -->
     <section class="game-header">
-      <p class="game-eyebrow" data-gcopy="eyebrow">Interactive Universe · Two Cosmic Modes</p>
+      <p class="game-eyebrow" data-gcopy="eyebrow">Interactive Universe · Color Arcade Edition</p>
       <h1 class="game-title" data-gcopy="title">Academic Rex Arcade</h1>
 
-      <!-- Mode Switcher: 1. Fuga del Horizonte | 2. Runner Orbital -->
+      <!-- Mode Switcher: 01 Event Horizon Escape | 02 Nebula Jump -->
       <div class="mode-tabs" role="tablist" aria-label="Game modes">
         <button type="button" class="mode-tab is-active" id="tab-horizon" data-mode="horizon" role="tab" aria-selected="true">
           <span class="mode-num">01</span>
           <span class="mode-copy">
             <strong data-gcopy="modeHorizonTitle">Event Horizon Escape</strong>
-            <small data-gcopy="modeHorizonSub">Outrun the black hole across 3 worlds</small>
+            <small data-gcopy="modeHorizonSub">Classic runner outrunning the black hole</small>
           </span>
         </button>
-        <button type="button" class="mode-tab" id="tab-orbital" data-mode="orbital" role="tab" aria-selected="false">
+        <button type="button" class="mode-tab" id="tab-nebula" data-mode="nebula" role="tab" aria-selected="false">
           <span class="mode-num">02</span>
           <span class="mode-copy">
-            <strong data-gcopy="modeOrbitalTitle">Orbital Runner</strong>
-            <small data-gcopy="modeOrbitalSub">Sprint the luminous ring around the abyss</small>
+            <strong data-gcopy="modeNebulaTitle">Nebula Jump</strong>
+            <small data-gcopy="modeNebulaSub">Vertical climb through the cosmic codex</small>
           </span>
         </button>
       </div>
     </section>
 
-    <!-- Main 2-Column Workspace: Arena + Hall of Fame -->
     <section class="arcade-layout">
       <div class="arcade-main">
         <!-- 5-Dino Squad Selector -->
@@ -151,16 +139,34 @@
             </div>
           </div>
 
-          <!-- Start Overlay -->
+          <!-- Start Overlay with Clear Instructions -->
           <div class="arena-overlay is-visible" id="start-overlay">
             <p class="ov-kicker" id="ov-mode-kicker">Mode 01 · Event Horizon Escape</p>
-            <h2 class="ov-heading" id="ov-start-title" data-gcopy="readyHeading">Ready to defy gravity?</h2>
-            <p class="ov-desc" id="ov-mode-desc">Jump obstacles, collect stars to pull away from the black hole, or run near the rim for ×3 points.</p>
+            <h2 class="ov-heading" id="ov-start-title" data-gcopy="readyHeading">Ready to play?</h2>
+
+            <div class="ov-guide-grid">
+              <div class="ov-guide-item">
+                <span class="ov-guide-ico is-danger">▲</span>
+                <strong data-gcopy="guideAvoidTitle">Jump / Dodge</strong>
+                <span id="guide-avoid-text">Books, pyramids, volcanoes, Quetzalcóatl, typewriters, CRT &amp; 404.</span>
+              </div>
+              <div class="ov-guide-item">
+                <span class="ov-guide-ico is-gold">✒</span>
+                <strong data-gcopy="guideCollectTitle">Collect (+PTS)</strong>
+                <span data-gcopy="guideCollectDesc">Inkwells (+35 &amp; boost), volutas, feathers &amp; Matilda/Hana charms.</span>
+              </div>
+              <div class="ov-guide-item">
+                <span class="ov-guide-ico is-teal">✦</span>
+                <strong data-gcopy="guideTrickTitle">Mode Trick</strong>
+                <span id="guide-trick-text">Stay near the black hole rim for ×3 points &amp; pass Top 10 banners.</span>
+              </div>
+            </div>
+
             <button type="button" class="ov-play-btn" id="btn-start" data-gcopy="startBtn">Play ▸</button>
-            <p class="ov-controls" data-gcopy="controlsHint">Space / ↑ / Tap: Jump &amp; Double Jump · ↓ / Swipe Down: Duck / Slam</p>
+            <p class="ov-controls" id="ov-controls-hint">Space / ↑: Jump &amp; Double Jump · ↓: Duck / Slam</p>
           </div>
 
-          <!-- Game Over + Leaderboard Submit Overlay -->
+          <!-- Game Over + Bonus Trivia + Leaderboard Submit Overlay -->
           <div class="arena-overlay" id="gameover-overlay" aria-hidden="true">
             <p class="ov-kicker" id="go-kicker">Pulled into the Event Horizon</p>
             <div class="go-score-row">
@@ -168,6 +174,17 @@
               <span class="go-score-pts" data-gcopy="ptsLabel">PTS</span>
             </div>
             <p class="go-rival-nudge" id="go-rival-nudge"></p>
+
+            <!-- Optional Bonus Trivia Box -->
+            <div class="go-trivia" id="go-trivia">
+              <div class="go-trivia-head">
+                <span data-gcopy="triviaTag">✦ Bonus Trivia (+60 PTS)</span>
+                <button type="button" class="go-trivia-skip" id="btn-skip-trivia" data-gcopy="skipTrivia">Skip</button>
+              </div>
+              <p class="go-trivia-q" id="go-trivia-q"></p>
+              <div class="go-trivia-opts" id="go-trivia-opts"></div>
+              <p class="go-trivia-fb" id="go-trivia-fb"></p>
+            </div>
 
             <!-- Submit Nickname Form -->
             <form class="go-submit-form" id="go-submit-form">
@@ -177,11 +194,10 @@
             <p class="go-submit-status" id="go-submit-status" aria-live="polite"></p>
 
             <div class="go-actions">
-              <button type="button" class="ov-play-btn" id="btn-retry" data-gcopy="retryBtn">Play Again ↻</button>
+              <button type="button" class="ov-play-btn" id="btn-retry" data-gcopy="retryBtn">Rematch ↻</button>
               <button type="button" class="ov-alt-btn" id="btn-switch-mode" data-gcopy="switchModeBtn">Try Other Mode →</button>
             </div>
 
-            <!-- Subtle Academic / Literary Archive Discovery Tidbit -->
             <div class="go-discovery" id="go-discovery">
               <span class="go-disc-tag" data-gcopy="discTag">✦ From the Archive</span>
               <p class="go-disc-text" id="go-disc-text"></p>
@@ -190,10 +206,10 @@
           </div>
         </div>
 
-        <!-- Touch Action Bar (visible on touch/mobile screens for crisp thumb play) -->
+        <!-- Touch Action Bar (switches automatically to ↻ REMATCH on Game Over!) -->
         <div class="touch-controls" id="touch-controls">
-          <button type="button" class="touch-btn touch-duck" id="touch-duck" data-gcopy="touchDuck">↓ Duck / Slam</button>
-          <button type="button" class="touch-btn touch-jump" id="touch-jump" data-gcopy="touchJump">↑ Jump / Glide</button>
+          <button type="button" class="touch-btn touch-duck" id="touch-left" data-gcopy="touchDuck">↓ Duck / Slam</button>
+          <button type="button" class="touch-btn touch-jump" id="touch-right" data-gcopy="touchJump">↑ Jump / Glide</button>
         </div>
       </div>
 
@@ -204,9 +220,8 @@
             <p class="hall-kicker" data-gcopy="hallKicker">Hall of Fame · Top 10</p>
             <h2 class="hall-title" id="hall-title">Event Horizon Escape</h2>
           </div>
-          <span class="hall-storage-pill" id="hall-storage-pill" title="Leaderboard sync status">Global</span>
+          <span class="hall-storage-pill" id="hall-storage-pill">Local</span>
         </div>
-
         <ol class="hall-list" id="hall-list"></ol>
         <p class="hall-footnote" id="hall-footnote" data-gcopy="hallFootnote">Beat any score to claim your spot on the cosmic record board.</p>
       </aside>
@@ -226,8 +241,8 @@
     </nav>
   </footer>
 
-  <script src="js/audio.js?v=54"></script>
-  <script src="js/supermenu.js?v=54"></script>
-  <script src="js/game.js?v=54"></script>
+  <script src="js/audio.js?v=55"></script>
+  <script src="js/supermenu.js?v=55"></script>
+  <script src="js/game.js?v=55"></script>
 </body>
 </html>

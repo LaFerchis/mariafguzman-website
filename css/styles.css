@@ -2353,8 +2353,16 @@ body {
 
 
 /* =========================================================================
-   v54 UPGRADE — Compact PLAY / JUGAR Pill beside AcademicRex (Zero-Search!)
+   v55 UPGRADE — Mobile Sky Bleed Fix, Glowing PLAY Pill & SuperMenu Arcade Badge
    ========================================================================= */
+@media (max-width: 780px) {
+  .sky-backdrop,
+  #sky {
+    bottom: -140px;
+    height: calc(100lvh + 140px);
+  }
+}
+
 .rex-widget {
   flex-direction: row !important;
   align-items: center !important;
@@ -2362,14 +2370,16 @@ body {
 }
 
 .rex-play-pill {
+  position: relative;
+  overflow: hidden;
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(235, 208, 140, 0.48);
-  background: rgba(5, 11, 24, 0.78);
+  border: 1px solid rgba(235, 208, 140, 0.72);
+  background: rgba(6, 13, 28, 0.84);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-family: var(--font-ui);
@@ -2377,35 +2387,89 @@ body {
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--gold);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 12px rgba(235, 208, 140, 0.14);
+  color: #fff3d1;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.48), 0 0 16px rgba(235, 208, 140, 0.34);
+  animation: rexPillBreath 3.2s ease-in-out infinite;
   transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease, transform 0.25s ease;
   white-space: nowrap;
 }
 
+.rex-play-pill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 248, 224, 0.42), transparent);
+  animation: rexPillShine 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes rexPillBreath {
+  0%, 100% { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 11px rgba(235, 208, 140, 0.24); }
+  50%      { box-shadow: 0 4px 22px rgba(0, 0, 0, 0.52), 0 0 22px rgba(235, 208, 140, 0.55); }
+}
+
+@keyframes rexPillShine {
+  0%, 68% { left: -120%; }
+  100%    { left: 160%; }
+}
+
 .rex-play-pill:hover,
 .rex-play-pill:focus-visible {
-  border-color: var(--gold);
-  color: #fff8e6;
-  background: rgba(235, 208, 140, 0.18);
+  border-color: #fff3d1;
+  color: #ffffff;
+  background: rgba(235, 208, 140, 0.24);
   transform: translateY(-2px);
   outline: none;
 }
 
-body[data-sky="digital"] .rex-play-pill {
-  border-color: rgba(159, 217, 224, 0.55);
-  color: var(--sea-teal);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.48), 0 0 12px rgba(159, 217, 224, 0.16);
+/* Super Menu bottom arcade badge (separated from the 3 realms) */
+.super-menu-arcade-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
 }
-body[data-sky="digital"] .rex-play-pill:hover,
-body[data-sky="digital"] .rex-play-pill:focus-visible {
-  border-color: var(--gold);
+
+.super-menu-arcade-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 140, 0.65);
+  background: rgba(14, 24, 48, 0.85);
+  color: #fff3d1;
+  font-family: var(--font-ui);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.20em;
+  text-transform: uppercase;
+  box-shadow: 0 0 18px rgba(235, 208, 140, 0.28);
+  animation: rexPillBreath 3.4s ease-in-out infinite;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.super-menu-arcade-pill:hover,
+.super-menu-arcade-pill:focus-visible {
+  transform: translateY(-2px);
+  border-color: #fff7e0;
+  background: rgba(235, 208, 140, 0.22);
+  outline: none;
+}
+
+.sm-mini-rex {
+  width: 18px;
+  height: 15px;
   color: var(--gold);
+  flex-shrink: 0;
 }
 
 @media (max-width: 720px) {
   .rex-play-pill {
-    padding: 4px 9px;
+    padding: 4px 10px;
     font-size: 0.52rem;
     letter-spacing: 0.14em;
   }
