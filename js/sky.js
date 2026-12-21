@@ -300,9 +300,10 @@
   const flyingDogs = [];
   if (IS_DIGITAL_SKY) {
     const dogDefs = [
-      { src: 'assets/digital/matilda-fly.png',  progress: 0.14, duration: 30, laneY: 0.28, ampY: 26, size: 78, dir:  1, phase: 0.4, tilt: -0.06 },
-      { src: 'assets/digital/hana-face.png',    progress: 0.62, duration: 34, laneY: 0.60, ampY: 22, size: 62, dir: -1, phase: 2.1, tilt:  0.08 },
-      { src: 'assets/digital/hana-room.png',    progress: 0.36, duration: 36, laneY: 0.78, ampY: 20, size: 68, dir:  1, phase: 4.0, tilt: -0.06 }
+      { src: 'assets/digital/matilda-fly.png',  progress: 0.14, duration: 30, laneY: 0.24, ampY: 24, size: 78, dir:  1, phase: 0.4, tilt: -0.06 },
+      { src: 'assets/digital/matilda-look.png', progress: 0.78, duration: 35, laneY: 0.44, ampY: 22, size: 70, dir: -1, phase: 1.5, tilt:  0.05 },
+      { src: 'assets/digital/hana-face.png',    progress: 0.56, duration: 34, laneY: 0.64, ampY: 22, size: 62, dir: -1, phase: 2.6, tilt:  0.08 },
+      { src: 'assets/digital/hana-room.png',    progress: 0.36, duration: 37, laneY: 0.80, ampY: 20, size: 68, dir:  1, phase: 4.0, tilt: -0.06 }
     ];
     dogDefs.forEach(d => {
       const img = new Image();
@@ -319,28 +320,6 @@
 
   let arcadeRevertTimer = null;
 
-  // Floating Matilda companion on Research Conservatory (research.html)
-  const researchMatilda = {
-    img: null,
-    loaded: false,
-    progress: 0.22,
-    duration: 38,
-    laneY: 0.42,
-    ampY: 22,
-    size: 76,
-    dir: 1,
-    phase: 0.9,
-    boost: 0,
-    x: -999,
-    y: -999
-  };
-  if (IS_RESEARCH_SKY) {
-    const mImg = new Image();
-    mImg.src = 'assets/matilda-research.png';
-    researchMatilda.img = mImg;
-    mImg.onload = () => { researchMatilda.loaded = true; };
-    if (mImg.complete && mImg.naturalWidth > 0) researchMatilda.loaded = true;
-  }
   let sentLetters = [];
   let volcanoErupt = 0;
   let monarchBoost = 0;
@@ -2307,25 +2286,6 @@
       if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('monarch');
     }
 
-    // Research: click floating Matilda for golden sparkles & happy glide
-    if (IS_RESEARCH_SKY && researchMatilda.loaded && Math.hypot(pt.x - researchMatilda.x, pt.y - researchMatilda.y) < 56) {
-      researchMatilda.boost = 1.8;
-      if (window.SITE_AUDIO && window.SITE_AUDIO.playSfx) window.SITE_AUDIO.playSfx('rex');
-      for (let i = 0; i < 10; i++) {
-        const ang = (Math.PI * 2 * i) / 10;
-        sparks.push({
-          char: i % 2 === 0 ? '✦' : '·',
-          color: '#ebd08c',
-          x: researchMatilda.x,
-          y: researchMatilda.y,
-          vx: Math.cos(ang) * (36 + Math.random() * 28),
-          vy: Math.sin(ang) * (36 + Math.random() * 28),
-          size: 11 + Math.random() * 4,
-          life: 1.0,
-          decay: 0.58
-        });
-      }
-    }
 
     ripples.push({ x: pt.x, y: pt.y, r: 6, maxR: 175, life: 1.0 });
   
@@ -2438,7 +2398,6 @@
     }
     if (volcanoErupt > 0) volcanoErupt = Math.max(0, volcanoErupt - dt * 0.55);
     if (monarchBoost > 0) monarchBoost = Math.max(0, monarchBoost - dt * 0.55);
-    if (researchMatilda.boost > 0) researchMatilda.boost = Math.max(0, researchMatilda.boost - dt * 0.65);
     if (typewriterFocus.active > 0) typewriterFocus.active = Math.max(0, typewriterFocus.active - dt);
     if (nebulaPulse > 0) nebulaPulse = Math.max(0, nebulaPulse - dt * 0.45);
     if (rgbSurge > 0) rgbSurge = Math.max(0, rgbSurge - dt * 0.75);
@@ -3151,42 +3110,6 @@
         }
       }
 
-      // Floating Matilda gliding gently across the Research Conservatory sky
-      if (researchMatilda.loaded) {
-        if (!prefersReduced) {
-          researchMatilda.progress += (dt / researchMatilda.duration) * (1 + researchMatilda.boost * 2.4);
-          if (researchMatilda.progress > 1.14) {
-            researchMatilda.progress = -0.14;
-            researchMatilda.dir = researchMatilda.dir === 1 ? -1 : 1;
-            researchMatilda.laneY = 0.24 + Math.random() * 0.52;
-          }
-        }
-        if (researchMatilda.progress >= -0.10 && researchMatilda.progress <= 1.10) {
-          const mdx = researchMatilda.dir === 1
-            ? researchMatilda.progress * cw
-            : (1 - researchMatilda.progress) * cw;
-          const mdy = researchMatilda.laneY * ch + Math.sin(t * 0.9 + researchMatilda.phase) * (isMobileFrame ? 14 : researchMatilda.ampY);
-          researchMatilda.x = mdx;
-          researchMatilda.y = mdy;
-          const edgeFade = Math.min(Math.max((researchMatilda.progress + 0.08) / 0.14, 0), 1)
-                         * Math.min(Math.max((1.08 - researchMatilda.progress) / 0.14, 0), 1);
-          const mDim = textDimFactor(mdx, mdy, 48, 0.12);
-          const matAlpha = (isMobileFrame ? 0.58 : 0.76) * edgeFade * mDim;
-          if (matAlpha > 0.02) {
-            const drawW = researchMatilda.size * (isMobileFrame ? 0.72 : 1.0);
-            const drawH = drawW * (researchMatilda.img.naturalHeight / Math.max(researchMatilda.img.naturalWidth, 1));
-            ctx.save();
-            ctx.translate(mdx, mdy);
-            ctx.rotate(Math.sin(t * 1.1 + researchMatilda.phase) * 0.08);
-            if (researchMatilda.dir === -1) ctx.scale(-1, 1);
-            ctx.globalAlpha = matAlpha;
-            ctx.shadowColor = 'rgba(235, 208, 140, 0.36)';
-            ctx.shadowBlur = 10;
-            ctx.drawImage(researchMatilda.img, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
-            ctx.restore();
-          }
-        }
-      }
     } else if (IS_LITERARY_SKY) {
       const activeFalling = isMobileFrame ? fallingFeathers.slice(0, 4) : fallingFeathers;
       for (let i = 0; i < activeFalling.length; i++) {
@@ -3284,7 +3207,7 @@
       }
 
       // Flying Hana & Matilda gliding cheerfully across the Digital Culture Hub sky!
-      const activeDogs = isMobileFrame ? flyingDogs.slice(0, 2) : flyingDogs;
+      const activeDogs = isMobileFrame ? flyingDogs.slice(0, 3) : flyingDogs;
       for (let i = 0; i < activeDogs.length; i++) {
         const fd = activeDogs[i];
         if (!prefersReduced) {
