@@ -1,12 +1,11 @@
 /* =========================================================================
-   ACADEMIC REX ARCADE — Open-Sky Starry Universe & Mario-Party Preview (v57)
+   ACADEMIC REX ARCADE — 3-Mode Open-Sky Starry Universe (v59)
    ========================================================================= */
 
 body[data-sky="game"] {
   background-color: #03060f;
 }
 
-/* Exact same twilight starry sky backdrop as index.html */
 body[data-sky="game"] .sky-backdrop {
   background:
     radial-gradient(ellipse 78% 54% at 50% 42%, rgba(40, 88, 174, 0.16) 0%, rgba(18, 46, 100, 0.09) 44%, transparent 76%),
@@ -16,75 +15,87 @@ body[data-sky="game"] .sky-backdrop {
     linear-gradient(180deg, #03060f 0%, #081228 100%) !important;
 }
 
-.arcade-music-btn {
+/* Arcade-Exclusive 3-State Audio Button */
+.arcade-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(159, 217, 224, 0.45);
-  background: rgba(5, 14, 28, 0.56);
+  border: 1px solid rgba(188, 210, 245, 0.34);
+  background: rgba(5, 14, 28, 0.65);
   color: var(--slate);
   font-family: var(--font-ui);
-  font-size: 0.58rem;
+  font-size: 0.57rem;
+  font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
   transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
 }
-.arcade-music-btn.is-on {
+.arcade-audio-btn.is-all {
   border-color: var(--gold);
   color: var(--gold);
-  background: rgba(235, 208, 140, 0.14);
+  background: rgba(235, 208, 140, 0.15);
+}
+.arcade-audio-btn.is-sfx {
+  border-color: #62e6f0;
+  color: #9fd9e0;
+  background: rgba(98, 230, 240, 0.12);
+}
+.arcade-audio-btn.is-off {
+  border-color: rgba(188, 210, 245, 0.24);
+  color: var(--slate);
 }
 
 .game-shell {
   position: relative;
   z-index: 4;
-  max-width: 1180px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: clamp(78px, 10vh, 104px) clamp(14px, 3.5vw, 34px) 52px;
+  padding: clamp(74px, 9.5vh, 96px) clamp(14px, 3vw, 32px) 48px;
 }
 
 .game-header {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   position: relative;
   z-index: 6;
+  transition: opacity 0.35s ease;
 }
-
 .game-eyebrow {
   font-family: var(--font-ui);
-  font-size: 0.62rem;
-  letter-spacing: 0.26em;
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
   text-transform: uppercase;
   color: var(--gold);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
-
 .game-title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.15rem, 4.8vw, 3.45rem);
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
   line-height: 1.04;
   color: var(--ivory);
   text-shadow: 0 10px 36px rgba(3, 6, 15, 0.85);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
-/* Sleek Rounded Mode Switcher Pills (no boxy grid!) */
+/* 3 Mode Switcher Pills */
 .mode-tabs {
   display: inline-grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  max-width: 650px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 920px;
   width: 100%;
 }
-
 .mode-tab {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   text-align: left;
-  padding: 11px 18px;
+  padding: 10px 15px;
   border: 1px solid rgba(188, 210, 245, 0.22);
   border-radius: 999px;
   background: rgba(6, 13, 28, 0.56);
@@ -99,56 +110,87 @@ body[data-sky="game"] .sky-backdrop {
 }
 .mode-tab.is-active {
   border-color: var(--gold);
-  background: linear-gradient(135deg, rgba(235, 208, 140, 0.18) 0%, rgba(16, 32, 68, 0.78) 100%);
-  box-shadow: 0 0 24px rgba(235, 208, 140, 0.22);
+  background: linear-gradient(135deg, rgba(235, 208, 140, 0.20) 0%, rgba(16, 32, 68, 0.82) 100%);
+  box-shadow: 0 0 22px rgba(235, 208, 140, 0.24);
 }
 .mode-num {
   font-family: var(--font-display);
-  font-size: 1.38rem;
+  font-size: 1.3rem;
   font-style: italic;
   color: var(--gold);
-  padding-left: 4px;
+  padding-left: 2px;
+  flex-shrink: 0;
 }
+.mode-copy { min-width: 0; }
 .mode-copy strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.18rem;
+  font-size: 1.12rem;
   color: var(--ivory);
-  line-height: 1.15;
+  line-height: 1.12;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mode-tab.is-active .mode-copy strong { color: var(--gold); }
 .mode-copy small {
+  display: block;
   font-family: var(--font-ui);
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   color: var(--silver);
   opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+/* Main Layout — Game is the star! */
 .arcade-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 295px;
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) 288px;
+  gap: 24px;
   align-items: start;
 }
 .arcade-main { min-width: 0; position: relative; z-index: 6; }
 
-/* Open-Sky 5-Dino Selector Strip (rounded floating emblems, not harsh boxes) */
+/* Focus Mode while playing: side chrome dims softly so the arena commands 100% attention */
+body.is-playing-arcade .game-header,
+body.is-playing-arcade .hall-panel {
+  opacity: 0.56;
+  transition: opacity 0.4s ease;
+}
+body.is-playing-arcade .hall-panel:hover,
+body.is-playing-arcade .game-header:hover {
+  opacity: 0.96;
+}
+
+/* 5-Dino Squad Selector (Locked visually & functionally during gameplay) */
 .dino-strip {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  gap: 9px;
   margin-bottom: 8px;
+  transition: opacity 0.3s ease;
 }
-
+.dino-strip.is-locked {
+  opacity: 0.58;
+}
+.dino-strip.is-locked .dino-card {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.dino-strip.is-locked .dino-card.is-selected {
+  opacity: 1;
+}
 .dino-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 9px 6px 8px;
-  border: 1px solid rgba(188, 210, 245, 0.18);
-  border-radius: 18px;
-  background: rgba(6, 13, 28, 0.48);
+  gap: 3px;
+  padding: 8px 6px 7px;
+  border: 1px solid rgba(188, 210, 245, 0.20);
+  border-radius: 16px;
+  background: rgba(6, 13, 28, 0.50);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   cursor: pointer;
@@ -156,98 +198,224 @@ body[data-sky="game"] .sky-backdrop {
   transition: border-color 0.22s ease, transform 0.2s ease, background 0.22s ease, box-shadow 0.22s ease;
 }
 .dino-card:hover {
-  border-color: rgba(235, 208, 140, 0.58);
+  border-color: rgba(235, 208, 140, 0.62);
   transform: translateY(-2px);
 }
 .dino-card.is-selected {
   border-color: var(--gold);
-  background: radial-gradient(ellipse at center, rgba(235, 208, 140, 0.18) 0%, rgba(8, 18, 40, 0.72) 100%);
-  box-shadow: 0 0 18px rgba(235, 208, 140, 0.22);
-  color: #fff6de;
+  background: radial-gradient(ellipse at center, rgba(235, 208, 140, 0.20) 0%, rgba(8, 18, 40, 0.78) 100%);
+  box-shadow: 0 0 18px rgba(235, 208, 140, 0.26);
+  color: #fff8e6;
 }
-.dino-card svg { width: 42px; height: 32px; overflow: visible; }
+.dino-card svg { width: 46px; height: 36px; overflow: visible; }
 .dino-card-name {
   font-family: var(--font-ui);
-  font-size: 0.55rem;
-  letter-spacing: 0.06em;
+  font-size: 0.54rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   text-align: center;
 }
-
-.dino-ability-bar {
+.dino-card-tag {
+  font-family: var(--font-ui);
+  font-size: 0.48rem;
+  color: var(--gold);
+  opacity: 0.88;
   text-align: center;
+}
+
+.dino-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+}
+.dino-ability-bar {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.04rem;
+  font-size: 1.02rem;
   color: var(--gold);
-  margin-bottom: 12px;
   text-shadow: 0 2px 12px rgba(3, 6, 15, 0.85);
 }
 
-/* Arena Stage — Rounded cinematic frame with live animated preview inside */
+/* Difficulty Selector Pills */
+.diff-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(188, 210, 245, 0.22);
+  background: rgba(5, 11, 26, 0.62);
+}
+.diff-pills.is-locked {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.diff-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 0.55rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--slate);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.diff-pill.is-active[data-diff="easy"]   { background: rgba(52, 211, 153, 0.24); color: #a7f3d0; }
+.diff-pill.is-active[data-diff="medium"] { background: rgba(235, 208, 140, 0.24); color: #fff3d1; }
+.diff-pill.is-active[data-diff="hard"]   { background: rgba(251, 113, 133, 0.28); color: #ffe4e6; }
+
+/* Bigger, Sharper Arena Stage + Fullscreen Support */
 .arena-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9.4;
-  min-height: 365px;
-  max-height: 540px;
-  border: 1px solid rgba(235, 208, 140, 0.38);
+  aspect-ratio: 16 / 9.2;
+  min-height: 410px;
+  max-height: 620px;
+  border: 1px solid rgba(235, 208, 140, 0.44);
   border-radius: 18px;
-  background: rgba(3, 8, 22, 0.84);
+  background: #040919;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 32px rgba(40, 88, 174, 0.14);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.72), 0 0 36px rgba(40, 88, 174, 0.16);
   touch-action: pan-y;
 }
 .arena-frame.is-playing #game-canvas { touch-action: none; }
+.arena-frame.is-expanded {
+  position: fixed;
+  inset: 14px;
+  z-index: 900;
+  width: auto;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: 16px;
+}
+.arena-frame:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+  border-radius: 0;
+  border: none;
+}
 #game-canvas { display: block; width: 100%; height: 100%; }
 
+/* Live HUD */
 .game-hud {
   position: absolute;
   top: 0; left: 0; right: 0;
-  z-index: 4;
-  padding: 12px 16px;
+  z-index: 5;
+  padding: 10px 14px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
   pointer-events: none;
 }
-.hud-left { display: flex; flex-direction: column; gap: 3px; }
+.hud-left { display: flex; flex-direction: column; gap: 2px; }
 .hud-world {
   font-family: var(--font-ui);
-  font-size: 0.6rem;
+  font-size: 0.58rem;
+  font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gold);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
 }
 .hud-rival {
   font-family: var(--font-display);
   font-style: italic;
   font-size: 0.94rem;
-  color: var(--ivory);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  color: #fff8eb;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
 }
+.hud-track {
+  font-family: var(--font-ui);
+  font-size: 0.52rem;
+  letter-spacing: 0.1em;
+  color: #9fd9e0;
+  opacity: 0.86;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+}
+
+/* Held Mexican Item Roulette Slot */
+.hud-item-slot {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold);
+  background: rgba(12, 22, 48, 0.86);
+  box-shadow: 0 0 18px rgba(235, 208, 140, 0.36);
+  cursor: pointer;
+  animation: itemPulse 1.4s ease-in-out infinite;
+}
+.hud-item-slot.is-hidden { display: none; }
+@keyframes itemPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.05); }
+}
+.item-slot-tag {
+  font-family: var(--font-ui);
+  font-size: 0.48rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9fd9e0;
+}
+.item-slot-name {
+  font-family: var(--font-ui);
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #fff8e6;
+}
+
 .hud-right { display: flex; align-items: center; gap: 7px; }
 .hud-badge {
   font-family: var(--font-ui);
-  font-size: 0.56rem;
+  font-size: 0.54rem;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 3px 9px;
   border-radius: 999px;
   border: 1px solid var(--gold);
-  background: rgba(4, 10, 24, 0.82);
+  background: rgba(4, 10, 24, 0.85);
   color: var(--gold);
 }
+.hud-badge.hud-fever   { border-color: #fb923c; color: #ffedd5; background: rgba(154, 52, 18, 0.72); }
 .hud-badge.hud-gravity { border-color: #ff7eb6; color: #ffc6df; }
 .hud-badge.hud-shield  { border-color: #5eead4; color: #99f6e4; }
 .hud-badge.is-hidden { display: none; }
-.hud-score-wrap { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
-.hud-best { font-family: var(--font-ui); font-size: 0.56rem; color: var(--slate); font-variant-numeric: tabular-nums; }
-.hud-score { font-family: var(--font-ui); font-size: 1.24rem; font-weight: 500; color: var(--ivory); font-variant-numeric: tabular-nums; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
 
-/* Overlays: inactive overlays are display:none so they NEVER block clicks */
+.hud-score-wrap { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
+.hud-best { font-family: var(--font-ui); font-size: 0.55rem; color: #cbd5e1; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
+.hud-score { font-family: var(--font-ui); font-size: 1.28rem; font-weight: 600; color: #ffffff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 10px rgba(0,0,0,0.92); }
+
+.hud-fs-btn {
+  pointer-events: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(235, 208, 140, 0.48);
+  background: rgba(4, 10, 24, 0.72);
+  color: var(--gold);
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.hud-fs-btn:hover { background: rgba(235, 208, 140, 0.22); transform: scale(1.06); }
+
+/* Overlays */
 .arena-overlay {
   position: absolute;
   inset: 0;
@@ -266,13 +434,22 @@ body[data-sky="game"] .sky-backdrop {
 .arena-overlay:not(.is-visible) { display: none !important; pointer-events: none !important; }
 .arena-overlay.is-visible { display: flex; pointer-events: auto; }
 
-/* Mario-Party-Style Live Preview Overlay: TRANSPARENT center so you watch the live game demo! */
+/* Mario-Party-Style Transparent Start Dock */
 .arena-overlay.is-preview-dock {
   justify-content: space-between;
-  background: linear-gradient(180deg, rgba(3, 6, 15, 0.34) 0%, rgba(3, 6, 15, 0.04) 44%, rgba(3, 6, 15, 0.86) 100%);
+  background: linear-gradient(180deg, rgba(3, 6, 15, 0.34) 0%, rgba(3, 6, 15, 0.02) 45%, rgba(3, 6, 15, 0.86) 100%);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  padding: 14px 16px 16px;
+  padding: 46px 16px 14px;
+}
+
+.mp-top-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
 }
 
 .mp-preview-pill {
@@ -282,13 +459,12 @@ body[data-sky="game"] .sky-backdrop {
   padding: 5px 13px;
   border-radius: 999px;
   border: 1px solid rgba(235, 208, 140, 0.55);
-  background: rgba(4, 10, 24, 0.72);
+  background: rgba(4, 10, 24, 0.74);
   font-family: var(--font-ui);
-  font-size: 0.56rem;
-  letter-spacing: 0.18em;
+  font-size: 0.54rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #fff3d1;
-  margin-top: 22px;
 }
 .mp-dot {
   color: #34d399;
@@ -300,23 +476,48 @@ body[data-sky="game"] .sky-backdrop {
   50%      { opacity: 0.25; }
 }
 
+.mp-sound-quick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(159, 217, 224, 0.36);
+  background: rgba(4, 10, 24, 0.76);
+}
+.mp-sq-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 0.53rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--silver);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.mp-sq-btn.is-active {
+  background: rgba(235, 208, 140, 0.24);
+  color: #fff7e0;
+}
+
 .mp-bottom-dock {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
-
 .mp-rules-strip {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 12px;
-  padding: 7px 14px;
+  gap: 5px 14px;
+  padding: 7px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(188, 210, 245, 0.22);
-  background: rgba(4, 10, 24, 0.78);
+  border: 1px solid rgba(188, 210, 245, 0.24);
+  background: rgba(4, 10, 24, 0.80);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -328,7 +529,7 @@ body[data-sky="game"] .sky-backdrop {
   font-size: 0.96rem;
   color: var(--ivory);
 }
-.mp-rule i { font-style: normal; font-size: 0.8rem; }
+.mp-rule i { font-style: normal; font-size: 0.82rem; }
 .mp-rule i.is-danger { color: #ff7eb6; }
 .mp-rule i.is-gold   { color: #ffd87a; }
 .mp-rule i.is-teal   { color: #5eead4; }
@@ -344,24 +545,24 @@ body[data-sky="game"] .sky-backdrop {
 .ov-kicker { font-family: var(--font-ui); font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
 
 .ov-play-btn {
-  padding: 11px 32px;
-  border: 1px solid var(--gold);
+  padding: 11px 34px;
+  border: 1.5px solid var(--gold);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(235, 208, 140, 0.28) 0%, rgba(235, 208, 140, 0.14) 100%);
-  color: #fffaf0;
+  background: linear-gradient(135deg, rgba(235, 208, 140, 0.32) 0%, rgba(235, 208, 140, 0.14) 100%);
+  color: #ffffff;
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 0 24px rgba(235, 208, 140, 0.34);
+  box-shadow: 0 0 26px rgba(235, 208, 140, 0.40);
   transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 .ov-play-btn:hover {
   transform: translateY(-2px);
-  background: rgba(235, 208, 140, 0.36);
-  box-shadow: 0 0 32px rgba(235, 208, 140, 0.52);
+  background: rgba(235, 208, 140, 0.42);
+  box-shadow: 0 0 34px rgba(235, 208, 140, 0.58);
 }
 
 .ov-alt-btn {
@@ -377,7 +578,7 @@ body[data-sky="game"] .sky-backdrop {
   cursor: pointer;
 }
 .ov-alt-btn:hover { border-color: var(--gold); color: var(--gold); }
-.ov-controls { font-family: var(--font-ui); font-size: 0.6rem; color: var(--silver); opacity: 0.85; }
+.ov-controls { font-family: var(--font-ui); font-size: 0.6rem; color: var(--silver); opacity: 0.9; }
 
 .go-score-row { display: flex; align-items: baseline; gap: 8px; }
 .go-score-num { font-family: var(--font-display); font-size: clamp(2.1rem, 4.4vw, 3rem); color: var(--gold); line-height: 1; font-variant-numeric: tabular-nums; }
@@ -389,7 +590,7 @@ body[data-sky="game"] .sky-backdrop {
   width: min(470px, 100%);
   border: 1px solid rgba(235, 208, 140, 0.38);
   border-radius: 14px;
-  background: rgba(8, 18, 40, 0.86);
+  background: rgba(8, 18, 40, 0.88);
   padding: 10px 14px;
   margin-bottom: 10px;
   text-align: left;
@@ -428,61 +629,165 @@ body[data-sky="game"] .sky-backdrop {
 .go-disc-text { font-family: var(--font-display); font-style: italic; font-size: 0.94rem; color: var(--silver); }
 .go-disc-link { font-family: var(--font-ui); font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sea-teal); border-bottom: 1px solid rgba(159, 217, 224, 0.4); }
 
-/* Touch Controls */
-.touch-controls { display: none; grid-template-columns: 1fr 1.35fr; gap: 10px; margin-top: 12px; position: relative; z-index: 6; }
+/* Mobile Touch Controls */
+.touch-controls { display: none; grid-template-columns: 1fr auto 1.35fr; gap: 8px; margin-top: 10px; position: relative; z-index: 6; }
 .touch-btn {
   padding: 15px 12px;
-  border: 1px solid rgba(235, 208, 140, 0.42);
+  border: 1px solid rgba(235, 208, 140, 0.44);
   border-radius: 999px;
-  background: rgba(6, 14, 30, 0.78);
+  background: rgba(6, 14, 30, 0.80);
   color: var(--ivory);
   font-family: var(--font-ui);
-  font-size: 0.68rem;
-  letter-spacing: 0.15em;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
 }
-.touch-btn.touch-jump { border-color: var(--gold); color: var(--gold); background: rgba(235, 208, 140, 0.16); }
+.touch-btn.touch-right { border-color: var(--gold); color: var(--gold); background: rgba(235, 208, 140, 0.16); }
+.touch-btn.touch-item  { border-color: #fb923c; color: #ffedd5; background: rgba(154, 52, 18, 0.56); padding: 15px 16px; }
+.touch-btn.touch-item.is-hidden { display: none; }
 .touch-btn.is-rematch { background: rgba(52, 211, 153, 0.24); border-color: #34d399; color: #ecfdf5; font-weight: 600; }
 
-/* Hall of Fame — Open-sky hairline panel (not a harsh dark box!) */
+/* Eye-Catching Hall of Fame Panel */
 .hall-panel {
   position: relative;
   z-index: 6;
-  border-top: 1px solid var(--gold-hairline);
-  border-bottom: 1px solid rgba(188, 210, 245, 0.16);
-  border-left: none;
-  border-right: none;
-  border-radius: 16px;
-  background: rgba(5, 11, 26, 0.48);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(235, 208, 140, 0.28);
+  border-top: 2px solid var(--gold);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(12, 24, 52, 0.68) 0%, rgba(5, 11, 26, 0.62) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 24px rgba(235, 208, 140, 0.08);
   padding: 18px 16px;
 }
-.hall-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--hairline); }
-.hall-kicker { font-family: var(--font-ui); font-size: 0.56rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
-.hall-title { font-family: var(--font-display); font-size: 1.38rem; color: var(--ivory); }
-.hall-storage-pill { font-family: var(--font-ui); font-size: 0.54rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(188, 210, 245, 0.3); color: var(--silver); }
+.hall-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(235, 208, 140, 0.22); }
+.hall-kicker { font-family: var(--font-ui); font-size: 0.56rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+.hall-title { font-family: var(--font-display); font-size: 1.38rem; color: #fff8eb; }
+.hall-storage-pill { font-family: var(--font-ui); font-size: 0.52rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(235, 208, 140, 0.4); color: var(--gold); }
 .hall-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
-.hall-row { display: grid; grid-template-columns: 24px 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid rgba(188, 210, 245, 0.08); font-size: 0.76rem; border-radius: 8px; }
-.hall-row.is-top1 { background: rgba(235, 208, 140, 0.12); border: 1px solid rgba(235, 208, 140, 0.36); }
-.hall-rank { font-family: var(--font-display); color: var(--gold); text-align: center; }
-.hall-dino-ico svg { width: 22px; height: 18px; }
+.hall-row { display: grid; grid-template-columns: 24px 26px minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 6px 8px; border-bottom: 1px solid rgba(188, 210, 245, 0.08); font-size: 0.76rem; border-radius: 10px; }
+.hall-row.is-top1 { background: linear-gradient(90deg, rgba(235, 208, 140, 0.18), rgba(235, 208, 140, 0.06)); border: 1px solid rgba(235, 208, 140, 0.45); box-shadow: 0 0 14px rgba(235, 208, 140, 0.12); }
+.hall-rank { font-family: var(--font-display); font-weight: 600; color: var(--gold); text-align: center; }
+.hall-dino-ico svg { width: 24px; height: 19px; }
 .hall-name { color: var(--ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hall-score { color: var(--gold); font-variant-numeric: tabular-nums; }
-.hall-footnote { margin-top: 12px; font-family: var(--font-display); font-style: italic; font-size: 0.94rem; color: var(--slate); text-align: center; }
+.hall-score { color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hall-footnote { margin-top: 12px; font-family: var(--font-display); font-style: italic; font-size: 0.94rem; color: var(--silver); text-align: center; opacity: 0.85; }
 
-@media (max-width: 960px) { .arcade-layout { grid-template-columns: 1fr; } }
-@media (max-width: 720px) {
-  .mode-tabs { grid-template-columns: 1fr; gap: 8px; }
+@media (max-width: 1020px) { .arcade-layout { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .mode-tabs { grid-template-columns: 1fr; gap: 7px; }
   .dino-strip { gap: 5px; }
-  .dino-card { border-radius: 12px; padding: 7px 3px 6px; }
-  .dino-card svg { width: 30px; height: 24px; }
-  .dino-card-name { font-size: 0.46rem; }
-  .arena-frame { aspect-ratio: 4 / 3.8; min-height: 360px; max-height: 460px; border-radius: 14px; }
+  .dino-card { border-radius: 12px; padding: 6px 3px; }
+  .dino-card svg { width: 32px; height: 25px; }
+  .dino-card-name { font-size: 0.44rem; }
+  .dino-card-tag { display: none; }
+  .dino-meta-row { justify-content: center; text-align: center; }
+  .arena-frame { aspect-ratio: 4 / 3.5; min-height: 375px; max-height: 490px; border-radius: 14px; }
   .mp-rules-strip { border-radius: 14px; padding: 6px 10px; gap: 3px 10px; }
-  .mp-rule { font-size: 0.85rem; }
+  .mp-rule { font-size: 0.84rem; }
   .touch-controls { display: grid; }
   .ov-controls { display: none; }
 }
 @media (pointer: coarse) { .touch-controls { display: grid; } }
+
+/* =========================================================================
+   v60 UPGRADE — Mario-Kart-64 Item Box, Always-Visible Hearts & Drift Controls
+   ========================================================================= */
+.hud-left-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* Classic Mario Kart 64 style Item Box in top-left corner */
+.mk-item-box {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  padding: 4px 4px 3px;
+  border-radius: 10px;
+  border: 2.5px solid #e2e8f0;
+  outline: 2px solid rgba(4, 10, 24, 0.85);
+  background: radial-gradient(circle at 50% 42%, rgba(30, 58, 138, 0.92) 0%, rgba(2, 6, 23, 0.96) 100%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 216, 122, 0.38);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
+}
+.mk-item-box:hover {
+  transform: scale(1.06);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.72), 0 0 26px rgba(255, 216, 122, 0.62);
+}
+.mk-item-box.is-hidden { display: none; }
+.mk-item-box.is-ready {
+  border-color: #ffd87a;
+  animation: itemPulse 1.3s ease-in-out infinite;
+}
+#item-box-canvas {
+  display: block;
+  width: 50px;
+  height: 50px;
+}
+.mk-item-caption {
+  font-family: var(--font-ui);
+  font-size: 0.44rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffd87a;
+  line-height: 1.1;
+  text-align: center;
+  max-width: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Always-visible Shooter Life Hearts Pill */
+.hud-hearts {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: fit-content;
+  margin-top: 2px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(251, 113, 133, 0.78);
+  background: rgba(15, 6, 22, 0.84);
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  color: #fb7185;
+  text-shadow: 0 0 10px rgba(251, 113, 133, 0.75);
+}
+.hud-hearts.is-hidden { display: none; }
+.hud-badge.hud-axolotl {
+  border-color: #f472b6;
+  color: #fbcfe8;
+  background: rgba(157, 23, 77, 0.62);
+}
+
+.touch-controls {
+  display: none;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 7px;
+  margin-top: 10px;
+  position: relative;
+  z-index: 6;
+}
+.touch-controls .touch-btn { flex: 1; padding: 14px 8px; }
+.touch-controls .touch-aux {
+  flex: 0.8;
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #bae6fd;
+  background: rgba(12, 74, 110, 0.52);
+}
+.touch-controls .touch-aux.is-hidden { display: none; }
+@media (max-width: 760px), (pointer: coarse) {
+  .touch-controls { display: flex; }
+}

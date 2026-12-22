@@ -4,7 +4,7 @@
 // Storage. Gracefully reports unconfigured if run before connecting Redis.
 // =========================================================================
 
-const VALID_MODES = new Set(['horizon', 'nebula', 'orbital']);
+const VALID_MODES = new Set(['horizon', 'shooter', 'kart', 'nebula', 'orbital']);
 const VALID_DINOS = new Set(['rex', 'ptero', 'biblio', 'glosa', 'narraptor']);
 const MAX_SCORE = 99999;
 

@@ -1,104 +1,128 @@
 /* =========================================================================
-   ACADEMIC REX ARCADE — Color Arcade Edition Engine (v57)
-   - ZERO duplicate identifiers (stageW / stageH vs horizon / nebula)
-   - Live animated Mario-Party-style interactive preview in idle state!
-   - 5 Colored Dinosaurs ALL w/ mortarboards (Ptero silver+indigo, Narraptor 2 claws)
-   - 8 Illustrated Colorful Obstacles (NO Tetris in game.html!)
-   - Codex backdrop, Glowing Inkwells (+35), Matilda & Hana cameos (+50)
-   - 7-Question Shuffled End-of-Run Bonus Trivia (+60 PTS, "Girls play too.")
-   - Final Stage Victory-inspired Synthwave Arcade Music + Crisp Built-in SFX
+   ACADEMIC REX ARCADE — 3-Mode Pro Engine (v60)
+   - Dedicated 3-track .m4a music with smooth crossfade + 3-state audio
+   - Mode 01: Event Horizon Escape (Slower fair start, real collision loss,
+     clear red danger bases vs high gold star arcs, black hole spiral vortex)
+   - Mode 02: Save the Semester! (Outer Space backdrop, Dino Spaceships,
+     always-visible HUD hearts, progressive difficulty, REPORTE enemy,
+     hostile red attack glow, clean cutout TuMaestra boss, Hana & Matilda
+     exploding tennis-ball rings, Ajolote ally & Agüita de Coco!)
+   - Mode 03: Copa TuMaestra (Pro Mario-Kart-64-style 3-Lap Curved Race on a
+     Mexican dirt/barrio street with Baches, Topes, Steer, Accelerate, Brake,
+     Drift + Mini-Turbo sparks, Top-Left Item Box w/ drawn icons, Big 1st-6th
+     Rank, TIME, LAP 1/3, and 5 real racers: Hana, Matilda & Top 10 Ghosts!)
    ========================================================================= */
 (() => {
   'use strict';
 
-  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
-    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
-      const rad = Math.min(typeof r === 'number' ? r : 0, Math.abs(w) / 2, Math.abs(h) / 2);
-      this.moveTo(x + rad, y);
-      this.arcTo(x + w, y, x + w, y + h, rad);
-      this.arcTo(x + w, y + h, x, y + h, rad);
-      this.arcTo(x, y + h, x, y, rad);
-      this.arcTo(x, y, x + w, y, rad);
-      this.closePath();
-      return this;
-    };
-  }
-
-  function bootGame() {
-    // Boot living starry index sky behind game.html!
+  function bootArcade() {
     if (window.SITE_SKY && window.SITE_SKY.start) {
       window.SITE_SKY.start();
     }
+    const ART = window.ARCADE_ART;
+    if (!ART) return;
 
-    const DINO_IDS = ['rex', 'ptero', 'biblio', 'glosa', 'narraptor'];
+    const DINO_IDS = ART.DINO_IDS;
+    const MODES = ['horizon', 'shooter', 'kart'];
+    const DIFF_MULT = { easy: 1.0, medium: 1.25, hard: 1.55 };
 
-    const DINO_PAL = {
-      rex:       { body: '#6ee7b7', fill: 'rgba(52,211,153,0.36)',  accent: '#fef3c7', cap: '#ffd87a', tassel: '#ff8fa3' },
-      ptero:     { body: '#e2e8f0', fill: 'rgba(203,213,225,0.36)', wing: '#818cf8', wingFill: 'rgba(99,102,241,0.44)', cap: '#ffd87a', tassel: '#ff8fa3' },
-      biblio:    { body: '#7dd3fc', fill: 'rgba(56,189,248,0.36)',  accent: '#a7f3d0', cap: '#ffd87a', tassel: '#ff8fa3' },
-      glosa:     { body: '#fda4af', fill: 'rgba(251,113,133,0.36)', accent: '#ffd87a', cap: '#ffd87a', tassel: '#67e8f9' },
-      narraptor: { body: '#fdba74', fill: 'rgba(251,146,60,0.36)',  accent: '#fffbeb', cap: '#ffd87a', tassel: '#ff8fa3' }
+    // Authentic Mexican Items (ZERO beer — replaced with Agüita de Coco en bolsita + Ajolote Cósmico!)
+    const MEX_ITEMS = {
+      cobija:    { es: 'Cobija Tigre',    en: 'Tiger Blanket',   hintEs: 'Invencible',      hintEn: 'Invincible',   col: '#fb923c' },
+      elote:     { es: 'Elote',           en: 'Street Elote',    hintEs: 'Turbo / ×3',      hintEn: 'Boost / ×3',   col: '#facc15' },
+      huarache:  { es: 'Huarache',        en: 'Huarache',        hintEs: 'Lanza al frente', hintEn: 'Throw ahead',  col: '#f59e0b' },
+      molcajete: { es: 'Molcajete',       en: 'Molcajete',       hintEs: 'Salsa atrás',     hintEn: 'Salsa behind', col: '#4ade80' },
+      sanjuan:   { es: 'Huevos S.Juana',  en: 'San Juana Eggs',  hintEs: 'Escudo',          hintEn: 'Shield',       col: '#fef3c7' },
+      bolsa:     { es: 'Bolsa Mandado',   en: 'Market Bag',      hintEs: 'Bono +80',        hintEn: 'Bonus +80',    col: '#fb7185' },
+      balero:    { es: 'Balero',          en: 'Wooden Balero',   hintEs: 'Órbita escudo',   hintEn: 'Orbit shield', col: '#38bdf8' },
+      tortillas: { es: 'Tortillas',       en: 'Tortillas',       hintEs: '+Vida / Impulso', hintEn: '+Life / Boost', col: '#fde68a' },
+      loteria:   { es: 'Lotería',         en: 'Lotería Card',    hintEs: 'Puntos ×2',       hintEn: 'Double PTS',   col: '#c084fc' },
+      coco:      { es: 'Agua de Coco',    en: 'Coconut Water',   hintEs: '+Vida y Turbo',   hintEn: '+Life & Boost', col: '#38bdf8' },
+      ajolote:   { es: 'Ajolote',         en: 'Axolotl Ally',    hintEs: 'Aliado cósmico',  hintEn: 'Cosmic ally',  col: '#f472b6' }
     };
 
     const GCOPY = {
       en: {
         pageTitle: 'Academic Rex Arcade — María F. Guzmán',
         backHome: '← Home',
-        eyebrow: 'Interactive Universe · Color Arcade Edition',
+        eyebrow: 'Interactive Universe · 3 Modes · Original Soundtracks',
         title: 'Academic Rex Arcade',
         modeHorizonTitle: 'Event Horizon Escape',
-        modeHorizonSub: 'Classic runner outrunning the black hole',
-        modeNebulaTitle: 'Nebula Jump',
-        modeNebulaSub: 'Vertical climb through the cosmic codex',
+        modeHorizonSub: 'Runner · Outrun the black hole',
+        modeShooterTitle: 'Save the Semester!',
+        modeShooterSub: 'Space Shooter · Dino Spaceships',
+        modeKartTitle: 'Copa TuMaestra',
+        modeKartSub: '3-Lap Kart Race · Curves & Drift',
+        diffEasy: 'Easy', diffMedium: 'Medium', diffHard: 'Hard',
+        sndAll: '♪ Music + SFX', sndSfx: '✦ SFX Only', sndOff: 'Silent',
+        hdrAll: 'MUS + SFX', hdrSfx: 'SFX ONLY', hdrOff: 'SILENT',
         startBtn: 'Play ▸',
-        preview1Label: 'LIVE PREVIEW · 01 EVENT HORIZON ESCAPE',
-        preview2Label: 'LIVE PREVIEW · 02 NEBULA JUMP',
-        mode1Avoid: 'Jump books, volcanoes, Quetzalcóatl, CRT & 404',
-        mode2Avoid: 'Dodge cracked ledges & bounce on gold pads',
-        guideCollect: 'Inkwells +35 & Matilda/Hana +50',
-        mode1Trick: 'Near black hole rim = ×3 PTS',
-        mode2Trick: 'Pass golden Top 10 lines to climb',
-        mode1Hint: 'Space / ↑: Jump & Double Jump · ↓: Duck',
-        mode2Hint: '← → / A D / Drag: Move · Space: Air Boost',
         ptsLabel: 'PTS',
         saveScoreBtn: 'Save Record',
         retryBtn: 'Rematch ↻',
-        switchModeBtn: 'Try Other Mode →',
+        switchModeBtn: 'Next Mode →',
         discTag: '✦ From the Archive',
         triviaTag: '✦ Bonus Trivia (+60 PTS)',
         skipTrivia: 'Skip',
-        triviaCorrect: '✦ Correct! +60 PTS added to your run.',
+        triviaCorrect: '✦ Correct! +60 PTS added to your score.',
         triviaWrong: 'Not quite — still ready to save or rematch!',
-        touchDuck: '↓ Duck / Slam',
-        touchJump: '↑ Jump / Glide',
-        touchLeft: '← Left',
-        touchRight: 'Right →',
-        hallKicker: 'Hall of Fame · Top 10',
-        hallFootnote: 'Beat any score to claim your spot on the cosmic record board.',
+        hallKicker: '♛ Hall of Fame · Top 10',
+        hallFootnote: 'Beat any score to race as a ghost and claim the crown.',
         footerCredit: '© 2027 María F. Guzmán · Academic Rex Arcade',
         footerContact: 'Contact',
         nickPlaceholder: 'Your nickname...',
-        goHorizonKicker: 'Pulled into the Event Horizon',
-        goNebulaKicker: 'Drifted Below the Nebula',
+        previewLabels: {
+          horizon: 'LIVE PREVIEW · 01 EVENT HORIZON ESCAPE',
+          shooter: 'LIVE PREVIEW · 02 SAVE THE SEMESTER! (SPACE)',
+          kart:    'LIVE PREVIEW · 03 COPA TUMAESTRA (3 LAPS)'
+        },
+        trackNames: {
+          horizon: '♪ The Perfect Run',
+          shooter: '♪ Tactical Overdrive',
+          kart:    '♪ Triceratops Turbo'
+        },
+        guides: {
+          horizon: {
+            avoid: 'Jump red-glow books, Quetzalcóatl, volcano & DUE DATE',
+            collect: 'Jump for golden Stars (★) & Piñatas (Axolotl & Coco!)',
+            trick: 'Tap = quick low hop · Hold = high jump · ↓ = fast drop',
+            hint: 'Space / ↑: Jump (tap or hold) · ↓: Fast Drop · E: Use Item'
+          },
+          shooter: {
+            avoid: 'Dodge red-glow 5.0s, DUE DATE, Report & Boss blasts',
+            collect: 'Pilot your Dino Spaceship! Grab Stars, Axolotl & Coco',
+            trick: 'Space / Click Top-Left Box to trigger Mexican Items!',
+            hint: '← → / A D / Drag: Pilot Ship · Space / E: Use Item'
+          },
+          kart: {
+            avoid: 'Baches & Topes slow you down — finish 3 Laps first!',
+            collect: 'Pop Piñatas: Item appears Top-Left · Space to launch!',
+            trick: 'Hold Shift while turning to DRIFT for Mini-Turbo!',
+            hint: '↑ Gas · ↓ Brake · ← → Steer · Shift Drift · Space Item'
+          }
+        },
+        goKicker: {
+          horizon: 'Swallowed by the Event Horizon!',
+          shooter: 'The Semester Got Away!',
+          kart:    'Checkered Flag · Race Finished!'
+        },
         nextRival: (rank, name, sc) => `✦ Next rival #${rank}: ${name} (${sc})`,
-        leadingRival: '✦ You hold the #1 crown!',
-        nudgeAway: (diff, name, rank) => `Only ${diff} pts from passing ${name} (#${rank})!`,
-        nudgeNewKing: '✦ NEW #1 RECORD! Save your nickname.',
+        leadingRival: '♛ You hold the #1 crown!',
+        nudgeAway: (diff, name, rank) => `Only ${diff} pts away from passing ${name} (#${rank})!`,
+        nudgeNewKing: '♛ NEW #1 RECORD! Save your nickname.',
         nudgeTop10: '✦ Top 10 score! Save your nickname.',
         savedOk: (rank) => rank ? `✦ Saved at #${rank}!` : '✦ Record saved!',
         savedLocal: '✦ Saved locally (connect Upstash Redis in Vercel for Global).',
-        worlds: ['Research Conservatory', 'Literary Wing', 'Digital Culture Hub'],
-        horizonZone: '×3 HORIZON',
-        shieldLabel: '✦ SHIELD',
-        overtakeToast: (name) => `✦ Passed ${name}!`,
-        cameoToast: (who) => `✦ ${who} charm +50!`,
-        inkwellToast: '✒ Inkwell +35!',
+        overtakeToast: (name) => `♛ Passed ${name}!`,
+        honorToast: '♛ HONORIS CAUSA OF THE COSMOS (99,999)!',
+        spaceWorld: 'Deep Space Orbit',
+        mexicoWorld: 'Barrio Mexa Circuit',
         dinos: {
-          rex:       { name: 'AcademicRex',     ability: 'Golden Streak — Collectibles build ×2–×4 combos faster.' },
-          ptero:     { name: 'Dr. Pterodactyl', ability: 'Smooth Glide — Silver body & indigo wings; hold jump to glide.' },
-          biblio:    { name: 'Bibliosaurus',    ability: 'Shelf Reach — Pulls nearby inkwells & stars to you.' },
-          glosa:     { name: 'Glosatops',       ability: 'Gloss Shield — Absorbs 1 hit without losing rhythm.' },
-          narraptor: { name: 'Narraptor',       ability: 'Narrative Agility — Dual sickle claws & snappier jumps.' }
+          rex:       { name: 'AcademicRex',     tag: '×2–×4 Combo', ability: 'Golden Streak — Faster ×2–×4 star combos with golden aura.' },
+          ptero:     { name: 'Dr. Pterodactyl', tag: 'Smooth Glide', ability: 'Smooth Glide — Hold jump while falling to glide cleanly.' },
+          biblio:    { name: 'Bibliosaurus',    tag: 'Star Magnet',  ability: 'Star Magnet — Visible aqua aura pulls nearby stars.' },
+          glosa:     { name: 'Glosatops',       tag: 'Gloss Shield', ability: 'Gloss Shield — Starts with a bubble shield (recharges every 15 ★).' },
+          narraptor: { name: 'Narraptor',       tag: 'Fast Agility', ability: 'Narrative Agility — Tiny hands, sickle claws & snappy drift/jumps.' }
         },
         trivia: [
           { q: 'Which Pokémon is TuMaestra_’s favorite?', opts: ['Charmander', 'Mudkip', 'Chikorita', 'Gengar'], ans: 1 },
@@ -112,67 +136,90 @@
         discoveries: [
           { text: 'Forthcoming chapter “Latinas in the Line of Fire” in Coded Latinx (University of Arizona Press).', url: 'research.html#publications', cta: 'Read Publications →' },
           { text: 'Archangel began when S. Samuels was ten years old and grew into a five-volume saga.', url: 'literary.html#saga', cta: 'Visit Literary Wing →' },
-          { text: '“Play Brown. Play Loud.” — Started streaming with Call of Duty Mobile & Genshin Impact as TuMaestra_.', url: 'digital.html#gaming-streaming', cta: 'Visit Digital Hub →' }
+          { text: '“Play Brown. Play Loud.” — Started streaming with Call of Duty Mobile & Genshin Impact.', url: 'digital.html#gaming-streaming', cta: 'Visit Digital Hub →' }
         ]
       },
       es: {
         pageTitle: 'Academic Rex Arcade — María F. Guzmán',
         backHome: '← Inicio',
-        eyebrow: 'Universo Interactivo · Edición Arcade a Color',
+        eyebrow: 'Universo Interactivo · 3 Modos · Soundtracks Originales',
         title: 'Academic Rex Arcade',
         modeHorizonTitle: 'Fuga del Horizonte',
-        modeHorizonSub: 'Runner clásico escapando del hoyo negro',
-        modeNebulaTitle: 'Salto de Nebulosa',
-        modeNebulaSub: 'Ascenso vertical por el códice cósmico',
+        modeHorizonSub: 'Runner · Escapa del hoyo negro',
+        modeShooterTitle: '¡Salva el Semestre!',
+        modeShooterSub: 'Shooter Espacial · Naves Dino',
+        modeKartTitle: 'Copa TuMaestra',
+        modeKartSub: 'Carreras 3 Vueltas · Curvas y Derrape',
+        diffEasy: 'Fácil', diffMedium: 'Medio', diffHard: 'Difícil',
+        sndAll: '♪ Música + SFX', sndSfx: '✦ Solo SFX', sndOff: 'Silencio',
+        hdrAll: 'MÚS + SFX', hdrSfx: 'SOLO SFX', hdrOff: 'SILENCIO',
         startBtn: 'Jugar ▸',
-        preview1Label: 'VISTA PREVIA · 01 FUGA DEL HORIZONTE',
-        preview2Label: 'VISTA PREVIA · 02 SALTO DE NEBULOSA',
-        mode1Avoid: 'Salta libros, volcanes, Quetzalcóatl, CRT y 404',
-        mode2Avoid: 'Evita grietas y rebota en plataformas doradas',
-        guideCollect: 'Tinteros +35 y Matilda/Hana +50',
-        mode1Trick: 'Cerca del hoyo negro = ×3 PTS',
-        mode2Trick: 'Sube y rebasa las líneas del Top 10',
-        mode1Hint: 'Espacio / ↑: Saltar y doble salto · ↓: Agachar',
-        mode2Hint: '← → / A D / Arrastrar: Mover · Espacio: Impulso',
         ptsLabel: 'PTS',
         saveScoreBtn: 'Guardar récord',
         retryBtn: 'Revancha ↻',
-        switchModeBtn: 'Probar otro modo →',
+        switchModeBtn: 'Siguiente modo →',
         discTag: '✦ Del Archivo',
         triviaTag: '✦ Trivia Bonus (+60 PTS)',
         skipTrivia: 'Saltar',
         triviaCorrect: '✦ ¡Correcto! +60 PTS sumados a tu partida.',
         triviaWrong: 'Casi — ¡igual puedes guardar o darle revancha!',
-        touchDuck: '↓ Agachar',
-        touchJump: '↑ Saltar',
-        touchLeft: '← Izquierda',
-        touchRight: 'Derecha →',
-        hallKicker: 'Salón de la Fama · Top 10',
-        hallFootnote: 'Supera cualquier puntaje para dejar tu apodo en el marcador.',
+        hallKicker: '♛ Salón de la Fama · Top 10',
+        hallFootnote: 'Supera cualquier récord para correr como fantasma y ganar la corona.',
         footerCredit: '© 2027 María F. Guzmán · Academic Rex Arcade',
         footerContact: 'Contacto',
         nickPlaceholder: 'Tu apodo...',
-        goHorizonKicker: 'Atrapado por el Horizonte de Eventos',
-        goNebulaKicker: 'Caíste fuera de la Nebulosa',
+        previewLabels: {
+          horizon: 'VISTA PREVIA · 01 FUGA DEL HORIZONTE',
+          shooter: 'VISTA PREVIA · 02 ¡SALVA EL SEMESTRE! (ESPACIO)',
+          kart:    'VISTA PREVIA · 03 COPA TUMAESTRA (3 VUELTAS)'
+        },
+        trackNames: {
+          horizon: '♪ The Perfect Run',
+          shooter: '♪ Tactical Overdrive',
+          kart:    '♪ Triceratops Turbo'
+        },
+        guides: {
+          horizon: {
+            avoid: 'Salta obstáculos con base roja: libros, Quetzalcóatl y FECHA LÍMITE',
+            collect: 'Brinca por Estrellas (★) y Piñatas (Ajolote y Agua de Coco)',
+            trick: 'Toque corto = brinquito · Sostener = alto · ↓ = bajar rápido',
+            hint: 'Espacio / ↑: Saltar (corto o alto) · ↓: Bajar · E: Usar ítem'
+          },
+          shooter: {
+            avoid: 'Esquiva enemigos rojos: 5.0, FECHA LÍMITE, Reporte y Jefes',
+            collect: '¡Pilotea tu Nave Dino! Agarra Estrellas, Ajolote y Agua de Coco',
+            trick: 'Espacio o clic en la caja arriba-izq para usar tu ítem mexa',
+            hint: '← → / A D / Arrastrar: Nave · Espacio / E: Usar ítem'
+          },
+          kart: {
+            avoid: 'Baches y Topes te frenan (NO pierdes) — ¡llega 1.º en 3 Vueltas!',
+            collect: 'Rompe Piñatas: el ítem sale arriba-izq · Espacio para lanzarlo',
+            trick: 'Mantén Shift al girar para DERRAPAR y sacar Mini-Turbo',
+            hint: '↑ Acelerar · ↓ Frenar · ← → Volante · Shift Derrapar · Espacio Ítem'
+          }
+        },
+        goKicker: {
+          horizon: '¡Te tragó el Horizonte de Eventos!',
+          shooter: '¡Se fue el semestre!',
+          kart:    '¡Bandera a cuadros · Meta!'
+        },
         nextRival: (rank, name, sc) => `✦ Próximo rival #${rank}: ${name} (${sc})`,
-        leadingRival: '✦ ¡Tienes la corona del #1!',
+        leadingRival: '♛ ¡Tienes la corona del #1!',
         nudgeAway: (diff, name, rank) => `¡Te faltaron ${diff} pts para bajar a ${name} (#${rank})!`,
-        nudgeNewKing: '✦ ¡NUEVO RÉCORD #1! Guarda tu apodo.',
+        nudgeNewKing: '♛ ¡NUEVO RÉCORD #1! Guarda tu apodo.',
         nudgeTop10: '✦ ¡Entraste al Top 10! Guarda tu apodo.',
         savedOk: (rank) => rank ? `✦ ¡Guardado en #${rank}!` : '✦ ¡Récord guardado!',
         savedLocal: '✦ Guardado localmente (conecta Upstash Redis en Vercel para Global).',
-        worlds: ['Research Conservatory', 'Literary Wing', 'Digital Culture Hub'],
-        horizonZone: '×3 HORIZONTE',
-        shieldLabel: '✦ ESCUDO',
-        overtakeToast: (name) => `✦ ¡Superaste a ${name}!`,
-        cameoToast: (who) => `✦ ¡Amuleto de ${who} +50!`,
-        inkwellToast: '✒ ¡Tintero +35!',
+        overtakeToast: (name) => `♛ ¡Superaste a ${name}!`,
+        honorToast: '♛ ¡DOCTORADO HONORIS CAUSA DEL COSMOS (99,999)!',
+        spaceWorld: 'Espacio Profundo',
+        mexicoWorld: 'Circuito Barrio Mexa',
         dinos: {
-          rex:       { name: 'AcademicRex',     ability: 'Racha dorada — Cada coleccionable sube más rápido el combo ×2–×4.' },
-          ptero:     { name: 'Dr. Pterodáctilo', ability: 'Planeo suave — Cuerpo plata y alas índigo; sostén salto para planear.' },
-          biblio:    { name: 'Bibliosaurio',    ability: 'Alcance de estante — Atrae tinteros y estrellas cercanas.' },
-          glosa:     { name: 'Glosatops',       ability: 'Escudo de glosa — Resiste 1 golpe sin perder el ritmo.' },
-          narraptor: { name: 'Narraptor',       ability: 'Agilidad narrativa — Doble garrita en hoz y salto más ágil.' }
+          rex:       { name: 'AcademicRex',     tag: 'Combo ×2–×4', ability: 'Racha dorada — Sube más rápido el combo ×2–×4 con aura dorada.' },
+          ptero:     { name: 'Dr. Pterodáctilo', tag: 'Planeo suave', ability: 'Planeo suave — Sostén salto al caer para planear con estela índigo.' },
+          biblio:    { name: 'Bibliosaurio',    tag: 'Imán ★',       ability: 'Imán de estrellas — Aro aguamarina visible que jala estrellas.' },
+          glosa:     { name: 'Glosatops',       tag: 'Escudo',       ability: 'Escudo de glosa — Empieza con burbuja protectora (recarga cada 15 ★).' },
+          narraptor: { name: 'Narraptor',       tag: 'Agilidad',     ability: 'Agilidad narrativa — Manitas chiquitas, doble garra y derrape ágil.' }
         },
         trivia: [
           { q: '¿Cuál es el Pokémon favorito de TuMaestra_?', opts: ['Charmander', 'Mudkip', 'Chikorita', 'Gengar'], ans: 1 },
@@ -191,176 +238,168 @@
       }
     };
 
-    function dinoSvg(id) {
-      const p = DINO_PAL[id];
-      const cap = `<path d="M-5.8 0 L0 -2.6 L5.8 0 L0 2.2 Z" fill="${p.cap}" stroke="#fffbeb" stroke-width="0.7"/><path d="M5.8 0 L6.5 4.2" stroke="${p.tassel}" stroke-width="1"/>`;
-      if (id === 'rex') {
-        return `<svg viewBox="0 0 68 54" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(56,16) scale(-1.2,1.2)"><path d="M22.8 14.2 C27.2 14.8 31.8 13.4 34.4 10.6 C32 15.2 28.2 17.8 22.8 18.4" fill="${p.fill}" stroke="${p.body}" stroke-width="1.4"/><path d="M13 11.5 C17.5 13 21.5 14 23 14.2 L23 18.4 C19 19.6 15.2 19.5 12.8 18 Z" fill="${p.fill}" stroke="${p.body}" stroke-width="1.4"/><path d="M21 18.4 L20.2 26.2 M15.2 18.6 L14.4 26.2" stroke="${p.body}" stroke-width="1.4"/><path d="M13.2 11.4 C13.5 7.4 10.6 5.6 7.4 6.0 L2.6 7.4 L2.8 9.6 L7.6 10.2 L11.4 12.2" fill="${p.fill}" stroke="${p.body}" stroke-width="1.4"/><circle cx="8.2" cy="8.1" r="1" fill="#fffbeb"/><g transform="translate(8.8,2.8)">${cap}</g></g></svg>`;
-      }
-      if (id === 'ptero') {
-        return `<svg viewBox="0 0 68 54" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M35 30 L29 14 L19 12 L26 26" fill="${p.wingFill}" stroke="${p.wing}" stroke-width="1.2"/><path d="M44 27 L64 27.5 L45 31.5" fill="#fde68a" stroke="#ffd87a" stroke-width="1.3"/><path d="M40 29.5 Q32 32.5 23 34 L45 31.5" fill="${p.fill}" stroke="${p.body}" stroke-width="1.4"/><path d="M37 31.5 L24 16 L5 22 Q15 26 18 31 Q24 30.5 27 34.5 Z" fill="${p.wingFill}" stroke="${p.wing}" stroke-width="1.4"/><circle cx="45" cy="28.6" r="2" stroke="#67e8f9" stroke-width="1.2"/><g transform="translate(45.5,19.2)">${cap}</g></svg>`;
-      }
-      if (id === 'biblio') {
-        return `<svg viewBox="0 0 68 54" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 43 Q15 41.5 24 33 C29 28 37 25.5 43 28.5 C47 20 50 12 53 9.5 Q57.5 8.5 61 10.8 L54.5 13.5 C51.5 17.5 49 25 46.5 33.5 C44 37.5 37 38.5 28 38 Z" fill="${p.fill}" stroke="${p.body}" stroke-width="1.4"/><path d="M28 38 L27.5 48.5 M33 38.2 L33 48.5 M40 37.5 L40 48.5 M44.5 35.8 L45 48.5" stroke="${p.body}" stroke-width="1.4"/><circle cx="56.5" cy="11.1" r="1" fill="#fffbeb"/><g transform="translate(55.5,6.2)">${cap}</g></svg>`;
-      }
-      if (id === 'glosa') {
-        return `<svg viewBox="0 0 68 54" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40 Q14 38 20 32 C26 27 34 27 40 30.5 L44 41 L23 41 Z" fill="${p.fill}" stroke="${p.body}" stroke-width="1.4"/><path d="M39.5 30.5 C37.2 23.5 39.2 16.8 44.5 17.5 C48.2 18 50 22.5 48.5 27.8" fill="rgba(251,113,133,0.25)" stroke="#ffd87a" stroke-width="1.4"/><path d="M48.5 27.8 L56.5 31.5 L60.2 35.8 L44 41" fill="${p.fill}" stroke="${p.body}" stroke-width="1.4"/><path d="M48.5 25.8 Q55.5 19.8 63 16.5 M55.8 31.2 L59.6 26.4" stroke="#fffbeb" stroke-width="1.5"/><path d="M24 41 L23.5 48.5 M38 41 L37.5 48.5 M43.5 41 L44.5 48.5" stroke="${p.body}" stroke-width="1.4"/><g transform="translate(43.5,14.2) rotate(-8)">${cap}</g></svg>`;
-      }
-      return `<svg viewBox="0 0 68 54" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 27 L26 28.2 Q34 26.5 41 28.8 C44.5 24.8 45.8 20.2 49.2 18.8 L62.5 20.0 L61.2 22.6 L51.8 22.6 L42.2 31.6 L26 31.8 Z" fill="${p.fill}" stroke="${p.body}" stroke-width="1.4"/><path d="M31.5 32.2 L33 48.2 M35.5 32.4 L43 47.8" stroke="${p.body}" stroke-width="1.4"/><path d="M34.8 47.8 Q37.8 43.4 40 45.2 M44.8 47.4 Q47.8 43 50 44.8" stroke="#fffbeb" stroke-width="1.4"/><circle cx="52.8" cy="20.5" r="1" fill="#fffbeb"/><g transform="translate(52.5,14.8) rotate(6)">${cap}</g></svg>`;
-    }
-
     /* ---------------------------------------------------------------------
-       BUILT-IN ARCADE SOUND ENGINE (Final Stage Victory synthwave loop + SFX)
-       Always plays when ♪ ARCADE is ON (independent of muted ambient site BGM!)
+       DEDICATED 3-TRACK SMOOTH CROSSFADE AUDIO ENGINE (NO site ambient audio!)
        --------------------------------------------------------------------- */
-    const ArcadeAudio = (() => {
-      let ac = null, timer = null, step = 0, enabled = true, playing = false, tense = false;
-      const leadNotes = [
-        523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 783.99,
-        659.25, 783.99, 880.00, 1046.50, 987.77, 880.00, 783.99, 659.25
-      ];
-      const arpNotes = [1046.50, 1318.51, 1567.98, 1318.51, 1174.66, 1396.91, 1567.98, 1318.51];
-      const bassNotes = [130.81, 130.81, 196.00, 196.00, 174.61, 174.61, 146.83, 196.00];
+    const ArcadeSound = (() => {
+      const TRACK_URLS = {
+        horizon: 'assets/arcade-horizon.m4a',
+        shooter: 'assets/arcade-shooter.m4a',
+        kart:    'assets/arcade-kart.m4a'
+      };
+      const TARGET_VOL = 0.34;
+      const STORAGE_KEY = 'mfg_arcade_audio_v60';
+      let audioMode = 'all';
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        if (s === 'all' || s === 'sfx' || s === 'off') audioMode = s;
+      } catch {}
 
-      function ensure() {
-        if (ac) {
-          if (ac.state === 'suspended') ac.resume().catch(() => {});
-          return true;
+      const tracks = {}, fades = {};
+      let activeMode = 'horizon', unlocked = false, ac = null;
+
+      function getTrack(m) {
+        if (!tracks[m]) {
+          const a = new Audio(TRACK_URLS[m]);
+          a.loop = true; a.preload = 'metadata'; a.volume = 0;
+          tracks[m] = a;
         }
+        return tracks[m];
+      }
+
+      function fadeTrack(m, target, ms, pauseOnZero = false) {
+        const a = tracks[m];
+        if (!a) return;
+        if (fades[m]) cancelAnimationFrame(fades[m]);
+        const startVol = a.volume, t0 = performance.now();
+        function step(now) {
+          const u = Math.min(1, (now - t0) / Math.max(1, ms));
+          a.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * u));
+          if (u < 1) fades[m] = requestAnimationFrame(step);
+          else { fades[m] = null; if (pauseOnZero && target <= 0.001) { try { a.pause(); } catch {} } }
+        }
+        fades[m] = requestAnimationFrame(step);
+      }
+
+      function playModeTrack(m) {
+        activeMode = m;
+        MODES.forEach(k => { if (k !== m && tracks[k]) fadeTrack(k, 0, 360, true); });
+        if (audioMode !== 'all') { if (tracks[m]) fadeTrack(m, 0, 280, true); return; }
+        const a = getTrack(m);
+        const p = a.play();
+        if (p && p.then) {
+          p.then(() => { unlocked = true; if (audioMode === 'all' && activeMode === m) fadeTrack(m, TARGET_VOL, 680, false); }).catch(() => {});
+        } else {
+          fadeTrack(m, TARGET_VOL, 680, false);
+        }
+      }
+
+      function setAudioMode(next) {
+        if (next !== 'all' && next !== 'sfx' && next !== 'off') next = 'all';
+        audioMode = next;
+        try { localStorage.setItem(STORAGE_KEY, audioMode); } catch {}
+        if (audioMode === 'all') playModeTrack(activeMode);
+        else MODES.forEach(k => { if (tracks[k]) fadeTrack(k, 0, 320, true); });
+        syncAudioUI();
+      }
+
+      function cycleAudioMode() {
+        if (audioMode === 'all') setAudioMode('sfx');
+        else if (audioMode === 'sfx') setAudioMode('off');
+        else setAudioMode('all');
+      }
+
+      function ensureAc() {
+        if (ac) { if (ac.state === 'suspended') ac.resume().catch(() => {}); return true; }
         const Ctor = window.AudioContext || window.webkitAudioContext;
         if (!Ctor) return false;
         try { ac = new Ctor(); return true; } catch { return false; }
       }
 
-      function tone(freq, endFreq, dur, vol, type, delay = 0) {
-        if (!enabled || !ensure()) return;
-        const when = ac.currentTime + 0.01 + delay;
-        const o = ac.createOscillator();
-        const g = ac.createGain();
-        o.type = type;
-        o.frequency.setValueAtTime(freq, when);
-        if (endFreq && endFreq !== freq) {
-          o.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), when + dur);
-        }
-        g.gain.setValueAtTime(0.0001, when);
-        g.gain.exponentialRampToValueAtTime(vol, when + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-        o.connect(g);
-        g.connect(ac.destination);
-        o.start(when);
-        o.stop(when + dur + 0.025);
+      function unlockAndEnsure() {
+        if (!unlocked && audioMode === 'all') playModeTrack(activeMode);
+        ensureAc();
       }
 
-      function tickNote() {
-        if (!playing || !enabled) return;
-        if (!ensure()) return;
-        const pitchMult = tense ? 1.06 : 1.0;
-        const fLead = leadNotes[step % leadNotes.length] * pitchMult;
-        const fArp  = arpNotes[step % arpNotes.length] * pitchMult;
-        const fBass = bassNotes[Math.floor(step / 2) % bassNotes.length] * pitchMult;
-
-        tone(fLead, fLead, 0.14, 0.026, 'triangle', 0);
-        if (step % 2 === 1) tone(fArp, fArp, 0.08, 0.014, 'sine', 0);
-        tone(fBass, fBass, 0.17, 0.024, 'sawtooth', 0);
-        // Light synthwave kick pulse on downbeats
-        if (step % 2 === 0) tone(118, 46, 0.075, 0.032, 'sine', 0);
-
-        step++;
-        timer = setTimeout(tickNote, tense ? 168 : 198);
+      function tone(f1, f2, dur, vol, type = 'triangle', delay = 0) {
+        if (audioMode === 'off' || !ensureAc()) return;
+        const t0 = ac.currentTime + 0.008 + delay;
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = type; o.frequency.setValueAtTime(f1, t0);
+        if (f2 && f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(24, f2), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0); o.stop(t0 + dur + 0.025);
       }
 
       function sfx(kind, comboLvl = 1) {
-        if (!enabled) return;
-        const pitch = 1 + Math.min(comboLvl - 1, 3) * 0.12;
-        if (kind === 'jump') {
-          tone(330, 640, 0.11, 0.065, 'triangle');
-        } else if (kind === 'doubleJump') {
-          tone(520, 920, 0.11, 0.062, 'sine');
-          tone(760, 1180, 0.10, 0.045, 'triangle', 0.045);
-        } else if (kind === 'collect') {
-          tone(784 * pitch, 1046.5 * pitch, 0.085, 0.058, 'sine');
-          tone(1046.5 * pitch, 1318.5 * pitch, 0.11, 0.048, 'triangle', 0.045);
-        } else if (kind === 'inkwell') {
-          tone(659.25, 987.77, 0.09, 0.062, 'triangle', 0);
-          tone(987.77, 1318.5, 0.11, 0.058, 'sine', 0.06);
-          tone(1318.5, 1567.98, 0.14, 0.050, 'sine', 0.12);
-        } else if (kind === 'cameo') {
-          [783.99, 987.77, 1174.66, 1567.98].forEach((f, idx) => tone(f, f, 0.14, 0.045, 'sine', idx * 0.055));
-        } else if (kind === 'shieldBreak') {
-          tone(860, 290, 0.22, 0.072, 'triangle');
-          tone(620, 190, 0.24, 0.055, 'sine', 0.05);
-        } else if (kind === 'stumble') {
-          tone(210, 88, 0.20, 0.078, 'sawtooth');
-        } else if (kind === 'overtake') {
-          tone(587.33, 587.33, 0.09, 0.060, 'triangle', 0);
-          tone(783.99, 783.99, 0.10, 0.060, 'triangle', 0.08);
-          tone(1174.66, 1174.66, 0.22, 0.064, 'sine', 0.16);
-        } else if (kind === 'worldShift') {
-          tone(440, 659.25, 0.18, 0.052, 'sine', 0);
-          tone(659.25, 880, 0.24, 0.052, 'sine', 0.10);
-        } else if (kind === 'select') {
-          tone(540, 760, 0.09, 0.052, 'sine');
-        } else if (kind === 'gameover') {
-          tone(330, 140, 0.28, 0.070, 'triangle', 0);
-          tone(210, 68, 0.44, 0.068, 'sine', 0.14);
-        }
+        if (audioMode === 'off') return;
+        const p = 1 + Math.min(comboLvl - 1, 3) * 0.11;
+        if (kind === 'jump')        { tone(310, 620, 0.10, 0.075, 'triangle'); }
+        else if (kind === 'slam')   { tone(280, 110, 0.09, 0.065, 'sine'); }
+        else if (kind === 'star')   { tone(784 * p, 1046 * p, 0.08, 0.065, 'sine'); tone(1046 * p, 1318 * p, 0.10, 0.055, 'triangle', 0.045); }
+        else if (kind === 'pinata') { [523, 659, 784, 1046].forEach((f, i) => tone(f, f * 1.05, 0.11, 0.065, 'triangle', i * 0.04)); }
+        else if (kind === 'item')   { tone(440, 880, 0.14, 0.075, 'triangle'); tone(660, 1320, 0.16, 0.06, 'sine', 0.06); }
+        else if (kind === 'turbo')  { tone(340, 960, 0.22, 0.075, 'sawtooth'); tone(540, 1280, 0.20, 0.05, 'triangle', 0.05); }
+        else if (kind === 'pew')    { tone(920, 460, 0.055, 0.026, 'triangle'); }
+        else if (kind === 'hit')    { tone(190, 85, 0.10, 0.072, 'sawtooth'); }
+        else if (kind === 'bonk')   { tone(480, 140, 0.16, 0.085, 'triangle'); }
+        else if (kind === 'salsa')  { tone(240, 520, 0.14, 0.07, 'sine'); tone(520, 180, 0.14, 0.06, 'triangle', 0.08); }
+        else if (kind === 'shield') { tone(820, 260, 0.20, 0.075, 'triangle'); }
+        else if (kind === 'overtake' || kind === 'lap') { tone(587, 587, 0.09, 0.065, 'triangle', 0); tone(784, 784, 0.10, 0.065, 'triangle', 0.08); tone(1174, 1174, 0.24, 0.075, 'sine', 0.16); }
+        else if (kind === 'boss')   { tone(180, 120, 0.24, 0.08, 'sawtooth', 0); tone(140, 85, 0.28, 0.08, 'triangle', 0.14); }
+        else if (kind === 'select') { tone(520, 740, 0.08, 0.055, 'sine'); }
+        else if (kind === 'gameover') { tone(320, 130, 0.28, 0.08, 'triangle', 0); tone(195, 62, 0.44, 0.08, 'sine', 0.14); }
       }
 
-      return {
-        start() { playing = true; if (enabled && ensure()) { clearTimeout(timer); tickNote(); } },
-        stop()  { playing = false; clearTimeout(timer); },
-        setTense(v) { tense = !!v; },
-        toggle() {
-          enabled = !enabled;
-          if (enabled && playing) { ensure(); tickNote(); }
-          else clearTimeout(timer);
-          return enabled;
-        },
-        sfx,
-        isEnabled() { return enabled; }
-      };
+      return { getMode: () => audioMode, setAudioMode, cycleAudioMode, playModeTrack, unlockAndEnsure, sfx };
     })();
 
-    // Seed Scores & Persistent Storage
     const SEED_SCORES = {
       horizon: [
-        { id: 's1', name: 'TuMaestra_', score: 1450, dino: 'rex', world: 3 },
-        { id: 's2', name: 'S.Samuels',  score: 980,  dino: 'ptero', world: 2 },
-        { id: 's3', name: 'Matilda',    score: 640,  dino: 'narraptor', world: 2 },
-        { id: 's4', name: 'Hana',       score: 420,  dino: 'glosa', world: 1 },
-        { id: 's5', name: 'Zuli',       score: 260,  dino: 'biblio', world: 1 }
+        { id: 'h1', name: 'TuMaestra', score: 1450, dino: 'rex' },
+        { id: 'h2', name: 'S.Samuels', score: 980,  dino: 'ptero' },
+        { id: 'h3', name: 'Matilda',   score: 640,  dino: 'narraptor' },
+        { id: 'h4', name: 'Hana',      score: 420,  dino: 'glosa' },
+        { id: 'h5', name: 'Zuli',      score: 260,  dino: 'biblio' }
       ],
-      nebula: [
-        { id: 'n1', name: 'TuMaestra_', score: 1120, dino: 'ptero', world: 3 },
-        { id: 'n2', name: 'S.Samuels',  score: 760,  dino: 'biblio', world: 2 },
-        { id: 'n3', name: 'Matilda',    score: 510,  dino: 'rex', world: 2 },
-        { id: 'n4', name: 'Hana',       score: 320,  dino: 'glosa', world: 1 },
-        { id: 'n5', name: 'Zuli',       score: 180,  dino: 'narraptor', world: 1 }
+      shooter: [
+        { id: 'sh1', name: 'TuMaestra', score: 1850, dino: 'narraptor' },
+        { id: 'sh2', name: 'S.Samuels', score: 1240, dino: 'biblio' },
+        { id: 'sh3', name: 'Matilda',   score: 820,  dino: 'rex' },
+        { id: 'sh4', name: 'Hana',      score: 540,  dino: 'glosa' },
+        { id: 'sh5', name: 'Zuli',      score: 310,  dino: 'ptero' }
+      ],
+      kart: [
+        { id: 'k1', name: 'TuMaestra', score: 1620, dino: 'glosa' },
+        { id: 'k2', name: 'S.Samuels', score: 1250, dino: 'ptero' },
+        { id: 'k3', name: 'Zuli',      score: 980,  dino: 'biblio' },
+        { id: 'k4', name: 'Matilda',   score: 790,  dino: 'narraptor' },
+        { id: 'k5', name: 'Hana',      score: 620,  dino: 'rex' }
       ]
     };
 
-    let lang = 'en';
-    try { if (localStorage.getItem('mfg_lang') === 'es') lang = 'es'; } catch {}
-    let mode = 'horizon';
-    let selectedDino = 'rex';
-    try { const savedD = localStorage.getItem('mfg_rex_dino'); if (savedD && DINO_IDS.includes(savedD)) selectedDino = savedD; } catch {}
+    let lang = 'es';
+    try {
+      const sl = localStorage.getItem('mfg_lang');
+      lang = sl === 'en' ? 'en' : (sl === 'es' ? 'es' : (document.documentElement.lang === 'es' ? 'es' : 'en'));
+    } catch {}
+    let mode = 'horizon', diff = 'medium', selectedDino = 'rex';
+    try { const sd = localStorage.getItem('mfg_rex_dino'); if (sd && DINO_IDS.includes(sd)) selectedDino = sd; } catch {}
 
-    let scoresByMode = { horizon: SEED_SCORES.horizon.slice(), nebula: SEED_SCORES.nebula.slice() };
+    let scoresByMode = { horizon: SEED_SCORES.horizon.slice(), shooter: SEED_SCORES.shooter.slice(), kart: SEED_SCORES.kart.slice() };
     let storageKind = 'local';
 
     function loadLocal(m) {
       try {
-        const raw = localStorage.getItem(`mfg_rex_lb_${m}`);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed.slice(0, 10);
-        }
+        const raw = localStorage.getItem(`mfg_rex_lb_v60_${m}`);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length) return p.slice(0, 10); }
       } catch {}
       return SEED_SCORES[m].map(x => ({ ...x }));
     }
-    function saveLocal(m, list) {
-      try { localStorage.setItem(`mfg_rex_lb_${m}`, JSON.stringify(list.slice(0, 10))); } catch {}
-    }
+    function saveLocal(m, list) { try { localStorage.setItem(`mfg_rex_lb_v60_${m}`, JSON.stringify(list.slice(0, 10))); } catch {} }
 
     async function fetchLB(m) {
       scoresByMode[m] = loadLocal(m);
@@ -381,119 +420,170 @@
     async function submitScore(m, name, sc, dino, world, durationMs) {
       try {
         const res = await fetch('/api/scores', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ mode: m, name, score: sc, dino, world, durationMs })
         });
         const data = await res.json();
         if (res.ok && data && data.ok && data.storage === 'global') {
-          storageKind = 'global';
-          scoresByMode[m] = data.scores || [];
-          renderLB();
+          storageKind = 'global'; scoresByMode[m] = data.scores || []; renderLB();
           return { ok: true, global: true, rank: data.rank };
         }
       } catch {}
       const entry = { id: 'loc-' + Date.now().toString(36), name, score: sc, dino, world, ts: Date.now() };
       const list = (scoresByMode[m] || loadLocal(m)).slice();
-      list.push(entry);
-      list.sort((a, b) => b.score - a.score);
+      list.push(entry); list.sort((a, b) => b.score - a.score);
       const top10 = list.slice(0, 10);
-      scoresByMode[m] = top10;
-      saveLocal(m, top10);
-      renderLB();
+      scoresByMode[m] = top10; saveLocal(m, top10); renderLB();
       return { ok: true, global: false, rank: top10.findIndex(x => x.id === entry.id) + 1 };
     }
 
-    // DOM Elements
+    // DOM References
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
+    const itemBoxEl = document.getElementById('mk-item-box');
+    const itemBoxCanvas = document.getElementById('item-box-canvas');
+    const itemBoxCtx = itemBoxCanvas.getContext('2d');
+    const itemBoxCaption = document.getElementById('mk-item-caption');
     const arenaFrame = document.getElementById('arena-frame');
     const tabHorizon = document.getElementById('tab-horizon');
-    const tabNebula  = document.getElementById('tab-nebula');
+    const tabShooter = document.getElementById('tab-shooter');
+    const tabKart    = document.getElementById('tab-kart');
     const dinoStrip  = document.getElementById('dino-strip');
     const dinoAbilityBar = document.getElementById('dino-ability-bar');
-    const hudWorld = document.getElementById('hud-world');
-    const hudRival = document.getElementById('hud-rival');
+    const diffPills  = document.getElementById('diff-pills');
+    const hudWorld   = document.getElementById('hud-world');
+    const hudHearts  = document.getElementById('hud-hearts');
+    const hudRival   = document.getElementById('hud-rival');
+    const hudTrack   = document.getElementById('hud-track');
+    const hudFever   = document.getElementById('hud-fever');
+    const hudAxolotl = document.getElementById('hud-axolotl');
     const hudGravity = document.getElementById('hud-gravity');
-    const hudShield = document.getElementById('hud-shield');
-    const hudCombo = document.getElementById('hud-combo');
-    const hudBest = document.getElementById('hud-best');
-    const hudScore = document.getElementById('hud-score');
+    const hudShield  = document.getElementById('hud-shield');
+    const hudCombo   = document.getElementById('hud-combo');
+    const hudBest    = document.getElementById('hud-best');
+    const hudScore   = document.getElementById('hud-score');
+    const hudScoreWrap = document.getElementById('hud-score-wrap');
     const startOverlay = document.getElementById('start-overlay');
     const gameoverOverlay = document.getElementById('gameover-overlay');
-    const touchLeft = document.getElementById('touch-left');
+    const touchLeft  = document.getElementById('touch-left');
+    const touchDrift = document.getElementById('touch-drift');
+    const touchItem  = document.getElementById('touch-item');
+    const touchBrake = document.getElementById('touch-brake');
     const touchRight = document.getElementById('touch-right');
-    const musicBtn = document.getElementById('arcade-music-btn');
+    const audioBtn   = document.getElementById('arcade-audio-btn');
+    const fsBtn      = document.getElementById('btn-fullscreen');
 
-    musicBtn.addEventListener('click', () => {
-      const on = ArcadeAudio.toggle();
-      musicBtn.classList.toggle('is-on', on);
-      musicBtn.setAttribute('aria-pressed', String(on));
+    // Clean external assets (including untouched new cutout assets/digital/tumaestra-boss.png!)
+    const bhImg = new Image(); bhImg.src = 'assets/black-hole.png'; let bhLoaded = false; bhImg.onload = () => { bhLoaded = true; };
+    const matildaImg = new Image(); matildaImg.src = 'assets/digital/matilda-fly.png'; let matildaLoaded = false; matildaImg.onload = () => { matildaLoaded = true; };
+    const hanaImg = new Image(); hanaImg.src = 'assets/digital/hana-face.png'; let hanaLoaded = false; hanaImg.onload = () => { hanaLoaded = true; };
+    const hanaRoomImg = new Image(); hanaRoomImg.src = 'assets/digital/hana-room.png'; let hanaRoomLoaded = false; hanaRoomImg.onload = () => { hanaRoomLoaded = true; };
+    const maestraImg = new Image(); maestraImg.src = 'assets/digital/tumaestra-boss.png'; let maestraLoaded = false; maestraImg.onload = () => { maestraLoaded = true; };
+
+    function syncAudioUI() {
+      const m = ArcadeSound.getMode(), d = GCOPY[lang];
+      audioBtn.classList.remove('is-all', 'is-sfx', 'is-off');
+      audioBtn.classList.add(`is-${m}`);
+      document.getElementById('aa-ico').textContent = m === 'all' ? '♪' : (m === 'sfx' ? '✦' : '🔇');
+      document.getElementById('aa-lbl').textContent = m === 'all' ? d.hdrAll : (m === 'sfx' ? d.hdrSfx : d.hdrOff);
+      document.querySelectorAll('.mp-sq-btn').forEach(b => b.classList.toggle('is-active', b.dataset.setAudio === m));
+    }
+
+    audioBtn.addEventListener('click', () => { ArcadeSound.cycleAudioMode(); ArcadeSound.sfx('select'); });
+    document.querySelectorAll('.mp-sq-btn').forEach(btn => {
+      btn.addEventListener('click', () => { ArcadeSound.setAudioMode(btn.dataset.setAudio); ArcadeSound.sfx('select'); });
+    });
+
+    fsBtn.addEventListener('click', () => {
+      if (document.fullscreenElement === arenaFrame) document.exitFullscreen().catch(() => {});
+      else if (arenaFrame.requestFullscreen) arenaFrame.requestFullscreen().catch(() => { arenaFrame.classList.toggle('is-expanded'); resize(); });
+      else { arenaFrame.classList.toggle('is-expanded'); resize(); }
+      setTimeout(resize, 120);
+    });
+    document.addEventListener('fullscreenchange', () => setTimeout(resize, 80));
+
+    diffPills.querySelectorAll('.diff-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (phase === 'playing') return;
+        diff = btn.dataset.diff;
+        diffPills.querySelectorAll('.diff-pill').forEach(b => b.classList.toggle('is-active', b.dataset.diff === diff));
+        ArcadeSound.unlockAndEnsure(); ArcadeSound.sfx('select');
+      });
     });
 
     function renderDinos() {
       const dict = GCOPY[lang].dinos;
       dinoStrip.innerHTML = DINO_IDS.map(id => `
         <button type="button" class="dino-card ${id === selectedDino ? 'is-selected' : ''}" data-dino="${id}" role="radio" aria-checked="${id === selectedDino}">
-          ${dinoSvg(id)}
+          ${ART.dinoSvg(id)}
           <span class="dino-card-name">${dict[id].name}</span>
+          <span class="dino-card-tag">${dict[id].tag}</span>
         </button>
       `).join('');
       dinoStrip.querySelectorAll('.dino-card').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (phase === 'playing') return;
           selectedDino = btn.dataset.dino;
           try { localStorage.setItem('mfg_rex_dino', selectedDino); } catch {}
           shield = selectedDino === 'glosa';
           hudShield.classList.toggle('is-hidden', !shield);
-          renderDinos();
-          ArcadeAudio.sfx('select');
+          renderDinos(); ArcadeSound.unlockAndEnsure(); ArcadeSound.sfx('select');
         });
       });
       dinoAbilityBar.textContent = `✦ ${dict[selectedDino].ability}`;
     }
 
     function renderLB() {
-      const list = scoresByMode[mode] || [];
-      document.getElementById('hall-title').textContent = mode === 'horizon' ? GCOPY[lang].modeHorizonTitle : GCOPY[lang].modeNebulaTitle;
+      const list = scoresByMode[mode] || [], d = GCOPY[lang];
+      const titleMap = { horizon: d.modeHorizonTitle, shooter: d.modeShooterTitle, kart: d.modeKartTitle };
+      document.getElementById('hall-title').textContent = titleMap[mode];
       document.getElementById('hall-list').innerHTML = list.slice(0, 10).map((it, idx) => `
         <li class="hall-row ${idx === 0 ? 'is-top1' : ''}">
           <span class="hall-rank">${idx === 0 ? '♛' : idx + 1}</span>
-          <span class="hall-dino-ico">${dinoSvg(it.dino || 'rex')}</span>
+          <span class="hall-dino-ico">${ART.dinoSvg(it.dino || 'rex')}</span>
           <span class="hall-name">${String(it.name || 'Anon').replace(/[<>&]/g, '')}</span>
           <span class="hall-score">${Math.floor(it.score)}</span>
         </li>
       `).join('');
-      const best = list.length ? Math.floor(list[0].score) : 0;
-      hudBest.textContent = `HI ${String(best).padStart(4, '0')}`;
+      hudBest.textContent = `HI ${String(list.length ? Math.floor(list[0].score) : 0).padStart(4, '0')}`;
     }
 
     function updateNextRivalHud() {
+      if (mode === 'kart') { hudRival.textContent = ''; return; }
       const list = (scoresByMode[mode] || []).slice().sort((a, b) => a.score - b.score);
       const next = list.find(x => x.score > score);
       if (next) {
         const desc = (scoresByMode[mode] || []).slice().sort((a, b) => b.score - a.score);
-        const rank = desc.findIndex(x => x.id === next.id) + 1;
-        hudRival.textContent = GCOPY[lang].nextRival(rank, next.name, Math.floor(next.score));
+        hudRival.textContent = GCOPY[lang].nextRival(desc.findIndex(x => x.id === next.id) + 1, next.name, Math.floor(next.score));
+      } else hudRival.textContent = GCOPY[lang].leadingRival;
+    }
+
+    function syncHeartsHud() {
+      if (mode === 'shooter' && phase === 'playing') {
+        hudHearts.classList.remove('is-hidden');
+        let s = '';
+        const maxH = Math.max(3, sh.hp);
+        for (let i = 0; i < maxH; i++) s += i < sh.hp ? '♥' : '♡';
+        hudHearts.textContent = s;
       } else {
-        hudRival.textContent = GCOPY[lang].leadingRival;
+        hudHearts.classList.add('is-hidden');
       }
     }
 
     function syncModeCopy() {
       const d = GCOPY[lang];
       tabHorizon.classList.toggle('is-active', mode === 'horizon');
-      tabHorizon.setAttribute('aria-selected', String(mode === 'horizon'));
-      tabNebula.classList.toggle('is-active', mode === 'nebula');
-      tabNebula.setAttribute('aria-selected', String(mode === 'nebula'));
-      document.getElementById('mp-preview-label').textContent = mode === 'horizon' ? d.preview1Label : d.preview2Label;
-      document.getElementById('guide-avoid-text').textContent = mode === 'horizon' ? d.mode1Avoid : d.mode2Avoid;
-      document.getElementById('guide-collect-text').textContent = d.guideCollect;
-      document.getElementById('guide-trick-text').textContent = mode === 'horizon' ? d.mode1Trick : d.mode2Trick;
-      document.getElementById('ov-controls-hint').textContent = mode === 'horizon' ? d.mode1Hint : d.mode2Hint;
-      hudGravity.textContent = d.horizonZone;
-      hudShield.textContent = d.shieldLabel;
-      renderLB();
-      updateNextRivalHud();
+      tabShooter.classList.toggle('is-active', mode === 'shooter');
+      tabKart.classList.toggle('is-active', mode === 'kart');
+      document.getElementById('mp-preview-label').textContent = d.previewLabels[mode];
+      hudTrack.textContent = d.trackNames[mode];
+      const g = d.guides[mode];
+      document.getElementById('guide-avoid-text').textContent = g.avoid;
+      document.getElementById('guide-collect-text').textContent = g.collect;
+      document.getElementById('guide-trick-text').textContent = g.trick;
+      document.getElementById('ov-controls-hint').textContent = g.hint;
+      hudScoreWrap.style.display = mode === 'kart' && phase === 'playing' ? 'none' : '';
+      renderLB(); updateNextRivalHud(); syncTouchButtons();
     }
 
     function applyLang(next) {
@@ -502,36 +592,27 @@
       document.documentElement.lang = lang;
       document.title = GCOPY[lang].pageTitle;
       document.querySelectorAll('[data-gcopy]').forEach(el => {
-        const k = el.dataset.gcopy;
-        if (GCOPY[lang][k]) el.textContent = GCOPY[lang][k];
+        const k = el.dataset.gcopy; if (GCOPY[lang][k]) el.textContent = GCOPY[lang][k];
       });
       document.getElementById('go-nick').placeholder = GCOPY[lang].nickPlaceholder;
       document.getElementById('lang-en').classList.toggle('lang-active', lang === 'en');
       document.getElementById('lang-es').classList.toggle('lang-active', lang === 'es');
-      renderDinos();
-      syncModeCopy();
-      syncTouchButtons();
+      renderDinos(); syncModeCopy(); syncAudioUI(); drawItemBox();
     }
 
     document.getElementById('lang-toggle').addEventListener('click', () => applyLang(lang === 'en' ? 'es' : 'en'));
 
     function setMode(next) {
-      mode = next === 'nebula' ? 'nebula' : 'horizon';
-      ArcadeAudio.sfx('select');
-      resetIdle();
-      syncModeCopy();
-      fetchLB(mode);
+      mode = MODES.includes(next) ? next : 'horizon';
+      ArcadeSound.playModeTrack(mode); ArcadeSound.sfx('select');
+      resetIdle(); syncModeCopy(); fetchLB(mode);
     }
     tabHorizon.addEventListener('click', () => setMode('horizon'));
-    tabNebula.addEventListener('click', () => setMode('nebula'));
-    document.getElementById('btn-switch-mode').addEventListener('click', () => setMode(mode === 'horizon' ? 'nebula' : 'horizon'));
+    tabShooter.addEventListener('click', () => setMode('shooter'));
+    tabKart.addEventListener('click', () => setMode('kart'));
+    document.getElementById('btn-switch-mode').addEventListener('click', () => setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]));
 
-    // Optional external image assets (with graceful canvas fallbacks!)
-    const bhImg = new Image(); bhImg.src = 'assets/black-hole.png'; let bhLoaded = false; bhImg.onload = () => { bhLoaded = true; };
-    const matildaImg = new Image(); matildaImg.src = 'assets/digital/matilda-fly.png'; let matildaLoaded = false; matildaImg.onload = () => { matildaLoaded = true; };
-    const hanaImg = new Image(); hanaImg.src = 'assets/digital/hana-room.png'; let hanaLoaded = false; hanaImg.onload = () => { hanaLoaded = true; };
-
-    let stageW = 820, stageH = 480;
+    let stageW = 860, stageH = 490;
     function resize() {
       const r = arenaFrame.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -541,247 +622,266 @@
       canvas.height = Math.round(stageH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    resize();
-    window.addEventListener('resize', resize);
+    resize(); window.addEventListener('resize', resize);
 
-    const WORLD_COLORS = [
-      { top: '#050b1f', mid: '#122144', bot: '#1a284e', nebA: 'rgba(235,188,108,0.18)', nebB: 'rgba(240,120,104,0.12)', line: '#ebd08c' },
-      { top: '#0a0720', mid: '#1e123e', bot: '#2c1854', nebA: 'rgba(212,155,255,0.20)', nebB: 'rgba(244,143,177,0.14)', line: '#d8b4fe' },
-      { top: '#031224', mid: '#092440', bot: '#0f3654', nebA: 'rgba(98,230,240,0.20)',  nebB: 'rgba(185,146,255,0.14)', line: '#62e6f0' }
-    ];
-
-    // Twinkling arena background stars
-    const arenaStars = Array.from({ length: 48 }, () => ({
-      nx: Math.random(), ny: Math.random() * 0.82,
-      r: 0.7 + Math.random() * 1.4,
-      p: Math.random() * Math.PI * 2,
-      c: ['#fff8e6', '#ebd08c', '#9fd9e0', '#e8b8cb', '#c7bef5'][Math.floor(Math.random() * 5)]
-    }));
-
-    function drawBlackHole(c, cx, cy, time) {
-      if (bhLoaded) {
-        c.save(); c.translate(cx, cy); c.rotate(-time * 0.65);
-        c.drawImage(bhImg, -108, -108, 216, 216);
-        c.restore();
-        return;
-      }
-      // Gorgeous fallback black hole if PNG isn't present
-      c.save(); c.translate(cx, cy);
-      const glow = c.createRadialGradient(0, 0, 22, 0, 0, 102);
-      glow.addColorStop(0, 'rgba(2,4,12,0.98)');
-      glow.addColorStop(0.38, 'rgba(168,85,247,0.52)');
-      glow.addColorStop(0.68, 'rgba(235,208,140,0.28)');
-      glow.addColorStop(1, 'rgba(235,208,140,0)');
-      c.fillStyle = glow;
-      c.beginPath(); c.arc(0, 0, 102, 0, Math.PI * 2); c.fill();
-      c.rotate(time * 0.9);
-      c.strokeStyle = 'rgba(255,216,122,0.65)';
-      c.lineWidth = 2;
-      c.setLineDash([12, 8]);
-      c.beginPath(); c.ellipse(0, 0, 62, 22, -0.35, 0, Math.PI * 2); c.stroke();
-      c.setLineDash([]);
-      c.fillStyle = '#02040b';
-      c.beginPath(); c.arc(0, 0, 28, 0, Math.PI * 2); c.fill();
-      c.restore();
-    }
-
-    function drawObstacleArt(c, kind, x, y, time) {
-      c.save();
-      c.translate(x, y);
-      if (kind === 'books') {
-        c.fillStyle = '#6b1d3a'; c.strokeStyle = '#f0a8be'; c.lineWidth = 1.3;
-        c.beginPath(); c.roundRect(-24, -13, 48, 13, 2); c.fill(); c.stroke();
-        c.fillStyle = '#f5ecd8'; c.fillRect(16, -11, 6, 9);
-        c.fillStyle = '#193b6b'; c.strokeStyle = '#8ec8ff';
-        c.beginPath(); c.roundRect(-21, -25, 44, 12, 2); c.fill(); c.stroke();
-        c.fillStyle = '#f5ecd8'; c.fillRect(15, -23, 6, 8);
-        c.fillStyle = '#165249'; c.strokeStyle = '#76e3c8';
-        c.beginPath(); c.roundRect(-18, -36, 38, 11, 2); c.fill(); c.stroke();
-        c.fillStyle = '#ff7d9e'; c.fillRect(8, -25, 5, 14);
-      } else if (kind === 'volcano') {
-        c.fillStyle = '#2a1f3d'; c.strokeStyle = '#e5a87a'; c.lineWidth = 1.3;
-        c.beginPath(); c.moveTo(-26, 0); c.lineTo(-9, -31); c.lineTo(9, -31); c.lineTo(26, 0); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = '#ff6b4a'; c.beginPath(); c.moveTo(-8, -31); c.lineTo(0, -14); c.lineTo(8, -31); c.closePath(); c.fill();
-        c.fillStyle = '#ffd166';
-        c.beginPath(); c.arc(Math.sin(time * 9) * 8, -38 - ((time * 24) % 12), 3, 0, Math.PI * 2); c.fill();
-        c.beginPath(); c.arc(Math.cos(time * 7) * 6, -34 - ((time * 18) % 10), 2.2, 0, Math.PI * 2); c.fill();
-      } else if (kind === 'quetzal') {
-        const wave = Math.sin(time * 7) * 5;
-        c.strokeStyle = '#18b69b'; c.lineWidth = 7.5; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(22, -6); c.quadraticCurveTo(8, -26 + wave, -8, -10 - wave); c.quadraticCurveTo(-18, -2, -24, -18); c.stroke();
-        c.strokeStyle = '#ffd87a'; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.stroke(); c.setLineDash([]);
-        c.strokeStyle = '#36e8c2'; c.lineWidth = 1.6;
-        c.beginPath(); c.moveTo(-18, -22); c.lineTo(-10, -32); c.moveTo(-16, -18); c.lineTo(-7, -26); c.stroke();
-        c.fillStyle = '#138a76'; c.strokeStyle = '#ffd87a'; c.lineWidth = 1.2;
-        c.beginPath(); c.ellipse(-25, -20, 8.5, 5.2, -0.2, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.fillStyle = '#ffd166'; c.beginPath(); c.arc(-26, -21, 1.5, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = '#ff6b8b'; c.beginPath(); c.moveTo(-33, -20); c.lineTo(-40, -22); c.stroke();
-      } else if (kind === 'pyramid') {
-        c.fillStyle = '#634435'; c.strokeStyle = '#ebd08c'; c.lineWidth = 1.2;
-        c.beginPath(); c.moveTo(-28, 0); c.lineTo(-20, -12); c.lineTo(20, -12); c.lineTo(28, 0); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = '#7c5640'; c.beginPath(); c.moveTo(-20, -12); c.lineTo(-13, -24); c.lineTo(13, -24); c.lineTo(20, -12); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = '#996b4c'; c.beginPath(); c.moveTo(-13, -24); c.lineTo(-7, -34); c.lineTo(7, -34); c.lineTo(13, -24); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = '#ffd87a'; c.fillRect(-5, -42, 10, 8);
-      } else if (kind === 'typewriter') {
-        c.fillStyle = '#f5efe2'; c.fillRect(-13, -44, 26, 16);
-        c.fillStyle = '#3a2356'; c.strokeStyle = '#d49bff'; c.lineWidth = 1.3;
-        c.beginPath(); c.roundRect(-22, -29, 44, 29, 4); c.fill(); c.stroke();
-        c.fillStyle = '#ebd08c';
-        for (let r = 0; r < 2; r++) for (let k = -2; k <= 2; k++) c.fillRect(k * 6 - 2, -20 + r * 6, 4, 3);
-      } else if (kind === 'hourglass') {
-        c.strokeStyle = '#d7e5ff'; c.fillStyle = 'rgba(196,178,255,0.22)'; c.lineWidth = 1.3;
-        c.beginPath(); c.moveTo(-15, -36); c.lineTo(15, -36); c.lineTo(0, -18); c.closePath(); c.fill(); c.stroke();
-        c.beginPath(); c.moveTo(-15, 0); c.lineTo(15, 0); c.lineTo(0, -18); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = '#f098ba'; c.beginPath(); c.moveTo(-9, -31); c.lineTo(9, -31); c.lineTo(0, -21); c.closePath(); c.fill();
-        c.fillStyle = '#ffd87a'; c.fillRect(-17, -39, 34, 4); c.fillRect(-17, -4, 34, 4);
-      } else if (kind === 'crt') {
-        c.fillStyle = '#182342'; c.strokeStyle = '#62e6f0'; c.lineWidth = 1.4;
-        c.beginPath(); c.roundRect(-23, -36, 46, 30, 4); c.fill(); c.stroke();
-        c.fillStyle = '#071124'; c.fillRect(-18, -31, 36, 20);
-        c.fillStyle = '#ff5ca8'; c.fillRect(-20, -25, 22, 3);
-        c.fillStyle = '#62e6f0'; c.fillRect(-4, -20, 22, 3);
-        c.fillStyle = '#ffd166'; c.fillRect(-12, -15, 18, 2.5);
-        c.fillStyle = '#1c2a4d'; c.fillRect(-9, -6, 18, 6);
-      } else {
-        c.strokeStyle = '#ff5ca8'; c.setLineDash([4, 3]); c.strokeRect(-18, -36, 42, 32); c.setLineDash([]);
-        c.fillStyle = '#122140'; c.strokeStyle = '#62e6f0'; c.lineWidth = 1.4;
-        c.beginPath(); c.roundRect(-24, -31, 42, 31, 3); c.fill(); c.stroke();
-        c.fillStyle = '#ffd166'; c.font = 'bold 12px monospace'; c.textAlign = 'center'; c.fillText('404', -3, -11);
-      }
-      c.restore();
-    }
-
-    function drawInkwell(c, x, y, time) {
-      c.save();
-      c.translate(x, y + Math.sin(time * 4.5) * 4);
-      c.shadowColor = '#ffd87a'; c.shadowBlur = 12;
-      c.strokeStyle = '#fffbeb'; c.lineWidth = 1.6;
-      c.beginPath(); c.moveTo(0, -8); c.quadraticCurveTo(10, -24, 17, -26); c.stroke();
-      c.fillStyle = '#241545'; c.strokeStyle = '#ffd87a'; c.lineWidth = 1.3;
-      c.beginPath(); c.roundRect(-8, -8, 16, 15, 3); c.fill(); c.stroke();
-      c.fillStyle = '#62e6f0'; c.fillRect(-5, -3, 10, 7);
-      c.restore();
-    }
-
-    function drawStarVoluta(c, x, y, time) {
-      c.save();
-      c.translate(x, y + Math.sin(time * 5 + x * 0.05) * 3);
-      c.shadowColor = '#ffd87a'; c.shadowBlur = 10;
-      c.fillStyle = '#ffd87a';
-      c.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const a = (Math.PI * i) / 4;
-        const r = i % 2 === 0 ? 7.5 : 2.8;
-        if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-        else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      }
-      c.closePath(); c.fill();
-      c.restore();
-    }
-
-    function drawDino(c, id, x, y, scale, duck, legPhase, blink, hasShield) {
-      if (blink) return;
-      const p = DINO_PAL[id];
-      c.save(); c.translate(x, y);
-      c.scale(scale * (duck ? 1.06 : 1), scale * (duck ? 0.68 : 1));
-      if (hasShield) {
-        c.strokeStyle = '#5eead4'; c.fillStyle = 'rgba(94,234,212,0.14)'; c.lineWidth = 1.4;
-        c.beginPath(); c.ellipse(0, -16, 26, 22, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-      }
-      const sw = Math.sin(legPhase) * 4.5;
-      const cap = (cx, cy, rot = 0) => {
-        c.save(); c.translate(cx, cy); c.rotate(rot);
-        c.fillStyle = p.cap; c.strokeStyle = '#fffbeb'; c.lineWidth = 0.8;
-        c.beginPath(); c.moveTo(-7, 0); c.lineTo(0, -3.2); c.lineTo(7, 0); c.lineTo(0, 2.8); c.closePath(); c.fill(); c.stroke();
-        c.strokeStyle = p.tassel; c.beginPath(); c.moveTo(7, 0); c.lineTo(8, 5); c.stroke();
-        c.restore();
-      };
-      if (id === 'rex') {
-        c.fillStyle = p.fill; c.strokeStyle = p.body; c.lineWidth = 1.5;
-        c.beginPath(); c.moveTo(-22, -16); c.quadraticCurveTo(-8, -14, 0, -19); c.lineTo(8, -28); c.lineTo(19, -26); c.lineTo(18, -20); c.lineTo(10, -19); c.lineTo(10, -10); c.lineTo(-10, -10); c.closePath(); c.fill(); c.stroke();
-        c.strokeStyle = p.accent; c.beginPath(); c.moveTo(-6, -12); c.lineTo(7, -12); c.stroke();
-        c.strokeStyle = p.body; c.beginPath(); c.moveTo(-4, -10); c.lineTo(-6 + sw, 0); c.moveTo(5, -10); c.lineTo(7 - sw, 0); c.stroke();
-        c.fillStyle = '#fffbeb'; c.beginPath(); c.arc(13, -24, 1.3, 0, Math.PI * 2); c.fill();
-        cap(11, -30, 0.1);
-      } else if (id === 'ptero') {
-        const fl = Math.sin(legPhase * 0.7) * 5;
-        c.fillStyle = p.wingFill; c.strokeStyle = p.wing; c.lineWidth = 1.4;
-        c.beginPath(); c.moveTo(4, -14); c.lineTo(-8, -32 + fl); c.lineTo(-27, -25 + fl); c.lineTo(-14, -14); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = p.fill; c.strokeStyle = p.body;
-        c.beginPath(); c.moveTo(-18, -12); c.lineTo(6, -16); c.lineTo(25, -14); c.lineTo(7, -10); c.closePath(); c.fill(); c.stroke();
-        c.strokeStyle = '#67e8f9'; c.beginPath(); c.arc(10, -14, 2.2, 0, Math.PI * 2); c.stroke();
-        cap(8, -21, -0.05);
-      } else if (id === 'biblio') {
-        c.fillStyle = p.fill; c.strokeStyle = p.body; c.lineWidth = 1.5;
-        c.beginPath(); c.moveTo(-28, -8); c.quadraticCurveTo(-12, -12, -2, -21); c.quadraticCurveTo(8, -23, 12, -20); c.lineTo(18, -38); c.lineTo(26, -37); c.lineTo(25, -33); c.lineTo(20, -33); c.lineTo(15, -14); c.lineTo(-8, -12); c.closePath(); c.fill(); c.stroke();
-        c.strokeStyle = p.body; c.beginPath(); c.moveTo(-8, -12); c.lineTo(-9 + sw * 0.6, 0); c.moveTo(10, -13); c.lineTo(11 - sw * 0.6, 0); c.stroke();
-        cap(21, -41, 0.08);
-      } else if (id === 'glosa') {
-        c.fillStyle = p.fill; c.strokeStyle = p.body; c.lineWidth = 1.5;
-        c.beginPath(); c.moveTo(-24, -12); c.quadraticCurveTo(-8, -20, 6, -18); c.lineTo(22, -12); c.lineTo(16, -7); c.lineTo(-10, -7); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = 'rgba(251,113,133,0.26)'; c.strokeStyle = '#ffd87a';
-        c.beginPath(); c.ellipse(4, -23, 8, 10, -0.25, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.strokeStyle = '#fffbeb'; c.lineWidth = 1.6;
-        c.beginPath(); c.moveTo(12, -24); c.lineTo(24, -33); c.moveTo(18, -14); c.lineTo(25, -20); c.stroke();
-        c.strokeStyle = p.body; c.beginPath(); c.moveTo(-10, -7); c.lineTo(-11 + sw * 0.5, 0); c.moveTo(10, -7); c.lineTo(11 - sw * 0.5, 0); c.stroke();
-        cap(3, -35, -0.14);
-      } else {
-        c.fillStyle = p.fill; c.strokeStyle = p.body; c.lineWidth = 1.5;
-        c.beginPath(); c.moveTo(-29, -18); c.lineTo(4, -16); c.lineTo(13, -27); c.lineTo(25, -25); c.lineTo(24, -21); c.lineTo(15, -21); c.lineTo(8, -12); c.lineTo(-6, -12); c.closePath(); c.fill(); c.stroke();
-        c.strokeStyle = p.body; c.beginPath(); c.moveTo(-2, -12); c.lineTo(2 + sw, 0); c.moveTo(4, -12); c.lineTo(10 - sw, 0); c.stroke();
-        c.strokeStyle = '#fffbeb'; c.lineWidth = 1.4;
-        c.beginPath(); c.moveTo(2 + sw, -1); c.lineTo(6 + sw, -4); c.moveTo(10 - sw, -1); c.lineTo(14 - sw, -4); c.stroke();
-        cap(18, -30, 0.12);
-      }
-      c.restore();
-    }
-
-    // Runtime State (clean non-colliding names!)
-    let phase = 'idle', score = 0, worldIdx = 0, combo = 1, streak = 0, shield = false, invuln = 0, runStart = 0, submitted = false;
-    let codexPulse = 0.25;
+    /* ---------------------------------------------------------------------
+       SHARED STATE + MARIO-KART-64 ITEM BOX ROULETTE (TOP-LEFT!)
+       --------------------------------------------------------------------- */
+    let phase = 'idle'; // 'idle' | 'playing' | 'sucking' | 'gameover'
+    let score = 0, themeIdx = 0, combo = 1, streak = 0, starsCount = 0;
+    let shield = false, invuln = 0, tigerTimer = 0, loteriaTimer = 0, baleroTimer = 0, tripleTimer = 0, turboTimer = 0, axolotlTimer = 0;
+    let heldItem = null, rouletteTimer = 0, rouletteShow = null, honorShown = false;
+    let runStart = 0, submitted = false, bhPulse = 0, suckAnim = 0;
     let particles = [], toasts = [], passedIds = new Set();
-    let cameo = null, nextCameoScore = 340;
 
-    // Mode 1: Event Horizon Escape
-    const horizon = { x: 0, y: 0, vy: 0, jumps: 2, speed: 300, dist: 0, obs: [], items: [], gates: [], nextObs: 460, nextItem: 260, rim: false };
-    // Mode 2: Nebula Jump
-    const nebula = { x: 0, y: 0, vx: 0, vy: 0, camY: 0, maxAlt: 0, plats: [], items: [], leftHeld: false, rightHeld: false, dragX: null };
+    // Mode 01: Event Horizon Escape (Slower start, real collision loss, black hole vortex)
+    const hz = { x: 0, y: 0, vy: 0, speed: 215, dist: 0, obs: [], items: [], sucked: [], gates: [], nextObs: 420, nextStar: 240, rim: false };
+    // Mode 02: Save the Semester! (Outer Space Shooter with Dino Spaceships & progressive waves)
+    const sh = { x: 0, vx: 0, hp: 3, fireCd: 0, axoCd: 0, bullets: [], eBullets: [], enemies: [], pickups: [], boss: null, wave: 1, spawnCd: 1.0, nextBossScore: 300, left: false, right: false, dragX: null };
+    // Mode 03: Copa TuMaestra (Pro 3-Lap Mario-Kart-64 Curved Race on Mexican Street!)
+    const LAP_LEN = 2600;
+    const TOTAL_LAPS = 3;
+    const RACE_LEN = LAP_LEN * TOTAL_LAPS;
+    const kt = {
+      s: 0, x: 0, speed: 0, maxSpd: 315, steer: 0, driftDir: 0, driftCharge: 0,
+      spin: 0, slowTimer: 0, lap: 1, timeSec: 0, rank: 6, finishedRank: 0,
+      up: false, down: false, left: false, right: false, drift: false, touchAutoGas: false,
+      obs: [], pickups: [], puddles: [], huaraches: [], rivals: []
+    };
+
     let jumpHeld = false, duckHeld = false, coyote = 0, jumpBuf = 0;
 
-    function worldOf(s) { return s >= 1200 ? 2 : (s >= 500 ? 1 : 0); }
+    function addBurst(x, y, col, n = 10) {
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+        const sp = 35 + Math.random() * 110;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: col, life: 1 });
+      }
+    }
+    function addToast(txt, x, y, col = '#ffd87a') { toasts.push({ txt, x, y, vy: -34, life: 1.25, col }); }
 
-    function resetIdle() {
-      phase = 'idle'; score = 0; worldIdx = 0; combo = 1; streak = 0; invuln = 0; codexPulse = 0.28;
-      shield = selectedDino === 'glosa';
-      particles = []; toasts = []; passedIds = new Set(); cameo = null; nextCameoScore = 340;
-      arenaFrame.classList.remove('is-playing');
-      ArcadeAudio.stop();
-      ArcadeAudio.setTense(false);
+    function drawItemBox() {
+      itemBoxCtx.clearRect(0, 0, 54, 54);
+      const showId = rouletteTimer > 0 ? rouletteShow : heldItem;
+      if (!showId && mode !== 'kart') {
+        itemBoxEl.classList.add('is-hidden');
+        touchItem.classList.add('is-hidden');
+        return;
+      }
+      if (phase === 'playing' && (showId || mode === 'kart')) {
+        itemBoxEl.classList.remove('is-hidden');
+        itemBoxEl.classList.toggle('is-ready', Boolean(heldItem && rouletteTimer <= 0));
+      } else {
+        itemBoxEl.classList.add('is-hidden');
+        touchItem.classList.add('is-hidden');
+        return;
+      }
+      if (showId && MEX_ITEMS[showId]) {
+        ART.drawMexItem(itemBoxCtx, showId, 27, 27, 1.25, 0);
+        itemBoxCaption.textContent = rouletteTimer > 0 ? '...' : MEX_ITEMS[showId][lang];
+        touchItem.classList.remove('is-hidden');
+        touchItem.textContent = `✦ ${MEX_ITEMS[showId][lang].split(' ')[0]}`;
+      } else {
+        // Empty Mario-Kart item frame waiting for next Piñata!
+        itemBoxCtx.fillStyle = 'rgba(255,216,122,0.35)';
+        itemBoxCtx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+        itemBoxCtx.textAlign = 'center'; itemBoxCtx.textBaseline = 'middle';
+        itemBoxCtx.fillText('?', 27, 28);
+        itemBoxCaption.textContent = lang === 'es' ? 'PIÑATA' : 'PIÑATA';
+        touchItem.classList.add('is-hidden');
+      }
+    }
 
-      horizon.x = stageW * 0.36; horizon.y = 0; horizon.vy = 0; horizon.jumps = 2; horizon.speed = 300; horizon.dist = 0; horizon.rim = false;
-      horizon.obs = []; horizon.items = []; horizon.gates = []; horizon.nextObs = 440; horizon.nextItem = 240;
+    function grantRandomMexItem(x, y) {
+      const pools = {
+        horizon: ['cobija', 'ajolote', 'coco', 'sanjuan', 'elote', 'bolsa', 'tortillas', 'loteria'],
+        shooter: ['ajolote', 'coco', 'elote', 'cobija', 'huarache', 'sanjuan', 'balero', 'bolsa', 'loteria'],
+        kart:    ['huarache', 'molcajete', 'cobija', 'elote', 'coco', 'ajolote', 'sanjuan', 'bolsa', 'balero', 'tortillas', 'loteria']
+      };
+      const pool = pools[mode];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      ArcadeSound.sfx('pinata');
+      addBurst(x, y, '#ec4899', 16);
 
-      nebula.x = stageW * 0.5; nebula.y = 60; nebula.vx = 0; nebula.vy = 260; nebula.camY = 0; nebula.maxAlt = 0; nebula.items = [];
-      nebula.plats = [];
-      let prevKind = 'book';
-      for (let i = 0; i < 9; i++) {
-        const k = i === 0 ? 'book' : (i % 5 === 0 ? 'pad' : (i % 4 === 0 && prevKind !== 'fragile' ? 'fragile' : 'book'));
-        prevKind = k;
-        nebula.plats.push({
-          x: i === 0 ? stageW * 0.5 : (64 + ((i * 149) % Math.max(120, stageW - 128))),
-          y: i * 52,
-          w: i === 0 ? 156 : 96,
-          vx: 0,
-          kind: k,
-          broken: false
-        });
+      if (mode === 'horizon') {
+        // Immediate satisfying activation in runner!
+        activateMexItem(pick, x, y);
+      } else if (mode === 'shooter' && (pick === 'coco' || pick === 'ajolote' || pick === 'sanjuan' || pick === 'tortillas')) {
+        // Helpful restorative/ally items activate immediately in Shooter so you don't have to stop dodging!
+        activateMexItem(pick, x, y);
+      } else {
+        // Classic Mario-Kart-64 roulette spin in Top-Left Item Box!
+        heldItem = pick;
+        rouletteTimer = 0.65;
+        rouletteShow = pick;
+        drawItemBox();
+        addToast(`🪅 ${MEX_ITEMS[pick][lang]}!`, x, y - 16, '#ffd87a');
+      }
+    }
+
+    function activateMexItem(forceId = null, ox = null, oy = null) {
+      if (phase !== 'playing') return;
+      if (!forceId && rouletteTimer > 0) return;
+      const id = forceId || heldItem;
+      if (!id || !MEX_ITEMS[id]) return;
+      if (!forceId) { heldItem = null; drawItemBox(); }
+
+      const px = ox !== null ? ox : (mode === 'horizon' ? hz.x : (mode === 'shooter' ? sh.x : stageW * 0.5));
+      const py = oy !== null ? oy : (mode === 'horizon' ? stageH * 0.78 - hz.y - 24 : stageH * 0.80);
+      const label = MEX_ITEMS[id][lang];
+      ArcadeSound.sfx('item');
+
+      if (id === 'cobija') {
+        tigerTimer = 5.5;
+        if (mode === 'kart') turboTimer = Math.max(turboTimer, 4.5);
+        addBurst(px, py, '#fb923c', 18);
+        addToast(lang === 'es' ? '🐯 ¡COBIJA DE TIGRE!' : '🐯 TIGER BLANKET!', px, py - 24, '#fb923c');
+      } else if (id === 'ajolote') {
+        axolotlTimer = 9.0;
+        if (mode === 'kart') turboTimer = Math.max(turboTimer, 3.0);
+        addBurst(px, py, '#f472b6', 18);
+        addToast(lang === 'es' ? '🩷 ¡AJOLOTE AL RESCATE!' : '🩷 AXOLOTL ALLY!', px, py - 24, '#f472b6');
+      } else if (id === 'coco') {
+        shield = true; hudShield.classList.remove('is-hidden');
+        tripleTimer = Math.max(tripleTimer, 5.5);
+        turboTimer = Math.max(turboTimer, 3.5);
+        if (mode === 'shooter') { sh.hp = Math.min(4, sh.hp + 1); syncHeartsHud(); }
+        if (mode === 'horizon') hz.x = Math.min(stageW * 0.56, hz.x + 56);
+        addBurst(px, py, '#38bdf8', 16);
+        addToast(lang === 'es' ? '🥥 ¡AGÜITA DE COCO!' : '🥥 COCONUT WATER!', px, py - 24, '#38bdf8');
+      } else if (id === 'elote') {
+        tripleTimer = 6.5; turboTimer = 4.0;
+        if (mode === 'horizon') hz.x = Math.min(stageW * 0.56, hz.x + 48);
+        addBurst(px, py, '#facc15', 14);
+        addToast(`🌽 ${label}!`, px, py - 24, '#facc15');
+      } else if (id === 'huarache') {
+        if (mode === 'shooter') {
+          sh.bullets.push({ x: sh.x, y: stageH * 0.80, vx: 0, vy: -520, dmg: 7, kind: 'huarache', rot: 0 });
+        } else if (mode === 'kart') {
+          kt.huaraches.push({ s: kt.s + 26, x: kt.x, rot: 0 });
+        }
+        addToast(lang === 'es' ? '🩴 ¡Aguas con el huarache!' : '🩴 Flying Huarache!', px, py - 24, '#f59e0b');
+      } else if (id === 'molcajete') {
+        ArcadeSound.sfx('salsa');
+        if (mode === 'kart') kt.puddles.push({ s: Math.max(0, kt.s - 18), x: kt.x, life: 12 });
+        else score += 70;
+        addToast(lang === 'es' ? '🌶️ ¡Salsa de molcajete atrás!' : '🌶️ Salsa Trap Dropped!', px, py - 24, '#4ade80');
+      } else if (id === 'sanjuan') {
+        shield = true; hudShield.classList.remove('is-hidden');
+        addBurst(px, py, '#5eead4', 14);
+        addToast(lang === 'es' ? '🥚 ¡Escudo San Juana!' : '🥚 San Juana Shield!', px, py - 24, '#5eead4');
+      } else if (id === 'bolsa') {
+        score += Math.round(80 * DIFF_MULT[diff]);
+        if (mode === 'shooter') sh.eBullets = [];
+        if (mode === 'kart') turboTimer = Math.max(turboTimer, 2.2);
+        addBurst(px, py, '#fb7185', 18);
+        addToast(`🛍️ ${label} +80!`, px, py - 24, '#fb7185');
+      } else if (id === 'balero') {
+        baleroTimer = 7.0;
+        addBurst(px, py, '#38bdf8', 14);
+        addToast(`🪀 ${label}!`, px, py - 24, '#38bdf8');
+      } else if (id === 'tortillas') {
+        shield = true; hudShield.classList.remove('is-hidden');
+        if (mode === 'horizon') hz.x = Math.min(stageW * 0.56, hz.x + 48);
+        if (mode === 'shooter') { sh.hp = Math.min(4, sh.hp + 1); syncHeartsHud(); }
+        if (mode === 'kart') turboTimer = Math.max(turboTimer, 3.0);
+        addToast(`🫓 ${label}!`, px, py - 24, '#fde68a');
+      } else {
+        loteriaTimer = 7.0; score += Math.round(80 * DIFF_MULT[diff]);
+        if (mode === 'kart') turboTimer = Math.max(turboTimer, 3.2);
+        addToast(lang === 'es' ? '🃏 ¡LOTERÍA! ×2 +80' : '🃏 LOTERÍA! ×2 +80', px, py - 24, '#c084fc');
+      }
+    }
+
+    itemBoxEl.addEventListener('click', () => activateMexItem());
+
+    /* ---------------------------------------------------------------------
+       PRO MARIO-KART 64 CURVED TRACK GEOMETRY (Mode 03)
+       --------------------------------------------------------------------- */
+    function trackCurveAt(s) {
+      // Smooth repeating circuit per LAP_LEN: straight -> right curve -> S-turn -> sharp left -> finish straight!
+      const u = ((s % LAP_LEN) + LAP_LEN) % LAP_LEN;
+      if (u < 320) return 0;                    // Start / Finish straightaway
+      if (u < 820) return 1.15;                 // Sweeping right curve
+      if (u < 1060) return 0;                   // Short straight
+      if (u < 1580) return -1.35;               // Tight Mexican barrio left curve!
+      if (u < 1980) return 0.95;                // Right bend
+      if (u < 2320) return -0.85;               // Left chicane
+      return 0;                                 // Sprint back to checkered finish line!
+    }
+
+    function buildKartTrackEntities() {
+      kt.obs = []; kt.pickups = []; kt.puddles = []; kt.huaraches = [];
+      // Seed well-spaced Baches, Topes, 5.0s, Fecha Límite, Stars & Piñatas across all 3 laps!
+      const hazardKinds = ['bache', 'bache', 'tope', 'exam5', 'duedate', 'reporte'];
+      for (let s = 260; s < RACE_LEN - 140; s += 145) {
+        const laneX = (Math.floor(Math.random() * 3) - 1) * 0.62;
+        if (s % 435 < 145) {
+          // Row of 2 Piñata mystery boxes like Mario Kart item blocks!
+          kt.pickups.push({ s, x: -0.45, pinata: true, taken: false });
+          kt.pickups.push({ s, x:  0.45, pinata: true, taken: false });
+        } else if (Math.random() < 0.34) {
+          kt.pickups.push({ s, x: laneX, pinata: false, taken: false });
+        } else {
+          kt.obs.push({ s, x: laneX, kind: hazardKinds[Math.floor(Math.random() * hazardKinds.length)], hitCd: 0 });
+        }
       }
 
+      // 5 real competing racers on the circuit: Hana, Matilda + Top 3 Leaderboard Ghosts!
+      const lb = (scoresByMode.kart || []).slice().sort((a, b) => b.score - a.score);
+      const topGhosts = lb.filter(e => e.name !== 'Hana' && e.name !== 'Matilda').slice(0, 3);
+      while (topGhosts.length < 3) topGhosts.push({ name: ['TuMaestra', 'S.Samuels', 'Zuli'][topGhosts.length], dino: ['glosa', 'ptero', 'biblio'][topGhosts.length] });
+
+      const baseAi = diff === 'easy' ? 232 : (diff === 'hard' ? 286 : 260);
+      kt.rivals = [
+        { kind: 'hana',    label: 'Hana',                 dino: 'rex',   ghost: false, s: 55,  x: -0.48, targetX: -0.48, spd: baseAi + 10, baseSpd: baseAi + 10, spin: 0, aiCd: 1.5 },
+        { kind: 'matilda', label: 'Matilda',              dino: 'glosa', ghost: false, s: 85,  x:  0.48, targetX:  0.48, spd: baseAi + 16, baseSpd: baseAi + 16, spin: 0, aiCd: 1.8 },
+        { kind: 'dino',    label: `👻 #1 ${topGhosts[0].name}`, dino: topGhosts[0].dino || 'glosa', ghost: true, s: 115, x:  0.00, targetX:  0.00, spd: baseAi + 22, baseSpd: baseAi + 22, spin: 0, aiCd: 1.4 },
+        { kind: 'dino',    label: `👻 #2 ${topGhosts[1].name}`, dino: topGhosts[1].dino || 'ptero', ghost: true, s: 40,  x:  0.32, targetX:  0.32, spd: baseAi + 4,  baseSpd: baseAi + 4,  spin: 0, aiCd: 1.7 },
+        { kind: 'dino',    label: `👻 #3 ${topGhosts[2].name}`, dino: topGhosts[2].dino || 'biblio', ghost: true, s: 22, x: -0.32, targetX: -0.32, spd: baseAi - 4,  baseSpd: baseAi - 4,  spin: 0, aiCd: 2.0 }
+      ];
+    }
+
+    /* ---------------------------------------------------------------------
+       RESET, START, GAME OVER & TOUCH BAR SYNC
+       --------------------------------------------------------------------- */
+    function resetIdle() {
+      phase = 'idle'; score = 0; themeIdx = 0; combo = 1; streak = 0; starsCount = 0;
+      shield = selectedDino === 'glosa';
+      invuln = 0; tigerTimer = 0; loteriaTimer = 0; baleroTimer = 0; tripleTimer = 0; turboTimer = 0; axolotlTimer = 0;
+      heldItem = null; rouletteTimer = 0; rouletteShow = null; honorShown = false; bhPulse = 0; suckAnim = 0;
+      particles = []; toasts = []; passedIds = new Set();
+
+      document.body.classList.remove('is-playing-arcade');
+      arenaFrame.classList.remove('is-playing');
+      dinoStrip.classList.remove('is-locked');
+      diffPills.classList.remove('is-locked');
+
+      // Mode 01 reset (fair slower start!)
+      hz.x = stageW * 0.38; hz.y = 0; hz.vy = 0; hz.speed = 215; hz.dist = 0; hz.rim = false;
+      hz.obs = []; hz.items = []; hz.sucked = []; hz.gates = []; hz.nextObs = 430; hz.nextStar = 260;
+
+      // Mode 02 reset (progressive waves!)
+      sh.x = stageW * 0.5; sh.vx = 0; sh.hp = 3; sh.fireCd = 0; sh.axoCd = 0;
+      sh.bullets = []; sh.eBullets = []; sh.enemies = []; sh.pickups = [];
+      sh.boss = null; sh.wave = 1; sh.spawnCd = 0.9; sh.nextBossScore = 300;
+
+      // Mode 03 reset (Pro 3-Lap Mario Kart!)
+      kt.s = 0; kt.x = 0; kt.speed = 0; kt.steer = 0; kt.driftDir = 0; kt.driftCharge = 0;
+      kt.spin = 0; kt.slowTimer = 0; kt.lap = 1; kt.timeSec = 0; kt.rank = 6; kt.finishedRank = 0;
+      kt.up = false; kt.down = false; kt.left = false; kt.right = false; kt.drift = false;
+      buildKartTrackEntities();
+
       hudScore.textContent = '0000';
-      hudWorld.textContent = GCOPY[lang].worlds[0];
+      hudScoreWrap.style.display = '';
+      hudWorld.textContent = mode === 'shooter' ? GCOPY[lang].spaceWorld : (mode === 'kart' ? GCOPY[lang].mexicoWorld : (lang === 'es' ? ART.SKY_THEMES[0].nameEs : ART.SKY_THEMES[0].nameEn));
       hudShield.classList.toggle('is-hidden', !shield);
+      hudFever.classList.add('is-hidden');
+      hudAxolotl.classList.add('is-hidden');
       hudGravity.classList.add('is-hidden');
       hudCombo.classList.add('is-hidden');
+      syncHeartsHud();
+      drawItemBox();
       updateNextRivalHud();
       syncTouchButtons();
       startOverlay.classList.add('is-visible');
@@ -790,83 +890,66 @@
     }
 
     function startRun() {
+      ArcadeSound.unlockAndEnsure();
+      ArcadeSound.playModeTrack(mode);
       resetIdle();
       phase = 'playing';
       runStart = performance.now();
       submitted = false;
+      kt.touchAutoGas = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (mode === 'kart') kt.speed = 110; // rolling launch off the line!
+      document.body.classList.add('is-playing-arcade');
       arenaFrame.classList.add('is-playing');
+      dinoStrip.classList.add('is-locked');
+      diffPills.classList.add('is-locked');
+      hudScoreWrap.style.display = mode === 'kart' ? 'none' : '';
       startOverlay.classList.remove('is-visible');
       gameoverOverlay.classList.remove('is-visible');
-      gameoverOverlay.setAttribute('aria-hidden', 'true');
+      syncHeartsHud();
+      drawItemBox();
       syncTouchButtons();
-      if (window.SITE_AUDIO && window.SITE_AUDIO.getMode && window.SITE_AUDIO.getMode() === 'all' && ArcadeAudio.isEnabled()) {
-        window.SITE_AUDIO.enableSfxOnly();
-      }
-      ArcadeAudio.start();
-      ArcadeAudio.sfx('jump');
+      ArcadeSound.sfx('jump');
     }
 
     function syncTouchButtons() {
-      const d = GCOPY[lang];
-      if (mode === 'nebula') {
-        touchLeft.textContent = d.touchLeft;
-        touchRight.textContent = phase === 'gameover' ? d.retryBtn : d.touchRight;
-        touchRight.classList.toggle('is-rematch', phase === 'gameover');
+      const isEs = lang === 'es';
+      touchDrift.classList.toggle('is-hidden', mode !== 'kart' || phase !== 'playing');
+      touchBrake.classList.toggle('is-hidden', mode !== 'kart' || phase !== 'playing');
+      touchDrift.textContent = isEs ? 'DERRAPE' : 'DRIFT';
+      touchBrake.textContent = isEs ? 'FRENO' : 'BRAKE';
+      if (mode === 'horizon') {
+        touchLeft.textContent = isEs ? '↓ Bajar' : '↓ Drop';
+        touchRight.textContent = phase === 'gameover' ? GCOPY[lang].retryBtn : (isEs ? '↑ Saltar' : '↑ Jump');
       } else {
-        touchLeft.textContent = d.touchDuck;
-        touchRight.textContent = phase === 'gameover' ? d.retryBtn : d.touchJump;
-        touchRight.classList.toggle('is-rematch', phase === 'gameover');
+        touchLeft.textContent = isEs ? '← Izq' : '← Left';
+        touchRight.textContent = phase === 'gameover' ? GCOPY[lang].retryBtn : (isEs ? 'Der →' : 'Right →');
       }
+      touchRight.classList.toggle('is-rematch', phase === 'gameover');
     }
 
-    function addBurst(x, y, col, n = 10) {
-      for (let i = 0; i < n; i++) {
-        const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
-        const sp = 35 + Math.random() * 95;
-        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: col, life: 1 });
-      }
-    }
-    function addToast(txt, x, y, col = '#ffd87a') { toasts.push({ txt, x, y, vy: -34, life: 1, col }); }
-
-    function jumpHorizon() {
-      if (phase !== 'playing') return;
-      const pow = selectedDino === 'narraptor' ? 665 : 640;
-      if (horizon.y <= 3 || coyote > 0) {
-        horizon.vy = pow; horizon.y = Math.max(horizon.y, 3); horizon.jumps = 1; coyote = 0;
-        ArcadeAudio.sfx('jump'); addBurst(horizon.x, stageH * 0.78, '#ffd87a', 6);
-      } else if (horizon.jumps > 0) {
-        horizon.vy = pow * 0.90; horizon.jumps = 0;
-        ArcadeAudio.sfx('doubleJump'); addBurst(horizon.x, stageH * 0.78 - horizon.y - 10, '#62e6f0', 9);
-      } else {
-        jumpBuf = 0.14;
-      }
-    }
-
-    function triggerGameOver() {
-      if (phase !== 'playing') return;
+    function showGameOver(customKicker = null) {
       phase = 'gameover';
+      document.body.classList.remove('is-playing-arcade');
       arenaFrame.classList.remove('is-playing');
-      ArcadeAudio.stop();
-      ArcadeAudio.sfx('gameover');
+      dinoStrip.classList.remove('is-locked');
+      diffPills.classList.remove('is-locked');
+      hudScoreWrap.style.display = '';
+      syncHeartsHud();
+      drawItemBox();
+      ArcadeSound.sfx(mode === 'kart' && kt.finishedRank > 0 && kt.finishedRank <= 3 ? 'overtake' : 'gameover');
 
-      const finalScore = Math.floor(score);
+      const finalScore = Math.min(99999, Math.floor(score));
       const d = GCOPY[lang];
-      document.getElementById('go-kicker').textContent = mode === 'horizon' ? d.goHorizonKicker : d.goNebulaKicker;
+      document.getElementById('go-kicker').textContent = customKicker || d.goKicker[mode];
       document.getElementById('go-score').textContent = String(finalScore);
 
       const list = (scoresByMode[mode] || []).slice().sort((a, b) => b.score - a.score);
       const top1 = list[0] ? list[0].score : 0;
       const nextHigher = list.slice().reverse().find(it => it.score > finalScore);
-      if (finalScore > top1) {
-        document.getElementById('go-rival-nudge').textContent = d.nudgeNewKing;
-      } else if (nextHigher) {
-        const rank = list.findIndex(x => x.id === nextHigher.id) + 1;
-        document.getElementById('go-rival-nudge').textContent = d.nudgeAway(Math.ceil(nextHigher.score - finalScore), nextHigher.name, rank);
-      } else {
-        document.getElementById('go-rival-nudge').textContent = d.nudgeTop10;
-      }
+      if (finalScore > top1) document.getElementById('go-rival-nudge').textContent = d.nudgeNewKing;
+      else if (nextHigher) document.getElementById('go-rival-nudge').textContent = d.nudgeAway(Math.ceil(nextHigher.score - finalScore), nextHigher.name, list.findIndex(x => x.id === nextHigher.id) + 1);
+      else document.getElementById('go-rival-nudge').textContent = d.nudgeTop10;
 
-      // Bonus Trivia (+60 PTS)
       const triviaBox = document.getElementById('go-trivia');
       const tr = d.trivia[Math.floor(Math.random() * d.trivia.length)];
       triviaBox.classList.remove('is-hidden');
@@ -879,15 +962,14 @@
           const idx = Number(btn.dataset.idx);
           optsEl.querySelectorAll('.go-trivia-opt').forEach(x => { x.disabled = true; });
           if (idx === tr.ans) {
-            btn.classList.add('is-correct');
-            score += 60;
+            btn.classList.add('is-correct'); score = Math.min(99999, score + 60);
             document.getElementById('go-score').textContent = String(Math.floor(score));
             document.getElementById('go-trivia-fb').textContent = d.triviaCorrect;
-            ArcadeAudio.sfx('overtake');
+            ArcadeSound.sfx('overtake');
           } else {
             btn.classList.add('is-wrong');
-            const corrBtn = optsEl.querySelector(`[data-idx="${tr.ans}"]`);
-            if (corrBtn) corrBtn.classList.add('is-correct');
+            const corr = optsEl.querySelector(`[data-idx="${tr.ans}"]`);
+            if (corr) corr.classList.add('is-correct');
             document.getElementById('go-trivia-fb').textContent = d.triviaWrong;
           }
         });
@@ -907,16 +989,14 @@
 
     document.getElementById('btn-start').addEventListener('click', startRun);
     document.getElementById('btn-retry').addEventListener('click', startRun);
-    document.getElementById('btn-skip-trivia').addEventListener('click', () => {
-      document.getElementById('go-trivia').classList.add('is-hidden');
-    });
+    document.getElementById('btn-skip-trivia').addEventListener('click', () => document.getElementById('go-trivia').classList.add('is-hidden'));
 
     document.getElementById('go-submit-form').addEventListener('submit', async e => {
       e.preventDefault();
       if (submitted) return;
       const nick = document.getElementById('go-nick').value.trim();
       if (!nick) return;
-      const res = await submitScore(mode, nick, Math.floor(score), selectedDino, worldIdx + 1, Math.max(1000, Math.round(performance.now() - runStart)));
+      const res = await submitScore(mode, nick, Math.min(99999, Math.floor(score)), selectedDino, themeIdx + 1, Math.max(1000, Math.round(performance.now() - runStart)));
       if (res.ok) {
         submitted = true;
         document.getElementById('go-submit-form').classList.add('is-hidden');
@@ -924,525 +1004,1119 @@
       }
     });
 
-    // Keyboard & Touch
+    /* ---------------------------------------------------------------------
+       PROPORTIONAL JUMP (Mode 01) + KEYBOARD & TOUCH INPUTS
+       --------------------------------------------------------------------- */
+    function startHorizonJump() {
+      if (phase !== 'playing') return;
+      if (hz.y <= 3 || coyote > 0) {
+        hz.vy = selectedDino === 'narraptor' ? 670 : 645;
+        hz.y = Math.max(hz.y, 3); coyote = 0;
+        ArcadeSound.sfx('jump'); addBurst(hz.x, stageH * 0.78, '#ffd87a', 6);
+      } else jumpBuf = 0.13;
+    }
+    function releaseHorizonJump() { if (mode === 'horizon' && hz.vy > 230) hz.vy = 230; }
+
     window.addEventListener('keydown', e => {
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      if (e.code === 'Space') {
         e.preventDefault();
-        if (phase === 'gameover' || phase === 'idle') { startRun(); return; }
+        if (phase === 'idle' || phase === 'gameover') { startRun(); return; }
         if (!e.repeat) {
-          jumpHeld = true;
-          if (mode === 'horizon') jumpHorizon();
-          else if (nebula.vy < 140) { nebula.vy = 480; ArcadeAudio.sfx('doubleJump'); }
+          if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
+          else activateMexItem();
         }
+      } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        if (phase === 'idle' || phase === 'gameover') { startRun(); return; }
+        if (mode === 'horizon' && !e.repeat) { jumpHeld = true; startHorizonJump(); }
+        else if (mode === 'kart') kt.up = true;
       } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
         e.preventDefault(); duckHeld = true;
-        if (mode === 'horizon' && horizon.y > 4) horizon.vy = Math.min(horizon.vy, -840);
+        if (mode === 'horizon' && hz.y > 4) { hz.vy = Math.min(hz.vy, -880); ArcadeSound.sfx('slam'); }
+        else if (mode === 'kart') kt.down = true;
       } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-        nebula.leftHeld = true;
+        e.preventDefault();
+        if (mode === 'shooter') sh.left = true;
+        else if (mode === 'kart') kt.left = true;
       } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-        nebula.rightHeld = true;
+        e.preventDefault();
+        if (mode === 'shooter') sh.right = true;
+        else if (mode === 'kart') kt.right = true;
+      } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyZ') {
+        if (mode === 'kart') kt.drift = true;
+      } else if (e.code === 'KeyE') {
+        if (phase === 'playing') activateMexItem();
       }
     });
+
     window.addEventListener('keyup', e => {
-      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') jumpHeld = false;
-      if (e.code === 'ArrowDown' || e.code === 'KeyS') duckHeld = false;
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') nebula.leftHeld = false;
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') nebula.rightHeld = false;
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        if (mode === 'horizon') { jumpHeld = false; releaseHorizonJump(); }
+        if (e.code !== 'Space') kt.up = false;
+      }
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') { duckHeld = false; kt.down = false; }
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { sh.left = false; kt.left = false; }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') { sh.right = false; kt.right = false; }
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyZ') {
+        if (mode === 'kart' && kt.drift && kt.driftCharge >= 0.85) {
+          turboTimer = Math.max(turboTimer, 1.35);
+          ArcadeSound.sfx('turbo');
+          addToast('🔥 MINI-TURBO!', stageW * 0.5, stageH * 0.72, '#fb923c');
+        }
+        kt.drift = false; kt.driftDir = 0; kt.driftCharge = 0;
+      }
     });
 
+    // Touch controls
     touchLeft.addEventListener('pointerdown', e => {
       e.preventDefault();
-      if (mode === 'nebula') nebula.leftHeld = true;
-      else { duckHeld = true; if (horizon.y > 4) horizon.vy = Math.min(horizon.vy, -840); }
+      if (mode === 'horizon') { duckHeld = true; if (hz.y > 4) { hz.vy = Math.min(hz.vy, -880); ArcadeSound.sfx('slam'); } }
+      else if (mode === 'shooter') sh.left = true;
+      else kt.left = true;
     });
-    touchLeft.addEventListener('pointerup', () => { nebula.leftHeld = false; duckHeld = false; });
-    touchLeft.addEventListener('pointercancel', () => { nebula.leftHeld = false; duckHeld = false; });
+    touchLeft.addEventListener('pointerup', () => { duckHeld = false; sh.left = false; kt.left = false; });
+    touchLeft.addEventListener('pointercancel', () => { duckHeld = false; sh.left = false; kt.left = false; });
 
     touchRight.addEventListener('pointerdown', e => {
       e.preventDefault();
-      if (phase === 'gameover' || phase === 'idle') { startRun(); return; }
-      if (mode === 'nebula') nebula.rightHeld = true;
-      else { jumpHeld = true; jumpHorizon(); }
+      if (phase === 'idle' || phase === 'gameover') { startRun(); return; }
+      if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
+      else if (mode === 'shooter') sh.right = true;
+      else kt.right = true;
     });
-    touchRight.addEventListener('pointerup', () => { nebula.rightHeld = false; jumpHeld = false; });
-    touchRight.addEventListener('pointercancel', () => { nebula.rightHeld = false; jumpHeld = false; });
+    touchRight.addEventListener('pointerup', () => { jumpHeld = false; releaseHorizonJump(); sh.right = false; kt.right = false; });
+    touchRight.addEventListener('pointercancel', () => { jumpHeld = false; releaseHorizonJump(); sh.right = false; kt.right = false; });
+
+    touchDrift.addEventListener('pointerdown', e => { e.preventDefault(); kt.drift = true; });
+    touchDrift.addEventListener('pointerup', () => {
+      if (kt.drift && kt.driftCharge >= 0.85) { turboTimer = Math.max(turboTimer, 1.35); ArcadeSound.sfx('turbo'); addToast('🔥 MINI-TURBO!', stageW * 0.5, stageH * 0.72, '#fb923c'); }
+      kt.drift = false; kt.driftDir = 0; kt.driftCharge = 0;
+    });
+    touchBrake.addEventListener('pointerdown', e => { e.preventDefault(); kt.down = true; });
+    touchBrake.addEventListener('pointerup', () => { kt.down = false; });
+    touchItem.addEventListener('pointerdown', e => { e.preventDefault(); activateMexItem(); });
 
     canvas.addEventListener('pointerdown', e => {
       if (phase !== 'playing') return;
-      if (mode === 'horizon') { jumpHeld = true; jumpHorizon(); }
-      else { nebula.dragX = e.clientX; }
+      if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
+      else if (mode === 'shooter') sh.dragX = e.clientX;
     });
     canvas.addEventListener('pointermove', e => {
-      if (phase === 'playing' && mode === 'nebula' && nebula.dragX !== null) {
-        const dx = e.clientX - nebula.dragX;
-        nebula.x = Math.max(24, Math.min(stageW - 24, nebula.x + dx * 1.18));
-        nebula.dragX = e.clientX;
+      if (phase === 'playing' && mode === 'shooter' && sh.dragX !== null) {
+        sh.x = Math.max(32, Math.min(stageW - 32, sh.x + (e.clientX - sh.dragX) * 1.15));
+        sh.dragX = e.clientX;
       }
     });
-    window.addEventListener('pointerup', () => { jumpHeld = false; nebula.dragX = null; });
+    window.addEventListener('pointerup', () => { if (jumpHeld) { jumpHeld = false; releaseHorizonJump(); } sh.dragX = null; });
 
-    function spawnHorizonObs() {
-      const pools = [
-        ['books', 'pyramid', 'volcano', 'quetzal'],
-        ['typewriter', 'hourglass', 'books', 'quetzal'],
-        ['crt', 'block404', 'typewriter', 'volcano']
-      ];
-      const list = pools[worldIdx];
-      const kind = list[Math.floor(Math.random() * list.length)];
-      const flying = (kind === 'quetzal' && score > 120 && Math.random() < 0.55);
-      horizon.obs.push({ x: stageW + 50, kind, flying, hit: false });
-    }
-
-    function maybeSpawnCameo() {
-      if (cameo || score < nextCameoScore) return;
-      nextCameoScore += 420;
-      const isMatilda = Math.random() < 0.55;
-      cameo = { who: isMatilda ? 'Matilda' : 'Hana', isMatilda, x: stageW + 50, y: stageH * 0.24, dropped: false };
-      ArcadeAudio.sfx('cameo');
-    }
-
+    /* ---------------------------------------------------------------------
+       MODE 01: EVENT HORIZON ESCAPE (Fixed Fair Pace & Real Collision Loss!)
+       --------------------------------------------------------------------- */
     function updateHorizon(dt) {
       const groundY = stageH * 0.78;
-      const deathX = stageW * 0.14;
-      const rimX = stageW * 0.25;
-      horizon.speed = Math.min(545, 295 + score * 0.11);
-      const dx = horizon.speed * dt;
-      horizon.dist += dx;
+      const bhX = stageW * 0.08, bhY = groundY - 40;
+      const deathX = stageW * 0.145, rimX = stageW * 0.255;
+      const diffSpd = diff === 'easy' ? 0.88 : (diff === 'hard' ? 1.18 : 1.0);
 
-      const scaleX = Math.max(0.48, stageW / 800);
-      const pull = (8.2 + score * 0.0038) * scaleX * (selectedDino === 'narraptor' ? 0.76 : 1);
-      horizon.x = Math.max(deathX - 4, horizon.x - pull * dt);
-      horizon.rim = horizon.x < rimX;
-      ArcadeAudio.setTense(horizon.rim);
-      hudGravity.classList.toggle('is-hidden', !horizon.rim);
+      // Smooth progressive start (215 px/s instead of 300!)
+      hz.speed = Math.min(480, (215 + score * 0.065) * diffSpd) * (tigerTimer > 0 ? 1.14 : 1);
+      const dx = hz.speed * dt;
+      hz.dist += dx;
 
-      const mult = horizon.rim ? 3 : 1;
-      score += dt * 13 * mult;
+      const scaleX = Math.max(0.55, stageW / 840);
+      const pull = (8.5 + score * 0.0028) * scaleX * diffSpd * (selectedDino === 'narraptor' ? 0.82 : 1);
+      if (tigerTimer <= 0) hz.x = Math.max(deathX - 4, hz.x - pull * dt);
+      hz.rim = hz.x < rimX;
+      hudGravity.classList.toggle('is-hidden', !hz.rim);
 
-      const nw = worldOf(score);
-      if (nw !== worldIdx) {
-        worldIdx = nw;
-        codexPulse = 1.0;
-        hudWorld.textContent = GCOPY[lang].worlds[worldIdx];
-        addToast(`✦ ${GCOPY[lang].worlds[worldIdx]}`, stageW * 0.5, stageH * 0.34, '#ffd87a');
-        ArcadeAudio.sfx('worldShift');
-      }
+      const mult = (hz.rim ? 3 : 1) * (loteriaTimer > 0 ? 2 : 1) * DIFF_MULT[diff];
+      score += dt * 11 * mult;
 
-      // Rival gates
       (scoresByMode.horizon || []).forEach((r, i) => {
-        if (!passedIds.has(r.id) && score >= r.score - 12 && score < r.score + 30 && !horizon.gates.some(g => g.id === r.id)) {
-          horizon.gates.push({ id: r.id, name: r.name, score: r.score, rank: i + 1, x: stageW + 60, passed: false });
+        if (!passedIds.has(r.id) && score >= r.score - 15 && score < r.score + 35 && !hz.gates.some(g => g.id === r.id)) {
+          hz.gates.push({ id: r.id, name: r.name, score: r.score, rank: i + 1, x: stageW + 60, passed: false });
         }
       });
 
-      if (horizon.y <= 1) coyote = 0.11; else coyote = Math.max(0, coyote - dt);
-      if (jumpBuf > 0) { jumpBuf -= dt; if (horizon.y <= 1) { jumpBuf = 0; jumpHorizon(); } }
+      if (hz.y <= 1) coyote = 0.11; else coyote = Math.max(0, coyote - dt);
+      if (jumpBuf > 0) { jumpBuf -= dt; if (hz.y <= 1) { jumpBuf = 0; startHorizonJump(); } }
+      const gliding = selectedDino === 'ptero' && jumpHeld && hz.vy < 0 && hz.y > 14;
+      const grav = gliding ? 520 : (duckHeld && hz.y > 2 ? 2900 : (hz.vy < 0 ? 1980 : 1680));
+      hz.vy -= grav * dt; hz.y += hz.vy * dt;
+      if (hz.y <= 0) { hz.y = 0; hz.vy = 0; }
 
-      const grav = (selectedDino === 'ptero' && jumpHeld && horizon.vy < 0 && horizon.y > 12) ? 520 : (duckHeld && horizon.y > 2 ? 2700 : 1620);
-      horizon.vy -= grav * dt;
-      horizon.y += horizon.vy * dt;
-      if (horizon.y <= 0) { horizon.y = 0; horizon.vy = 0; horizon.jumps = 2; }
-      if (invuln > 0) invuln = Math.max(0, invuln - dt);
-
-      horizon.nextObs -= dx;
-      if (horizon.nextObs <= 0) {
-        spawnHorizonObs();
-        horizon.nextObs = Math.max(255, 385 - score * 0.03) + Math.random() * 185;
+      // Well-spaced clear obstacles
+      hz.nextObs -= dx;
+      if (hz.nextObs <= 0) {
+        const pool = ['books', 'quetzal', 'pyramid', 'volcano', 'duedate', 'exam5'];
+        const kind = pool[Math.floor(Math.random() * pool.length)];
+        const flying = kind === 'quetzal' && score > 180 && Math.random() < 0.42;
+        hz.obs.push({ x: stageW + 60, kind, flying, hit: false });
+        const minGap = diff === 'hard' ? 295 : (diff === 'easy' ? 390 : 340);
+        hz.nextObs = Math.max(minGap, 440 - score * 0.02) + Math.random() * 170;
       }
 
-      horizon.nextItem -= dx;
-      if (horizon.nextItem <= 0) {
-        horizon.items.push({ x: stageW + 40, yOff: 28 + Math.random() * 72, inkwell: Math.random() < 0.30, charm: null });
-        horizon.nextItem = 165 + Math.random() * 145;
-      }
-
-      maybeSpawnCameo();
-      if (cameo) {
-        cameo.x -= dx * 1.15;
-        if (!cameo.dropped && cameo.x < stageW * 0.56) {
-          cameo.dropped = true;
-          horizon.items.push({ x: cameo.x, yOff: 56, inkwell: true, charm: cameo.who });
+      // Stars & Piñatas placed HIGH in jump arcs (so you MUST jump to grab them — zero free saves standing still!)
+      hz.nextStar -= dx;
+      if (hz.nextStar <= 0) {
+        if (Math.random() < 0.22) {
+          hz.items.push({ x: stageW + 50, yOff: 96, pinata: true });
+        } else {
+          for (let k = 0; k < 3; k++) hz.items.push({ x: stageW + 50 + k * 36, yOff: 74 + (k === 1 ? 34 : 0), pinata: false });
         }
-        if (cameo.x < -80) cameo = null;
+        hz.nextStar = 290 + Math.random() * 170;
       }
 
-      // Generous 60% hitboxes
-      const pLeft = horizon.x - 10, pRight = horizon.x + 10, pBot = groundY - horizon.y, pTop = pBot - (duckHeld && horizon.y < 6 ? 16 : 24);
-      for (let i = horizon.obs.length - 1; i >= 0; i--) {
-        const o = horizon.obs[i]; o.x -= dx;
-        if (o.x < 30) { horizon.obs.splice(i, 1); continue; }
-        const oTop = o.flying ? (groundY - 46) : (groundY - 22);
-        const oBot = o.flying ? (groundY - 21) : groundY;
-        if (!o.hit && invuln <= 0 && pRight > o.x - 11 && pLeft < o.x + 11 && pBot > oTop && pTop < oBot) {
+      // Real fair collision (if you don't jump, you definitely get hit and lose!)
+      const pLeft = hz.x - 16, pRight = hz.x + 16, pBot = groundY - hz.y, pTop = pBot - (duckHeld && hz.y < 6 ? 18 : 30);
+      for (let i = hz.obs.length - 1; i >= 0; i--) {
+        const o = hz.obs[i]; o.x -= dx;
+        if (o.x < bhX + 122) {
+          hz.sucked.push({ kind: o.kind, x: o.x, y: o.flying ? groundY - 26 : groundY, t: 0, dur: 0.52, isStar: false });
+          bhPulse = 0.85; hz.obs.splice(i, 1); continue;
+        }
+        const oTop = o.flying ? groundY - 52 : groundY - 34;
+        const oBot = o.flying ? groundY - 22 : groundY;
+        if (!o.hit && pRight > o.x - 18 && pLeft < o.x + 18 && pBot > oTop && pTop < oBot) {
           o.hit = true;
-          if (shield) {
-            shield = false; hudShield.classList.add('is-hidden'); invuln = 1.1;
-            addBurst(horizon.x, pTop, '#5eead4', 14); ArcadeAudio.sfx('shieldBreak');
-          } else {
-            streak = 0; combo = 1; invuln = 0.95; horizon.x -= Math.round(48 * Math.max(0.52, stageW / 800));
-            addBurst(horizon.x, pTop, '#fb7185', 10); ArcadeAudio.sfx('stumble');
-            if (horizon.x <= deathX) { triggerGameOver(); return; }
-          }
-        }
-      }
-
-      const magR = selectedDino === 'biblio' ? 120 : 34;
-      for (let i = horizon.items.length - 1; i >= 0; i--) {
-        const it = horizon.items[i]; it.x -= dx;
-        const iy = groundY - it.yOff;
-        if (Math.hypot(it.x - horizon.x, iy - (pBot - 12)) < magR) {
-          streak += selectedDino === 'rex' ? 2 : 1;
-          combo = Math.min(4, 1 + Math.floor(streak / 3));
-          const basePts = it.charm ? 50 : (it.inkwell ? 35 : 15);
-          const pts = basePts * combo * mult;
-          score += pts;
-          const boostPx = (it.inkwell ? 44 : 22) * Math.max(0.55, stageW / 800);
-          horizon.x = Math.min(stageW * 0.54, horizon.x + boostPx);
-          addBurst(it.x, iy, it.inkwell ? '#62e6f0' : '#ffd87a', 11);
-          addToast(it.charm ? GCOPY[lang].cameoToast(it.charm) : (it.inkwell ? GCOPY[lang].inkwellToast : `+${pts}`), it.x, iy - 12);
-          ArcadeAudio.sfx(it.inkwell ? 'inkwell' : 'collect', combo);
-          horizon.items.splice(i, 1);
-        } else if (it.x < 20) {
-          horizon.items.splice(i, 1);
-        }
-      }
-
-      for (let i = horizon.gates.length - 1; i >= 0; i--) {
-        const g = horizon.gates[i]; g.x -= dx;
-        if (!g.passed && g.x <= horizon.x) {
-          g.passed = true; passedIds.add(g.id);
-          addToast(GCOPY[lang].overtakeToast(g.name), horizon.x + 24, groundY - 82, '#fff4d6');
-          ArcadeAudio.sfx('overtake');
-        }
-        if (g.x < -60) horizon.gates.splice(i, 1);
-      }
-
-      updateNextRivalHud();
-      if (horizon.x <= deathX) triggerGameOver();
-    }
-
-    function updateNebula(dt) {
-      const moveSpd = (selectedDino === 'narraptor' ? 375 : 335);
-      if (nebula.leftHeld) nebula.vx = -moveSpd;
-      else if (nebula.rightHeld) nebula.vx = moveSpd;
-      else nebula.vx *= 0.84;
-
-      nebula.x += nebula.vx * dt;
-      if (nebula.x < 16) nebula.x = stageW - 16;
-      if (nebula.x > stageW - 16) nebula.x = 16;
-
-      const g = (selectedDino === 'ptero' && jumpHeld && nebula.vy < 0) ? 490 : 1040;
-      nebula.vy -= g * dt;
-      nebula.y += nebula.vy * dt;
-
-      if (nebula.vy < 0) {
-        for (const pl of nebula.plats) {
-          if (pl.broken) continue;
-          if (Math.abs(nebula.x - pl.x) < pl.w * 0.56 && nebula.y <= pl.y + 12 && nebula.y >= pl.y - 16) {
-            if (pl.kind === 'fragile') {
-              pl.broken = true;
-              addBurst(pl.x, stageH - (pl.y - nebula.camY), '#fb7185', 8);
-              ArcadeAudio.sfx('stumble');
-              continue;
+          if (tigerTimer > 0) {
+            score += Math.round(45 * DIFF_MULT[diff]);
+            addBurst(o.x, oTop, '#fb923c', 16); addToast('+45 🐯', o.x, oTop - 10, '#fb923c');
+            ArcadeSound.sfx('bonk'); hz.obs.splice(i, 1);
+          } else if (invuln <= 0) {
+            if (shield) {
+              shield = false; hudShield.classList.add('is-hidden'); invuln = 0.65;
+              addBurst(hz.x, pTop, '#5eead4', 15); ArcadeSound.sfx('shield');
+            } else {
+              streak = 0; combo = 1; invuln = 0.55;
+              hz.x -= Math.round(92 * scaleX); // Strong real setback: 2 hits = black hole!
+              addBurst(hz.x, pTop, '#fb7185', 14); ArcadeSound.sfx('hit');
+              if (hz.x <= deathX) { phase = 'sucking'; suckAnim = 0; bhPulse = 1.2; return; }
             }
-            nebula.vy = pl.kind === 'pad' ? 760 : 545;
-            ArcadeAudio.sfx(pl.kind === 'pad' ? 'doubleJump' : 'jump');
-            addBurst(pl.x, stageH - (pl.y - nebula.camY), pl.kind === 'pad' ? '#ffd87a' : '#62e6f0', 6);
-            if (Math.random() < 0.36) nebula.items.push({ x: pl.x, y: pl.y + 28, inkwell: Math.random() < 0.32 });
           }
         }
       }
 
-      if (nebula.y > nebula.maxAlt) {
-        score += (nebula.y - nebula.maxAlt) * 0.35;
-        nebula.maxAlt = nebula.y;
-      }
-      const targetCam = Math.max(nebula.camY, nebula.y - stageH * 0.52);
-      nebula.camY += (targetCam - nebula.camY) * Math.min(1, dt * 8);
-
-      for (const pl of nebula.plats) {
-        if (pl.vx) {
-          pl.x += pl.vx * dt;
-          if (pl.x < 52 || pl.x > stageW - 52) pl.vx *= -1;
+      // Collectibles (Bibliosaurus magnet only pulls stars when you jump near them or Axolotl ally helps!)
+      const magR = axolotlTimer > 0 ? 115 : (selectedDino === 'biblio' && hz.y > 18 ? 110 : 34);
+      for (let i = hz.items.length - 1; i >= 0; i--) {
+        const it = hz.items[i]; it.x -= dx;
+        let iy = groundY - it.yOff;
+        const dist = Math.hypot(it.x - hz.x, iy - (pBot - 16));
+        if ((selectedDino === 'biblio' && hz.y > 18 && !it.pinata && dist < magR) || (axolotlTimer > 0 && dist < magR)) {
+          it.x += (hz.x - it.x) * Math.min(1, dt * 10);
+          it.yOff += ((hz.y + 16) - it.yOff) * Math.min(1, dt * 10);
+          iy = groundY - it.yOff;
         }
-        if (pl.y < nebula.camY - 90) {
-          pl.y += 9 * 54;
-          pl.x = 56 + Math.random() * Math.max(100, stageW - 112);
-          pl.w = 94;
-          const fragileCount = nebula.plats.filter(p => p.kind === 'fragile' && !p.broken).length;
-          pl.kind = Math.random() < 0.22 ? 'pad' : (fragileCount < 2 && Math.random() < 0.20 ? 'fragile' : 'book');
-          pl.vx = (score > 350 && pl.kind === 'book' && Math.random() < 0.30) ? ((Math.random() < 0.5 ? -1 : 1) * (42 + Math.min(48, score * 0.03))) : 0;
-          pl.broken = false;
+        if (dist < 32) {
+          if (it.pinata) {
+            grantRandomMexItem(it.x, iy);
+            hz.x = Math.min(stageW * 0.54, hz.x + 30 * scaleX);
+          } else {
+            starsCount++;
+            streak += selectedDino === 'rex' ? 2 : 1;
+            combo = Math.min(4, 1 + Math.floor(streak / 3));
+            const pts = Math.round(18 * combo * mult);
+            score += pts;
+            hz.x = Math.min(stageW * 0.54, hz.x + 15 * scaleX);
+            if (selectedDino === 'glosa' && !shield && starsCount % 15 === 0) {
+              shield = true; hudShield.classList.remove('is-hidden');
+              addToast('✦ ESCUDO!', hz.x, pTop - 16, '#5eead4');
+            }
+            addBurst(it.x, iy, '#ffd87a', 8); addToast(`+${pts} ★`, it.x, iy - 12, '#ffd87a');
+            ArcadeSound.sfx('star', combo);
+          }
+          hz.items.splice(i, 1); continue;
         }
-      }
-
-      const magR = selectedDino === 'biblio' ? 115 : 32;
-      for (let i = nebula.items.length - 1; i >= 0; i--) {
-        const it = nebula.items[i];
-        const sy = stageH - (it.y - nebula.camY);
-        if (Math.hypot(it.x - nebula.x, sy - (stageH - (nebula.y - nebula.camY) - 14)) < magR) {
-          const pts = it.inkwell ? 35 : 15;
-          score += pts;
-          if (it.inkwell) nebula.vy = Math.max(nebula.vy, 650);
-          addBurst(it.x, sy, it.inkwell ? '#62e6f0' : '#ffd87a', 9);
-          addToast(it.inkwell ? GCOPY[lang].inkwellToast : `+${pts}`, it.x, sy - 10);
-          ArcadeAudio.sfx(it.inkwell ? 'inkwell' : 'collect', combo);
-          nebula.items.splice(i, 1);
-        } else if (sy > stageH + 50) {
-          nebula.items.splice(i, 1);
+        if (it.x < bhX + 115) {
+          hz.sucked.push({ kind: 'star', x: it.x, y: iy, t: 0, dur: 0.44, isStar: true });
+          bhPulse = Math.max(bhPulse, 0.5); hz.items.splice(i, 1);
         }
       }
 
-      const nw = worldOf(score);
-      if (nw !== worldIdx) {
-        worldIdx = nw;
-        codexPulse = 1.0;
-        hudWorld.textContent = GCOPY[lang].worlds[worldIdx];
-        ArcadeAudio.sfx('worldShift');
+      for (let i = hz.sucked.length - 1; i >= 0; i--) {
+        hz.sucked[i].t += dt / hz.sucked[i].dur;
+        if (hz.sucked[i].t >= 1) { addBurst(bhX, bhY, '#c4b5fd', 5); hz.sucked.splice(i, 1); }
       }
-
-      updateNextRivalHud();
-      if (nebula.y < nebula.camY - stageH * 0.58) triggerGameOver();
+      for (let i = hz.gates.length - 1; i >= 0; i--) {
+        const g = hz.gates[i]; g.x -= dx;
+        if (!g.passed && g.x <= hz.x) {
+          g.passed = true; passedIds.add(g.id);
+          addToast(GCOPY[lang].overtakeToast(g.name), hz.x + 28, groundY - 86, '#fff4d6');
+          ArcadeSound.sfx('overtake');
+        }
+        if (g.x < -60) hz.gates.splice(i, 1);
+      }
+      if (hz.x <= deathX) { phase = 'sucking'; suckAnim = 0; bhPulse = 1.2; }
     }
 
-    function drawCodexBackdrop(time) {
-      const alpha = Math.max(0.09, codexPulse * 0.28);
-      ctx.save();
-      ctx.translate(stageW * 0.5, stageH * 0.46);
-      ctx.strokeStyle = `rgba(235, 208, 140, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.1;
-      const rad = Math.min(stageW, stageH) * 0.35;
-      ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
-      ctx.rotate(time * 0.06);
-      ctx.setLineDash([7, 9]);
-      ctx.beginPath(); ctx.arc(0, 0, rad * 0.78, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      // 8 cardinal codex rays
-      for (let i = 0; i < 8; i++) {
-        const a = (Math.PI * i) / 4;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * rad * 0.78, Math.sin(a) * rad * 0.78);
-        ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
-        ctx.stroke();
+    /* ---------------------------------------------------------------------
+       MODE 02: ¡SALVA EL SEMESTRE! (Space Shooter + Dino Ships + Progressive Waves!)
+       --------------------------------------------------------------------- */
+    function spawnShooterBoss() {
+      const which = (sh.wave - 1) % 3;
+      const baseHp = (diff === 'easy' ? 16 : (diff === 'hard' ? 28 : 22)) + sh.wave * 5;
+      sh.boss = {
+        which, x: stageW * 0.5, y: 100, vx: 85 + sh.wave * 14,
+        hp: baseHp, maxHp: baseHp, fireCd: 1.35,
+        name: which === 0
+          ? (lang === 'es' ? 'EXAMEN FINAL SORPRESA' : 'SURPRISE FINAL EXAM')
+          : (which === 1
+            ? (lang === 'es' ? 'TuMaestra · MODO SINODAL' : 'TuMaestra · THESIS JUDGE')
+            : (lang === 'es' ? 'HANA Y MATILDA · PELOTAS BOOM' : 'HANA & MATILDA · BOOM BALLS')),
+        quote: which === 0
+          ? (lang === 'es' ? '¡Sin calculadora!' : 'No calculators!')
+          : (which === 1
+            ? (lang === 'es' ? '¿Y tus citas en APA?' : 'Where are your APA citations?')
+            : (lang === 'es' ? '¡Atrapen las pelotas!' : 'Dodge the mega balls!'))
+      };
+      ArcadeSound.sfx('boss');
+      addToast(`⚠ ${sh.boss.name}`, stageW * 0.5, stageH * 0.42, '#ff7eb6');
+    }
+
+    function updateShooter(dt) {
+      const speed = (selectedDino === 'narraptor' || selectedDino === 'ptero') ? 400 : 340;
+      if (sh.left) sh.vx = -speed;
+      else if (sh.right) sh.vx = speed;
+      else sh.vx *= 0.80;
+      sh.x = Math.max(34, Math.min(stageW - 34, sh.x + sh.vx * dt));
+      const py = stageH * 0.87;
+
+      // Auto-fire crisp twin plasma bolts from Dino Spaceship!
+      sh.fireCd -= dt;
+      const fireRate = (tigerTimer > 0 || tripleTimer > 0) ? 0.16 : 0.23;
+      if (sh.fireCd <= 0) {
+        sh.fireCd = fireRate;
+        sh.bullets.push({ x: sh.x - 10, y: py - 24, vx: 0, vy: -560, dmg: 1, kind: 'laser' });
+        sh.bullets.push({ x: sh.x + 10, y: py - 24, vx: 0, vy: -560, dmg: 1, kind: 'laser' });
+        if (tripleTimer > 0) {
+          sh.bullets.push({ x: sh.x, y: py - 28, vx: -105, vy: -540, dmg: 1, kind: 'laser' });
+          sh.bullets.push({ x: sh.x, y: py - 28, vx:  105, vy: -540, dmg: 1, kind: 'laser' });
+        }
+        ArcadeSound.sfx('pew');
       }
+
+      // Ajolote Cósmico ally fires pink homing bolts alongside your ship!
+      if (axolotlTimer > 0) {
+        sh.axoCd -= dt;
+        if (sh.axoCd <= 0) {
+          sh.axoCd = 0.42;
+          sh.bullets.push({ x: sh.x + 48, y: py - 22, vx: 0, vy: -540, dmg: 2, kind: 'axo' });
+        }
+      }
+
+      // Progressive wave pacing (gentle Wave 1, gradually intensifies!)
+      if (!sh.boss) {
+        sh.spawnCd -= dt;
+        const waveFactor = Math.max(0.55, 1.0 - (sh.wave - 1) * 0.10);
+        const baseRate = diff === 'easy' ? 1.40 : (diff === 'hard' ? 0.82 : 1.12);
+        if (sh.spawnCd <= 0) {
+          sh.spawnCd = baseRate * waveFactor;
+          // Early waves feature simpler foes; later waves add Reporte & Expulsión
+          const pool = sh.wave === 1 ? ['exam5', 'duedate', 'speech', 'popquiz'] : ['exam5', 'duedate', 'speech', 'popquiz', 'reporte', 'expulsion'];
+          const kind = pool[Math.floor(Math.random() * pool.length)];
+          const hp = (kind === 'expulsion' || kind === 'reporte') ? 3 : (kind === 'duedate' ? 2 : 1);
+          const spd = (diff === 'easy' ? 48 : (diff === 'hard' ? 84 : 62)) + (sh.wave - 1) * 11;
+          sh.enemies.push({
+            kind, x: 48 + Math.random() * (stageW - 96), y: -24,
+            vy: spd, phase: Math.random() * 6.28, hp, maxHp: hp,
+            shootCd: 1.9 + Math.random() * 1.6
+          });
+        }
+        if (score >= sh.nextBossScore) { sh.nextBossScore += 440; spawnShooterBoss(); }
+      } else {
+        const b = sh.boss;
+        b.x += b.vx * dt;
+        if (b.x < 92 || b.x > stageW - 92) b.vx *= -1;
+        b.fireCd -= dt;
+        if (b.fireCd <= 0) {
+          b.fireCd = diff === 'easy' ? 1.50 : (diff === 'hard' ? 0.92 : 1.22);
+          if (b.which === 2) {
+            // Hana & Matilda toss giant glowing TENNIS BALLS that explode into dodgeable rings!
+            sh.eBullets.push({ x: b.x - 28, y: b.y + 24, vx: -36, vy: 155, kind: 'megaball', fuse: 1.05 });
+            sh.eBullets.push({ x: b.x + 28, y: b.y + 24, vx:  36, vy: 155, kind: 'megaball', fuse: 1.15 });
+          } else {
+            const projKind = b.which === 1 ? 'books' : 'exam5';
+            sh.eBullets.push({ x: b.x - 22, y: b.y + 34, vx: -58, vy: 205, kind: projKind });
+            sh.eBullets.push({ x: b.x,      y: b.y + 36, vx:   0, vy: 225, kind: 'redorb' });
+            sh.eBullets.push({ x: b.x + 22, y: b.y + 34, vx:  58, vy: 205, kind: projKind });
+          }
+        }
+      }
+
+      const mult = (loteriaTimer > 0 ? 2 : 1) * DIFF_MULT[diff];
+
+      // Update player bullets
+      for (let i = sh.bullets.length - 1; i >= 0; i--) {
+        const bl = sh.bullets[i];
+        bl.x += bl.vx * dt; bl.y += bl.vy * dt;
+        if (bl.kind === 'huarache') bl.rot += dt * 16;
+        if (bl.y < -30) { sh.bullets.splice(i, 1); continue; }
+
+        if (sh.boss && Math.hypot(bl.x - sh.boss.x, bl.y - sh.boss.y) < 52) {
+          sh.boss.hp -= bl.dmg;
+          addBurst(bl.x, bl.y, sh.boss.which === 2 ? '#f472b6' : '#ffd87a', 6);
+          sh.bullets.splice(i, 1);
+          if (sh.boss.hp <= 0) {
+            const reward = Math.round(220 * mult);
+            score += reward;
+            addBurst(sh.boss.x, sh.boss.y, '#ec4899', 26);
+            addToast(sh.boss.which === 2 ? `🐾 +${reward} PTS!` : `♛ +${reward} PTS!`, sh.boss.x, sh.boss.y, '#ffd87a');
+            sh.pickups.push({ x: sh.boss.x, y: sh.boss.y, vy: 105, pinata: true });
+            sh.boss = null; sh.wave++;
+            ArcadeSound.sfx('overtake');
+          } else ArcadeSound.sfx('hit');
+          continue;
+        }
+
+        let hit = false;
+        for (let j = sh.enemies.length - 1; j >= 0; j--) {
+          const en = sh.enemies[j];
+          if (Math.hypot(bl.x - en.x, bl.y - (en.y - 16)) < 26) {
+            en.hp -= bl.dmg; hit = true;
+            if (en.hp <= 0) {
+              const pts = Math.round(en.maxHp * 22 * mult);
+              score += pts; addBurst(en.x, en.y - 16, '#ffd87a', 12); addToast(`+${pts}`, en.x, en.y - 20, '#ffd87a');
+              if (Math.random() < 0.25) sh.pickups.push({ x: en.x, y: en.y - 10, vy: 112, pinata: Math.random() < 0.45 });
+              sh.enemies.splice(j, 1); ArcadeSound.sfx('bonk');
+            } else ArcadeSound.sfx('hit');
+            break;
+          }
+        }
+        if (hit && bl.kind !== 'huarache') sh.bullets.splice(i, 1);
+      }
+
+      const balX = sh.x + Math.cos(performance.now() * 0.008) * 48;
+      const balY = py - 12 + Math.sin(performance.now() * 0.008) * 34;
+
+      for (let i = sh.enemies.length - 1; i >= 0; i--) {
+        const en = sh.enemies[i];
+        en.y += en.vy * dt;
+        en.x += Math.sin(en.y * 0.022 + en.phase) * 38 * dt;
+        en.x = Math.max(34, Math.min(stageW - 34, en.x));
+        en.shootCd -= dt;
+        if (en.shootCd <= 0 && en.y > 42 && en.y < stageH * 0.56) {
+          en.shootCd = diff === 'hard' ? 1.85 : 2.85;
+          sh.eBullets.push({ x: en.x, y: en.y + 4, vx: 0, vy: 195 + sh.wave * 10, kind: 'redorb' });
+        }
+        if (baleroTimer > 0 && Math.hypot(en.x - balX, en.y - 16 - balY) < 28) {
+          score += 30; addBurst(en.x, en.y - 16, '#38bdf8', 10); sh.enemies.splice(i, 1); ArcadeSound.sfx('bonk'); continue;
+        }
+        if (Math.hypot(en.x - sh.x, (en.y - 14) - (py - 8)) < 32) {
+          sh.enemies.splice(i, 1); damageShooter(sh.x, py - 12); continue;
+        }
+        if (en.y > stageH + 45) sh.enemies.splice(i, 1);
+      }
+
+      for (let i = sh.eBullets.length - 1; i >= 0; i--) {
+        const eb = sh.eBullets[i];
+        eb.x += eb.vx * dt; eb.y += eb.vy * dt;
+        // Giant Hana & Matilda tennis balls EXPLODE mid-air into a dodgeable ring of sparks!
+        if (eb.kind === 'megaball') {
+          eb.fuse -= dt;
+          if (eb.fuse <= 0) {
+            addBurst(eb.x, eb.y, '#a3e635', 14);
+            ArcadeSound.sfx('bonk');
+            const spokes = diff === 'easy' ? 5 : 7;
+            for (let k = 0; k < spokes; k++) {
+              const a = (Math.PI * 2 * k) / spokes;
+              sh.eBullets.push({ x: eb.x, y: eb.y, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145 + 45, kind: 'redorb' });
+            }
+            sh.eBullets.splice(i, 1); continue;
+          }
+        }
+        if (baleroTimer > 0 && Math.hypot(eb.x - balX, eb.y - balY) < 24) {
+          addBurst(eb.x, eb.y, '#38bdf8', 6); sh.eBullets.splice(i, 1); continue;
+        }
+        if (Math.hypot(eb.x - sh.x, eb.y - (py - 8)) < 24) {
+          sh.eBullets.splice(i, 1); damageShooter(sh.x, py - 12); continue;
+        }
+        if (eb.y > stageH + 40 || eb.x < -30 || eb.x > stageW + 30) sh.eBullets.splice(i, 1);
+      }
+
+      const magR = (selectedDino === 'biblio' || axolotlTimer > 0) ? 135 : 38;
+      for (let i = sh.pickups.length - 1; i >= 0; i--) {
+        const pk = sh.pickups[i]; pk.y += pk.vy * dt;
+        const dist = Math.hypot(pk.x - sh.x, pk.y - (py - 8));
+        if ((selectedDino === 'biblio' || axolotlTimer > 0) && dist < magR) {
+          pk.x += (sh.x - pk.x) * Math.min(1, dt * 10);
+          pk.y += (py - 8 - pk.y) * Math.min(1, dt * 10);
+        }
+        if (dist < 36) {
+          if (pk.pinata) grantRandomMexItem(pk.x, pk.y);
+          else { starsCount++; score += Math.round(25 * mult); addBurst(pk.x, pk.y, '#ffd87a', 8); ArcadeSound.sfx('star'); }
+          sh.pickups.splice(i, 1);
+        } else if (pk.y > stageH + 35) sh.pickups.splice(i, 1);
+      }
+    }
+
+    function damageShooter(x, y) {
+      if (tigerTimer > 0 || invuln > 0) return;
+      if (shield) {
+        shield = false; hudShield.classList.add('is-hidden'); invuln = 1.1;
+        addBurst(x, y, '#5eead4', 14); ArcadeSound.sfx('shield'); return;
+      }
+      sh.hp--; invuln = 1.15; syncHeartsHud();
+      addBurst(x, y, '#fb7185', 14); ArcadeSound.sfx('hit');
+      if (sh.hp <= 0) showGameOver();
+    }
+
+    /* ---------------------------------------------------------------------
+       MODE 03: COPA TUMAESTRA (PRO MARIO KART 64 3-LAP RACE!)
+       - Accelerate, Brake, Steer, Drift + Mini-Turbo!
+       - Baches & Topes slow/spin you (NEVER instant Game Over!)
+       - Finish 3 Laps against Hana, Matilda & 3 Top 10 Ghosts!
+       --------------------------------------------------------------------- */
+    function updateKart(dt) {
+      kt.timeSec += dt;
+      if (kt.spin > 0) kt.spin = Math.max(0, kt.spin - dt);
+      if (kt.slowTimer > 0) kt.slowTimer = Math.max(0, kt.slowTimer - dt);
+
+      // Speed physics: Accelerate (↑/W or touch auto-gas), Brake (↓/S), Off-road penalty, Turbo!
+      const boostSpd = (turboTimer > 0 || tigerTimer > 0) ? 1.32 : (kt.slowTimer > 0 ? 0.56 : 1.0);
+      const offRoad = Math.abs(kt.x) > 1.04 && tigerTimer <= 0 && turboTimer <= 0;
+      const topSpd = (kt.maxSpd + (selectedDino === 'narraptor' ? 14 : 0)) * boostSpd * (offRoad ? 0.66 : 1.0);
+
+      const gasOn = kt.up || kt.touchAutoGas;
+      if (kt.spin > 0) {
+        kt.speed = Math.max(60, kt.speed - 220 * dt);
+      } else if (kt.down) {
+        kt.speed = Math.max(0, kt.speed - 360 * dt);
+      } else if (gasOn) {
+        kt.speed = Math.min(topSpd, kt.speed + 230 * dt);
+      } else {
+        // Gentle coasting deceleration so manual ↑ acceleration feels super responsive
+        kt.speed = Math.max(85, kt.speed - 110 * dt);
+      }
+
+      // Steering + Drift + Centrifugal force on real curves!
+      const steerInput = (kt.right ? 1 : 0) - (kt.left ? 1 : 0);
+      kt.steer += (steerInput - kt.steer) * Math.min(1, dt * 11);
+
+      if (kt.drift && kt.speed > 130 && Math.abs(steerInput) > 0) {
+        if (kt.driftDir === 0) kt.driftDir = steerInput;
+        kt.driftCharge = Math.min(1.5, kt.driftCharge + dt);
+      } else if (!kt.drift) {
+        kt.driftDir = 0; kt.driftCharge = 0;
+      }
+
+      const curve = trackCurveAt(kt.s);
+      const speedFrac = Math.min(1.2, kt.speed / kt.maxSpd);
+      // Curve pushes you gently outward; drifting lets you carve tightly inside and build Mini-Turbo!
+      const turnPower = (selectedDino === 'narraptor' ? 1.95 : 1.72) * (kt.drift ? 1.28 : 1.0);
+      kt.x += (kt.steer * turnPower - curve * 0.52 * speedFrac) * dt;
+      kt.x = Math.max(-1.38, Math.min(1.38, kt.x));
+
+      const prevLap = kt.lap;
+      kt.s += kt.speed * dt;
+      kt.lap = Math.min(TOTAL_LAPS, Math.floor(kt.s / LAP_LEN) + 1);
+      if (kt.lap > prevLap && kt.s < RACE_LEN) {
+        ArcadeSound.sfx('lap');
+        addToast(lang === 'es' ? `🏁 ¡VUELTA ${kt.lap}/${TOTAL_LAPS}!` : `🏁 LAP ${kt.lap}/${TOTAL_LAPS}!`, stageW * 0.5, stageH * 0.34, '#ffd87a');
+      }
+
+      // Checkered Finish Line!
+      if (kt.s >= RACE_LEN) {
+        const placeBonus = [1200, 900, 680, 480, 320, 200][Math.max(0, Math.min(5, kt.rank - 1))];
+        const timeBonus = Math.max(0, Math.round((75 - kt.timeSec) * 14));
+        score = Math.round((score + placeBonus + timeBonus) * DIFF_MULT[diff]);
+        kt.finishedRank = kt.rank;
+        const ordEs = ['1.er LUGAR ♛', '2.º LUGAR 🥈', '3.er LUGAR 🥉', '4.º LUGAR', '5.º LUGAR', '6.º LUGAR'];
+        const ordEn = ['1st PLACE ♛', '2nd PLACE 🥈', '3rd PLACE 🥉', '4th PLACE', '5th PLACE', '6th PLACE'];
+        const kicker = (lang === 'es' ? '¡META! ' + ordEs[kt.rank - 1] : 'FINISH! ' + ordEn[kt.rank - 1]) + ` · ${formatKartTime(kt.timeSec)}`;
+        showGameOver(kicker);
+        return;
+      }
+
+      // Update 5 Real Rivals (Hana, Matilda & 3 Top 10 Ghosts) with natural rubber-band racing!
+      kt.rivals.forEach(rv => {
+        if (rv.spin > 0) {
+          rv.spin = Math.max(0, rv.spin - dt);
+          rv.spd = Math.max(70, rv.spd - 220 * dt);
+        } else {
+          // Competitive rubber-banding so you can ALWAYS catch & overtake them with good driving/drifting!
+          const gap = rv.s - kt.s;
+          let targetSpd = rv.baseSpd;
+          if (gap > 260) targetSpd *= 0.84;
+          else if (gap < -220) targetSpd *= 1.12;
+          rv.spd += (targetSpd - rv.spd) * Math.min(1, dt * 2.5);
+        }
+        rv.s += rv.spd * dt;
+        rv.aiCd -= dt;
+        if (rv.aiCd <= 0) {
+          rv.aiCd = 1.6 + Math.random() * 2.0;
+          rv.targetX = (Math.floor(Math.random() * 3) - 1) * 0.58;
+        }
+        rv.x += (rv.targetX - rv.x) * Math.min(1, dt * 3.0);
+
+        // Molcajete salsa puddles spin out rivals behind you!
+        kt.puddles.forEach(pd => {
+          if (rv.spin <= 0 && Math.abs(rv.s - pd.s) < 22 && Math.abs(rv.x - pd.x) < 0.34) {
+            rv.spin = 1.7; score += 65;
+            addToast(`🌶️ ${rv.label} +65!`, stageW * 0.5, stageH * 0.42, '#4ade80');
+            ArcadeSound.sfx('salsa');
+          }
+        });
+      });
+
+      // Compute LIVE Race Position (1st to 6th!)
+      let ahead = 0;
+      kt.rivals.forEach(rv => { if (rv.s > kt.s) ahead++; });
+      kt.rank = ahead + 1;
+
+      // Flying Huaraches launched ahead!
+      for (let i = kt.huaraches.length - 1; i >= 0; i--) {
+        const hu = kt.huaraches[i];
+        hu.s += (kt.speed + 380) * dt; hu.rot += dt * 18;
+        let hit = false;
+        kt.rivals.forEach(rv => {
+          if (!hit && Math.abs(rv.s - hu.s) < 34 && Math.abs(rv.x - hu.x) < 0.46) {
+            rv.spin = 2.0; hit = true; score += 85;
+            addToast(`🩴 BONK ${rv.label} +85!`, stageW * 0.5, stageH * 0.38, '#f59e0b');
+            ArcadeSound.sfx('bonk');
+          }
+        });
+        if (hit || hu.s > kt.s + 520) kt.huaraches.splice(i, 1);
+      }
+
+      for (let i = kt.puddles.length - 1; i >= 0; i--) {
+        kt.puddles[i].life -= dt;
+        if (kt.puddles[i].life <= 0) kt.puddles.splice(i, 1);
+      }
+
+      // Road Hazards (Baches, Topes, 5.0, Fecha Límite) — SLOW / SPIN YOU, NEVER END THE RACE!
+      kt.obs.forEach(o => {
+        if (o.hitCd > 0) { o.hitCd -= dt; return; }
+        if (Math.abs(o.s - kt.s) < 22 && Math.abs(o.x - kt.x) < 0.32) {
+          o.hitCd = 1.5;
+          if (tigerTimer > 0 || baleroTimer > 0 || axolotlTimer > 0) {
+            score += 45; ArcadeSound.sfx('bonk');
+            addToast('+45 ★', stageW * 0.5, stageH * 0.68, '#fb923c');
+          } else if (shield) {
+            shield = false; hudShield.classList.add('is-hidden');
+            ArcadeSound.sfx('shield');
+            addToast(lang === 'es' ? '🥚 ¡Escudo salvó el bache!' : '🥚 Shield saved it!', stageW * 0.5, stageH * 0.68, '#5eead4');
+          } else {
+            kt.slowTimer = 1.15;
+            if (o.kind !== 'bache' && o.kind !== 'tope') kt.spin = 0.7;
+            kt.speed *= 0.48;
+            ArcadeSound.sfx('hit');
+            addToast(o.kind === 'bache' ? (lang === 'es' ? '💥 ¡BACHE!' : '💥 POTHOLE!') : (lang === 'es' ? '💥 ¡FRENÓN!' : '💥 SLOWED!'), stageW * 0.5, stageH * 0.68, '#fb7185');
+          }
+        }
+      });
+
+      // Collect Stars & Piñatas on track!
+      kt.pickups.forEach(pk => {
+        if (pk.taken) return;
+        const reach = (selectedDino === 'biblio' || axolotlTimer > 0) ? 0.52 : 0.32;
+        if (Math.abs(pk.s - kt.s) < 24 && Math.abs(pk.x - kt.x) < reach) {
+          pk.taken = true;
+          if (pk.pinata) {
+            grantRandomMexItem(stageW * 0.5, stageH * 0.72);
+          } else {
+            starsCount++; score += 30;
+            addToast('+30 ★', stageW * 0.5, stageH * 0.68, '#ffd87a');
+            ArcadeSound.sfx('star');
+          }
+        }
+      });
+    }
+
+    function formatKartTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const cs = Math.floor((sec * 100) % 100);
+      return `${String(m).padStart(2, '0')}'${String(s).padStart(2, '0')}"${String(cs).padStart(2, '0')}`;
+    }
+
+    /* ---------------------------------------------------------------------
+       DRAWING: PRO CURVED MEXICAN DIRT/BARRIO ROAD + MARIO KART 64 HUD!
+       --------------------------------------------------------------------- */
+    function projectKart(relS, roadX) {
+      // relS in [5 .. 380] ahead of camera
+      const horizonY = stageH * 0.38;
+      const drawDist = 380;
+      const t = Math.max(0.01, Math.min(1, relS / drawDist));
+      const inv = 1 - t; // 0 at horizon, 1 at bottom
+      const zCurve = Math.pow(inv, 1.55);
+      const y = horizonY + zCurve * (stageH - horizonY);
+      const curveVal = trackCurveAt(kt.s + relS * 0.5);
+      const curveShift = curveVal * Math.pow(t, 1.8) * (stageW * 0.42);
+      const halfW = (stageW * 0.045) + zCurve * (stageW * 0.44);
+      const centerX = stageW * 0.5 - (kt.x * halfW * 0.58) + curveShift;
+      const x = centerX + roadX * halfW * 0.86;
+      const sc = 0.16 + zCurve * 0.92;
+      return { x, y, sc, halfW, centerX };
+    }
+
+    function drawCurvedMexicoRoad(time) {
+      const horizonY = stageH * 0.38;
+      const curCurve = trackCurveAt(kt.s);
+      ART.drawMexicoSkyAndHills(ctx, stageW, stageH, horizonY, curCurve, time, kt.s);
+
+      // Draw segmented pseudo-3D curved Mexican unpaved/worn barrio street (far to near!)
+      const slices = 44;
+      const drawDist = 380;
+      for (let i = slices - 1; i >= 0; i--) {
+        const sFar  = ((i + 1) / slices) * drawDist;
+        const sNear = (i / slices) * drawDist;
+        const pF = projectKart(sFar, 0);
+        const pN = projectKart(sNear, 0);
+        const worldSeg = Math.floor((kt.s + sNear) / 26);
+        const alt = worldSeg % 2 === 0;
+
+        // Checkered Finish Line strip right at LAP boundaries!
+        const modLap = ((kt.s + sNear) % LAP_LEN + LAP_LEN) % LAP_LEN;
+        const isFinishStrip = modLap < 24;
+
+        // Dusty Mexican roadside shoulder (warm adobe red/ochre alternating)
+        ctx.fillStyle = alt ? '#a16207' : '#854d0e';
+        ctx.beginPath();
+        ctx.moveTo(pF.centerX - pF.halfW * 1.16, pF.y);
+        ctx.lineTo(pF.centerX + pF.halfW * 1.16, pF.y);
+        ctx.lineTo(pN.centerX + pN.halfW * 1.16, pN.y);
+        ctx.lineTo(pN.centerX - pN.halfW * 1.16, pN.y);
+        ctx.closePath(); ctx.fill();
+
+        // Unpaved / worn Mexican street surface (warm dusty clay-asphalt alternating)
+        ctx.fillStyle = alt ? '#57463b' : '#4a3b32';
+        ctx.beginPath();
+        ctx.moveTo(pF.centerX - pF.halfW, pF.y);
+        ctx.lineTo(pF.centerX + pF.halfW, pF.y);
+        ctx.lineTo(pN.centerX + pN.halfW, pN.y);
+        ctx.lineTo(pN.centerX - pN.halfW, pN.y);
+        ctx.closePath(); ctx.fill();
+
+        // Checkered Start/Finish Line!
+        if (isFinishStrip) {
+          const cols = 8;
+          for (let k = 0; k < cols; k++) {
+            const f0 = -1 + (2 * k) / cols, f1 = -1 + (2 * (k + 1)) / cols;
+            ctx.fillStyle = (k + worldSeg) % 2 === 0 ? '#ffffff' : '#0f172a';
+            ctx.beginPath();
+            ctx.moveTo(pF.centerX + f0 * pF.halfW, pF.y);
+            ctx.lineTo(pF.centerX + f1 * pF.halfW, pF.y);
+            ctx.lineTo(pN.centerX + f1 * pN.halfW, pN.y);
+            ctx.lineTo(pN.centerX + f0 * pN.halfW, pN.y);
+            ctx.closePath(); ctx.fill();
+          }
+        } else if (alt) {
+          // Subtle faded lane track marks on dirt street
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
+          ctx.beginPath();
+          ctx.moveTo(pF.centerX - pF.halfW * 0.03, pF.y);
+          ctx.lineTo(pF.centerX + pF.halfW * 0.03, pF.y);
+          ctx.lineTo(pN.centerX + pN.halfW * 0.03, pN.y);
+          ctx.lineTo(pN.centerX - pN.halfW * 0.03, pN.y);
+          ctx.closePath(); ctx.fill();
+        }
+
+        // Roadside Mexican barrio houses & nopales scrolling past!
+        if (worldSeg % 4 === 0 && i % 3 === 0) {
+          const propKind = worldSeg % 8 === 0 ? `house${worldSeg % 4}` : 'nopal';
+          ART.drawRoadsideProp(ctx, propKind, pN.centerX - pN.halfW * 1.48, pN.y, pN.sc * 0.95);
+          ART.drawRoadsideProp(ctx, propKind === 'nopal' ? `house${(worldSeg + 1) % 4}` : 'nopal', pN.centerX + pN.halfW * 1.48, pN.y, pN.sc * 0.95);
+        }
+      }
+    }
+
+    function drawMarioKartHud() {
+      // Exact Mario Kart 64 HUD layout from user's reference screenshot!
+      const isEs = lang === 'es';
+      const ordEn = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
+      const ordEs = ['1.º', '2.º', '3.º', '4.º', '5.º', '6.º'];
+      const rankTxt = isEs ? ordEs[kt.rank - 1] : ordEn[kt.rank - 1];
+      const rankCol = kt.rank === 1 ? '#facc15' : (kt.rank <= 3 ? '#fb923c' : '#ef4444');
+
+      // 1. BIG RETRO POSITION (Bottom-Left!)
+      ctx.save();
+      ctx.font = 'italic 800 50px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.lineWidth = 6; ctx.strokeStyle = '#0f172a';
+      ctx.strokeText(rankTxt, 18, stageH - 12);
+      ctx.fillStyle = rankCol;
+      ctx.fillText(rankTxt, 18, stageH - 12);
+      ctx.restore();
+
+      // 2. TIME 00'00"00 (Top-Right, cleanly left of fullscreen button)
+      ctx.save();
+      ctx.font = '800 16px monospace';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.lineWidth = 4; ctx.strokeStyle = '#0f172a';
+      const tLbl = `TIME ${formatKartTime(kt.timeSec)}`;
+      ctx.strokeText(tLbl, stageW - 56, 16);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(tLbl, stageW - 56, 16);
+
+      // 3. Mini Race Progress Bar showing all 6 racers!
+      const barW = 165, barX = stageW - 56 - barW, barY = 40;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.strokeStyle = 'rgba(255,216,122,0.55)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(barX, barY, barW, 10, 5); ctx.fill(); ctx.stroke();
+      kt.rivals.forEach(rv => {
+        const u = Math.max(0, Math.min(1, rv.s / RACE_LEN));
+        ctx.fillStyle = rv.kind === 'hana' ? '#f472b6' : (rv.kind === 'matilda' ? '#2dd4bf' : '#94a3b8');
+        ctx.beginPath(); ctx.arc(barX + u * barW, barY + 5, 3.6, 0, Math.PI * 2); ctx.fill();
+      });
+      const pu = Math.max(0, Math.min(1, kt.s / RACE_LEN));
+      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(barX + pu * barW, barY + 5, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // 4. LAP 1/3 + Speedometer KM/H (Bottom-Right!)
+      const lapTxt = `${isEs ? 'VUELTA' : 'LAP'} ${kt.lap}/${TOTAL_LAPS}`;
+      ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.lineWidth = 5; ctx.strokeStyle = '#0f172a';
+      ctx.strokeText(lapTxt, stageW - 18, stageH - 26);
+      ctx.fillStyle = '#e879f9';
+      ctx.fillText(lapTxt, stageW - 18, stageH - 26);
+
+      const kmh = Math.round(kt.speed * 0.42);
+      ctx.font = '700 12px monospace';
+      ctx.strokeText(`${kmh} KM/H`, stageW - 18, stageH - 10);
+      ctx.fillStyle = turboTimer > 0 ? '#fb923c' : '#9fd9e0';
+      ctx.fillText(`${kmh} KM/H`, stageW - 18, stageH - 10);
       ctx.restore();
     }
 
-    function drawCallout(c, text, x, y, strokeCol, bgCol = 'rgba(4,10,24,0.78)') {
-      c.save();
-      c.font = '600 9.5px "Plus Jakarta Sans", sans-serif';
-      const tw = c.measureText(text).width + 14;
+    function drawCallout(text, x, y, strokeCol) {
+      ctx.save();
+      ctx.font = '600 9.5px "Plus Jakarta Sans", sans-serif';
+      const tw = ctx.measureText(text).width + 14;
       const rx = Math.max(8, Math.min(stageW - tw - 8, x - tw * 0.5));
       const ry = y - 10;
-      c.fillStyle = bgCol;
-      c.strokeStyle = strokeCol;
-      c.lineWidth = 1;
-      c.beginPath(); c.roundRect(rx, ry, tw, 19, 9.5); c.fill(); c.stroke();
-      c.fillStyle = '#fff8eb';
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(text, rx + tw * 0.5, ry + 9.5);
-      c.restore();
+      ctx.fillStyle = 'rgba(4, 10, 24, 0.84)';
+      ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.roundRect(rx, ry, tw, 19, 9.5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff8eb'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, rx + tw * 0.5, ry + 9.5);
+      ctx.restore();
     }
 
-    // Mario-Party-style LIVE interactive preview while in 'idle'!
     function drawLivePreview(time) {
       const isEs = lang === 'es';
       if (mode === 'horizon') {
-        const groundY = stageH * 0.67;
-        ctx.strokeStyle = '#ebd08c'; ctx.lineWidth = 1.5;
+        const groundY = stageH * 0.68;
+        ctx.strokeStyle = '#ffd87a'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(stageW * 0.06, groundY); ctx.lineTo(stageW, groundY); ctx.stroke();
-        drawBlackHole(ctx, stageW * 0.08, groundY - 36, time);
+        ART.drawBlackHole(ctx, stageW * 0.09, groundY - 38, time, bhImg, bhLoaded, 0.2);
 
-        // ×3 Risk Zone visual shimmer band near black hole
-        const zoneW = stageW * 0.16;
-        const zg = ctx.createLinearGradient(stageW * 0.08, 0, stageW * 0.08 + zoneW, 0);
-        zg.addColorStop(0, 'rgba(255, 126, 182, 0.22)');
-        zg.addColorStop(1, 'rgba(255, 126, 182, 0)');
-        ctx.fillStyle = zg;
-        ctx.fillRect(stageW * 0.08, groundY - 92, zoneW, 92);
-        drawCallout(ctx, isEs ? 'ZONA ×3' : '×3 ZONE', stageW * 0.15, groundY - 82, '#ff7eb6');
-
-        // Looping showcase obstacles: books, volcano, quetzalcoatl
-        const speed = 132;
-        const kinds = ['books', 'volcano', 'quetzal'];
+        const speed = 115, kinds = ['books', 'quetzal', 'pyramid', 'duedate'];
         const dinoX = stageW * 0.40;
         let jumpH = 0;
-        let labeledObs = false;
         kinds.forEach((k, idx) => {
-          const ox = stageW + 60 - (((time * speed) + idx * 240) % (stageW + 220));
-          drawObstacleArt(ctx, k, ox, groundY, time);
-          if (!labeledObs && ox > stageW * 0.56 && ox < stageW * 0.88) {
-            labeledObs = true;
-            drawCallout(ctx, isEs ? '▲ SALTA' : '▲ JUMP', ox, groundY - 48, '#ff7eb6');
+          const ox = stageW + 60 - (((time * speed) + idx * 245) % (stageW + 250));
+          if (ox < stageW * 0.21) {
+            const u = Math.max(0, Math.min(1, (stageW * 0.21 - ox) / (stageW * 0.13)));
+            ART.drawObstacle(ctx, k, ox - u * 22, groundY - u * 34, time, { scale: 1 - u * 0.65, stretchX: 1 + u * 0.8, stretchY: 1 - u * 0.4, rot: -u * 3.5, alpha: 1 - u, lang });
+          } else {
+            ART.drawObstacle(ctx, k, ox, groundY, time, { lang, dangerBase: true });
           }
           const dist = Math.abs(ox - dinoX);
-          if (dist < 62) {
-            jumpH = Math.max(jumpH, Math.sin(((62 - dist) / 62) * Math.PI * 0.5) * 68);
-          }
+          if (dist < 65) jumpH = Math.max(jumpH, Math.sin(((65 - dist) / 65) * Math.PI * 0.5) * 72);
         });
-        // Floating glowing inkwell demo
-        const inkX = stageW + 40 - (((time * speed) + 120) % (stageW + 220));
-        drawInkwell(ctx, inkX, groundY - 64, time);
-        if (inkX > stageW * 0.25 && inkX < stageW * 0.88) {
-          drawCallout(ctx, isEs ? '✒ +35 IMPULSO' : '✒ +35 BOOST', inkX, groundY - 96, '#ffd87a');
+        ART.drawStar(ctx, dinoX + 86, groundY - 82, time, 0.95);
+        ART.drawAxolotl(ctx, dinoX - 52, groundY - 56, time, 0.85);
+        ART.drawDino(ctx, selectedDino, dinoX, groundY - jumpH, { scale: 1.12, legPhase: time * 12, hasShield: selectedDino === 'glosa', magnetOn: selectedDino === 'biblio' });
+      } else if (mode === 'shooter') {
+        const dx = stageW * (0.5 + Math.sin(time * 1.4) * 0.24), py = stageH * 0.68;
+        ART.drawObstacle(ctx, 'exam5',   stageW * 0.28, stageH * 0.38 + Math.sin(time * 2) * 8, time, { lang, hostile: true });
+        ART.drawObstacle(ctx, 'duedate', stageW * 0.52, stageH * 0.34 + Math.cos(time * 2.4) * 8, time, { lang, hostile: true, charging: true });
+        ART.drawObstacle(ctx, 'reporte', stageW * 0.74, stageH * 0.40 + Math.sin(time * 1.8) * 8, time, { lang, hostile: true });
+        ART.drawPinata(ctx, stageW * 0.64, stageH * 0.50, time, 0.9);
+        drawCallout(isEs ? '▲ ENEMIGOS ROJOS' : '▲ RED ENEMIES', stageW * 0.28, stageH * 0.24, '#fb7185');
+        for (let k = 0; k < 3; k++) {
+          const by = py - 24 - (((time * 260) + k * 62) % 165);
+          ctx.fillStyle = '#67e8f9'; ctx.fillRect(dx - 10, by, 3, 12); ctx.fillRect(dx + 7, by, 3, 12);
         }
-        drawDino(ctx, selectedDino, dinoX, groundY - jumpH, 1.15, false, time * 12, false, selectedDino === 'glosa');
+        ART.drawDinoShip(ctx, selectedDino, dx, py, time, { hasShield: selectedDino === 'glosa' });
       } else {
-        // Live Mode 02 Nebula Jump preview: bouncing dino across colorful book/gold platforms
-        const basePlatforms = [
-          { nx: 0.28, ny: 0.62, kind: 'book' },
-          { nx: 0.56, ny: 0.47, kind: 'pad' },
-          { nx: 0.36, ny: 0.33, kind: 'book' },
-          { nx: 0.68, ny: 0.26, kind: 'fragile' }
-        ];
-        // Glowing Top 10 horizontal line
-        const lineY = stageH * 0.22;
-        ctx.strokeStyle = 'rgba(255,216,122,0.55)';
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath(); ctx.moveTo(24, lineY); ctx.lineTo(stageW - 24, lineY); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = '#ffd87a'; ctx.font = '10px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'right';
-        ctx.fillText('✦ #1 TuMaestra_ · 1120', stageW - 26, lineY - 6);
-
-        basePlatforms.forEach(pl => {
-          const px = pl.nx * stageW;
-          const py = pl.ny * stageH;
-          ctx.fillStyle = pl.kind === 'pad' ? '#ffd87a' : (pl.kind === 'fragile' ? 'rgba(251,113,133,0.48)' : '#1f4d7a');
-          ctx.strokeStyle = pl.kind === 'pad' ? '#fffbeb' : (pl.kind === 'fragile' ? '#fda4af' : '#62e6f0');
-          ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.roundRect(px - 46, py - 6, 92, 12, 6); ctx.fill(); ctx.stroke();
-        });
-
-        drawCallout(ctx, isEs ? '★ REBOTE DORADO' : '★ GOLD BOOST', stageW * 0.56, stageH * 0.47 + 20, '#ffd87a');
-        drawCallout(ctx, isEs ? '✕ SE ROMPE' : '✕ CRACKED', stageW * 0.68, stageH * 0.26 - 18, '#fb7185');
-
-        drawInkwell(ctx, stageW * 0.36, stageH * 0.25, time);
-        const hopPhase = (time * 2.2) % 1;
-        const hopY = Math.sin(hopPhase * Math.PI) * 72;
-        const dx = stageW * (0.42 + Math.sin(time * 1.1) * 0.13);
-        const dy = stageH * 0.56 - hopY;
-        drawDino(ctx, selectedDino, dx, dy, 1.10, false, time * 10, false, selectedDino === 'glosa');
-        drawCallout(ctx, isEs ? '← MUEVE →' : '← MOVE →', dx, dy - 42, '#62e6f0');
+        // Live Mode 03 Mexican Curved Dirt Street Preview!
+        kt.s = (time * 165) % LAP_LEN;
+        kt.x = Math.sin(time * 0.9) * 0.35;
+        drawCurvedMexicoRoad(time);
+        const pH = projectKart(150, -0.45);
+        ART.drawKartRacer(ctx, pH.x, pH.y, pH.sc * 0.95, { kind: 'hana', img: hanaImg, imgLoaded: hanaLoaded, label: 'Hana', wheelPhase: time });
+        const pM = projectKart(125, 0.45);
+        ART.drawKartRacer(ctx, pM.x, pM.y, pM.sc * 0.95, { kind: 'matilda', img: matildaImg, imgLoaded: matildaLoaded, label: 'Matilda', wheelPhase: time });
+        const pB = projectKart(85, -0.25);
+        ART.drawObstacle(ctx, 'bache', pB.x, pB.y, time, { scale: pB.sc, lang });
+        const pP = projectKart(18, 0);
+        ART.drawKartRacer(ctx, stageW * 0.5, stageH * 0.72, 1.0, { kind: 'dino', dinoId: selectedDino, wheelPhase: time, drift: Math.sin(time * 1.4) > 0.3 ? 1 : 0, driftCharge: 1.1, turbo: true });
       }
     }
 
+    /* ---------------------------------------------------------------------
+       MAIN ANIMATION LOOP
+       --------------------------------------------------------------------- */
     function loop(now) {
       const dt = Math.min((now - (loop.last || now)) / 1000, 0.045);
       loop.last = now;
       const time = now * 0.001;
-      if (codexPulse > 0.25) codexPulse = Math.max(0.25, codexPulse - dt * 0.35);
+
+      if (invuln > 0) invuln = Math.max(0, invuln - dt);
+      if (tigerTimer > 0) tigerTimer = Math.max(0, tigerTimer - dt);
+      if (loteriaTimer > 0) loteriaTimer = Math.max(0, loteriaTimer - dt);
+      if (baleroTimer > 0) baleroTimer = Math.max(0, baleroTimer - dt);
+      if (tripleTimer > 0) tripleTimer = Math.max(0, tripleTimer - dt);
+      if (turboTimer > 0) turboTimer = Math.max(0, turboTimer - dt);
+      if (axolotlTimer > 0) axolotlTimer = Math.max(0, axolotlTimer - dt);
+      if (bhPulse > 0) bhPulse = Math.max(0, bhPulse - dt * 1.6);
+
+      // Animate Mario-Kart Item Box roulette!
+      if (rouletteTimer > 0) {
+        rouletteTimer = Math.max(0, rouletteTimer - dt);
+        const keys = Object.keys(MEX_ITEMS);
+        rouletteShow = keys[Math.floor(time * 18) % keys.length];
+        drawItemBox();
+      }
 
       if (phase === 'playing') {
-        if (mode === 'horizon') updateHorizon(dt); else updateNebula(dt);
+        if (mode === 'horizon') updateHorizon(dt);
+        else if (mode === 'shooter') updateShooter(dt);
+        else updateKart(dt);
+
+        if (score >= 99999) {
+          score = 99999;
+          if (!honorShown) { honorShown = true; addToast(GCOPY[lang].honorToast, stageW * 0.5, stageH * 0.35, '#ffd87a'); ArcadeSound.sfx('overtake'); }
+        }
+        if (mode === 'horizon') {
+          const nextTheme = Math.floor(score / 380) % ART.SKY_THEMES.length;
+          if (nextTheme !== themeIdx) {
+            themeIdx = nextTheme;
+            const thObj = ART.SKY_THEMES[themeIdx];
+            hudWorld.textContent = lang === 'es' ? thObj.nameEs : thObj.nameEn;
+            addToast(`✦ ${hudWorld.textContent}`, stageW * 0.5, stageH * 0.28, '#ffd87a');
+          }
+        }
         hudScore.textContent = String(Math.floor(score)).padStart(4, '0');
-        hudCombo.classList.toggle('is-hidden', combo <= 1);
-        hudCombo.textContent = `×${combo}`;
+        hudFever.classList.toggle('is-hidden', tigerTimer <= 0);
+        hudAxolotl.classList.toggle('is-hidden', axolotlTimer <= 0);
+        hudCombo.classList.toggle('is-hidden', combo <= 1 && loteriaTimer <= 0);
+        hudCombo.textContent = loteriaTimer > 0 ? `×${combo * 2} 🃏` : `×${combo}`;
+        updateNextRivalHud();
+      } else if (phase === 'sucking') {
+        suckAnim += dt / 0.65;
+        if (suckAnim >= 1) showGameOver();
       }
 
-      // Rich colorful cosmic arena sky (matching world palette + nebula glows)
-      const wc = WORLD_COLORS[worldIdx];
-      const grad = ctx.createLinearGradient(0, 0, 0, stageH);
-      grad.addColorStop(0, wc.top);
-      grad.addColorStop(0.55, wc.mid);
-      grad.addColorStop(1, wc.bot);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, stageW, stageH);
+      // Draw Mode-Specific Dedicated World Backdrop!
+      if (mode === 'horizon') {
+        const th = ART.drawHorizonBackdrop(ctx, stageW, stageH, themeIdx, time, hz.dist);
+        if (phase === 'idle') {
+          drawLivePreview(time);
+        } else {
+          const groundY = stageH * 0.78, bhX = stageW * 0.08, bhY = groundY - 40;
+          ctx.strokeStyle = th.line; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(stageW * 0.05, groundY); ctx.lineTo(stageW, groundY); ctx.stroke();
+          ART.drawBlackHole(ctx, bhX, bhY, time, bhImg, bhLoaded, bhPulse);
 
-      const nA = ctx.createRadialGradient(stageW * 0.24, stageH * 0.28, 10, stageW * 0.24, stageH * 0.28, stageW * 0.42);
-      nA.addColorStop(0, wc.nebA); nA.addColorStop(1, 'transparent');
-      ctx.fillStyle = nA; ctx.fillRect(0, 0, stageW, stageH);
+          for (const s of hz.sucked) {
+            const u = s.t, sx = s.x + (bhX - s.x) * (u * u), sy = s.y + (bhY - s.y) * u - Math.sin(u * Math.PI) * 26;
+            if (s.isStar) ART.drawStar(ctx, sx, sy, time, Math.max(0.2, 1 - u * 0.75), 1 - u);
+            else ART.drawObstacle(ctx, s.kind, sx, sy, time, { scale: Math.max(0.18, 1 - u * 0.72), stretchX: 1 + u * 0.85, stretchY: Math.max(0.35, 1 - u * 0.55), rot: -u * 5.2, alpha: 1 - u, lang });
+          }
+          for (const g of hz.gates) {
+            ctx.strokeStyle = 'rgba(255,216,122,0.72)'; ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(g.x, groundY); ctx.lineTo(g.x, groundY - 118); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = '#ffd87a'; ctx.font = '600 10px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`♛ #${g.rank} ${g.name} · ${g.score}`, g.x, groundY - 126);
+          }
+          for (const it of hz.items) {
+            if (it.pinata) ART.drawPinata(ctx, it.x, groundY - it.yOff, time, 0.95);
+            else ART.drawStar(ctx, it.x, groundY - it.yOff, time, 0.95);
+          }
+          for (const o of hz.obs) ART.drawObstacle(ctx, o.kind, o.x, o.flying ? groundY - 26 : groundY, time, { lang, dangerBase: !o.flying });
 
-      const nB = ctx.createRadialGradient(stageW * 0.80, stageH * 0.35, 10, stageW * 0.80, stageH * 0.35, stageW * 0.38);
-      nB.addColorStop(0, wc.nebB); nB.addColorStop(1, 'transparent');
-      ctx.fillStyle = nB; ctx.fillRect(0, 0, stageW, stageH);
-
-      // Twinkling stars inside arena
-      for (const st of arenaStars) {
-        const tw = 0.35 + 0.65 * Math.sin(time * 2.1 + st.p);
-        ctx.globalAlpha = tw * 0.85;
-        ctx.fillStyle = st.c;
-        ctx.beginPath(); ctx.arc(st.nx * stageW, st.ny * stageH, st.r, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      drawCodexBackdrop(time);
-
-      if (phase === 'idle') {
-        drawLivePreview(time);
-      } else if (mode === 'horizon') {
-        const groundY = stageH * 0.78;
-        ctx.strokeStyle = wc.line; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(stageW * 0.05, groundY); ctx.lineTo(stageW, groundY); ctx.stroke();
-        drawBlackHole(ctx, stageW * 0.06, groundY - 40, time);
-
-        for (const g of horizon.gates) {
-          ctx.strokeStyle = 'rgba(255,216,122,0.68)'; ctx.setLineDash([4, 4]);
-          ctx.beginPath(); ctx.moveTo(g.x, groundY); ctx.lineTo(g.x, groundY - 120); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = '#ffd87a'; ctx.font = '10px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(`✦ #${g.rank} ${g.name} · ${g.score}`, g.x, groundY - 128);
-        }
-        for (const it of horizon.items) {
-          if (it.inkwell) drawInkwell(ctx, it.x, groundY - it.yOff, time);
-          else drawStarVoluta(ctx, it.x, groundY - it.yOff, time);
-        }
-        for (const o of horizon.obs) drawObstacleArt(ctx, o.kind, o.x, o.flying ? groundY - 24 : groundY, time);
-
-        if (cameo) {
-          const img = cameo.isMatilda ? matildaImg : hanaImg;
-          const ok = cameo.isMatilda ? matildaLoaded : hanaLoaded;
-          if (ok) {
-            ctx.drawImage(img, cameo.x - 28, cameo.y - 24, 56, 44);
-          } else {
-            ctx.save(); ctx.translate(cameo.x, cameo.y);
-            ctx.fillStyle = '#ffd87a'; ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(`🐾 ${cameo.who}`, 0, 0);
+          if (axolotlTimer > 0) ART.drawAxolotl(ctx, hz.x - 44, groundY - hz.y - 44, time, 0.88);
+          if (phase === 'sucking') {
+            const u = Math.min(1, suckAnim);
+            const dx = hz.x + (bhX - hz.x) * (u * u), dy = (groundY - hz.y) + (bhY - (groundY - hz.y)) * u;
+            ctx.save(); ctx.translate(dx, dy); ctx.rotate(-u * 6.5); ctx.scale(1 - u * 0.78, 1 - u * 0.78);
+            ART.drawDino(ctx, selectedDino, 0, 0, { scale: 1.12, alpha: 1 - u });
             ctx.restore();
+          } else {
+            const gliding = selectedDino === 'ptero' && jumpHeld && hz.vy < 0 && hz.y > 14;
+            ART.drawDino(ctx, selectedDino, hz.x, groundY - hz.y, {
+              scale: 1.14, duck: duckHeld && hz.y < 6, legPhase: hz.dist * 0.085,
+              blink: invuln > 0 && Math.floor(time * 16) % 2 === 0,
+              hasShield: shield, tigerAura: tigerTimer > 0, gliding, magnetOn: selectedDino === 'biblio', combo
+            });
           }
         }
-        drawDino(ctx, selectedDino, horizon.x, groundY - horizon.y, 1.12, duckHeld && horizon.y < 6, horizon.dist * 0.085, invuln > 0 && Math.floor(time * 16) % 2 === 0, shield);
-      } else {
-        // Horizontal Top 10 altitude lines in Nebula Jump
-        (scoresByMode.nebula || []).slice(0, 5).forEach((r, idx) => {
-          const ry = r.score / 0.35;
-          const sy = stageH - (ry - nebula.camY);
-          if (sy > 24 && sy < stageH - 24) {
-            ctx.strokeStyle = 'rgba(255,216,122,0.5)'; ctx.setLineDash([5, 5]);
-            ctx.beginPath(); ctx.moveTo(16, sy); ctx.lineTo(stageW - 16, sy); ctx.stroke(); ctx.setLineDash([]);
-            ctx.fillStyle = '#ffd87a'; ctx.font = '10px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'right';
-            ctx.fillText(`✦ #${idx + 1} ${r.name} · ${r.score}`, stageW - 20, sy - 5);
+      } else if (mode === 'shooter') {
+        ART.drawSpaceBackdrop(ctx, stageW, stageH, time);
+        if (phase === 'idle') {
+          drawLivePreview(time);
+        } else {
+          const py = stageH * 0.87;
+          for (const pk of sh.pickups) {
+            if (pk.pinata) ART.drawPinata(ctx, pk.x, pk.y, time, 0.95);
+            else ART.drawStar(ctx, pk.x, pk.y, time, 0.9);
           }
-        });
+          for (const en of sh.enemies) {
+            ART.drawObstacle(ctx, en.kind, en.x, en.y, time, { lang, hostile: true, charging: en.shootCd < 0.55 });
+          }
 
-        for (const pl of nebula.plats) {
-          if (pl.broken) continue;
-          const sy = stageH - (pl.y - nebula.camY);
-          if (sy < -30 || sy > stageH + 30) continue;
-          ctx.fillStyle = pl.kind === 'pad' ? '#ffd87a' : (pl.kind === 'fragile' ? 'rgba(251,113,133,0.48)' : '#1f4d7a');
-          ctx.strokeStyle = pl.kind === 'pad' ? '#fffbeb' : (pl.kind === 'fragile' ? '#fda4af' : '#62e6f0');
-          ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.roundRect(pl.x - pl.w * 0.5, sy - 6, pl.w, 12, 6); ctx.fill(); ctx.stroke();
+          // Boss! (Clean uncropped TuMaestra cutout with golden halo — zero awkward circle crop!)
+          if (sh.boss) {
+            const b = sh.boss;
+            ctx.save();
+            if (b.which === 0) {
+              ART.drawObstacle(ctx, 'exam5', b.x, b.y + 26, time, { scale: 1.75, lang, hostile: true, charging: b.fireCd < 0.45 });
+            } else if (b.which === 1 && maestraLoaded) {
+              const gh = ctx.createRadialGradient(b.x, b.y + 4, 12, b.x, b.y + 4, 58);
+              gh.addColorStop(0, 'rgba(255, 216, 122, 0.42)'); gh.addColorStop(1, 'rgba(255, 216, 122, 0)');
+              ctx.fillStyle = gh; ctx.beginPath(); ctx.arc(b.x, b.y + 4, 58, 0, Math.PI * 2); ctx.fill();
+              const aspect = maestraImg.naturalWidth / Math.max(1, maestraImg.naturalHeight);
+              const bh = 96, bw = bh * aspect;
+              ctx.drawImage(maestraImg, b.x - bw * 0.5, b.y - bh * 0.46, bw, bh);
+            } else if (b.which === 2 && hanaRoomLoaded && matildaLoaded) {
+              ctx.drawImage(hanaRoomImg, b.x - 58, b.y - 24, 54, 48);
+              ctx.drawImage(matildaImg,  b.x + 4,  b.y - 24, 56, 46);
+            } else {
+              ART.drawObstacle(ctx, 'expulsion', b.x, b.y + 18, time, { scale: 1.6, lang, hostile: true });
+            }
+            ctx.restore();
+            const bw = 148;
+            ctx.fillStyle = 'rgba(4,10,24,0.88)'; ctx.fillRect(b.x - bw * 0.5, b.y - 54, bw, 10);
+            ctx.fillStyle = b.which === 2 ? '#f472b6' : '#fb7185';
+            ctx.fillRect(b.x - bw * 0.5 + 1, b.y - 53, Math.max(0, (bw - 2) * (b.hp / b.maxHp)), 8);
+            drawCallout(`${b.name} · "${b.quote}"`, b.x, b.y - 66, '#ffd87a');
+          }
+
+          // Player Spaceship Bolts
+          for (const bl of sh.bullets) {
+            if (bl.kind === 'huarache') ART.drawMexItem(ctx, 'huarache', bl.x, bl.y, 1.15, bl.rot);
+            else if (bl.kind === 'axo') {
+              ctx.fillStyle = '#f472b6'; ctx.shadowColor = '#f472b6'; ctx.shadowBlur = 10;
+              ctx.beginPath(); ctx.arc(bl.x, bl.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+            } else {
+              ctx.fillStyle = '#67e8f9'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 8;
+              ctx.beginPath(); ctx.roundRect(bl.x - 2, bl.y - 8, 4, 15, 2); ctx.fill(); ctx.shadowBlur = 0;
+            }
+          }
+
+          // Hostile Enemy Projectiles (Clearly bright RED/LIME hazardous projectiles!)
+          for (const eb of sh.eBullets) {
+            if (eb.kind === 'megaball') {
+              // Giant bouncing/exploding tennis ball from Hana & Matilda!
+              ctx.save(); ctx.translate(eb.x, eb.y);
+              ctx.shadowColor = '#a3e635'; ctx.shadowBlur = 14;
+              ctx.fillStyle = '#bef264'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.arc(0, 0, 16 + Math.sin(time * 28) * 3, 0, Math.PI * 2); ctx.stroke();
+              ctx.restore();
+            } else if (eb.kind === 'books' || eb.kind === 'exam5') {
+              ART.drawObstacle(ctx, eb.kind, eb.x, eb.y + 14, time, { scale: 0.62, lang, hostile: true });
+            } else {
+              ctx.save();
+              ctx.shadowColor = '#ff2a55'; ctx.shadowBlur = 12;
+              ctx.fillStyle = '#ff2a55'; ctx.beginPath(); ctx.arc(eb.x, eb.y, 6.5, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(eb.x, eb.y, 2.8, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          if (baleroTimer > 0) {
+            const bx = sh.x + Math.cos(now * 0.008) * 48, by = py - 12 + Math.sin(now * 0.008) * 34;
+            ART.drawMexItem(ctx, 'balero', bx, by, 0.9, now * 0.01);
+          }
+          if (axolotlTimer > 0) ART.drawAxolotl(ctx, sh.x + 48, py - 10, time, 0.85);
+
+          ART.drawDinoShip(ctx, selectedDino, sh.x, py, time, {
+            blink: invuln > 0 && Math.floor(time * 16) % 2 === 0,
+            hasShield: shield, tigerAura: tigerTimer > 0, tilt: sh.vx * 0.00055
+          });
         }
-        for (const it of nebula.items) {
-          const sy = stageH - (it.y - nebula.camY);
-          if (it.inkwell) drawInkwell(ctx, it.x, sy, time);
-          else drawStarVoluta(ctx, it.x, sy, time);
+      } else {
+        // MODE 03: COPA TUMAESTRA (CURVED MEXICAN DIRT/BARRIO CIRCUIT!)
+        if (phase === 'idle') {
+          drawLivePreview(time);
+        } else {
+          drawCurvedMexicoRoad(time);
+
+          // Depth-sort all track entities ahead of player (far -> near)
+          const drawables = [];
+          kt.puddles.forEach(pd => {
+            const rel = pd.s - kt.s;
+            if (rel > 6 && rel < 360) drawables.push({ rel, fn: () => {
+              const p = projectKart(rel, pd.x);
+              ctx.fillStyle = 'rgba(34, 197, 94, 0.82)';
+              ctx.beginPath(); ctx.ellipse(p.x, p.y, 28 * p.sc, 9 * p.sc, 0, 0, Math.PI * 2); ctx.fill();
+            }});
+          });
+          kt.obs.forEach(o => {
+            const rel = o.s - kt.s;
+            if (rel > 8 && rel < 365) drawables.push({ rel, fn: () => {
+              const p = projectKart(rel, o.x);
+              ART.drawObstacle(ctx, o.kind, p.x, p.y, time, { scale: p.sc * 0.95, lang });
+            }});
+          });
+          kt.pickups.forEach(pk => {
+            if (pk.taken) return;
+            const rel = pk.s - kt.s;
+            if (rel > 8 && rel < 365) drawables.push({ rel, fn: () => {
+              const p = projectKart(rel, pk.x);
+              if (pk.pinata) ART.drawPinata(ctx, p.x, p.y - 20 * p.sc, time, p.sc * 0.95);
+              else ART.drawStar(ctx, p.x, p.y - 16 * p.sc, time, p.sc * 0.9);
+            }});
+          });
+          kt.rivals.forEach(rv => {
+            const rel = rv.s - kt.s;
+            if (rel > 10 && rel < 370) drawables.push({ rel, fn: () => {
+              const p = projectKart(rel, rv.x);
+              ART.drawKartRacer(ctx, p.x, p.y, p.sc * 0.96, {
+                kind: rv.kind, dinoId: rv.dino, ghost: rv.ghost,
+                img: rv.kind === 'hana' ? hanaImg : matildaImg,
+                imgLoaded: rv.kind === 'hana' ? hanaLoaded : matildaLoaded,
+                label: rv.label, spin: rv.spin, wheelPhase: rv.s * 0.03
+              });
+            }});
+          });
+          kt.huaraches.forEach(hu => {
+            const rel = hu.s - kt.s;
+            if (rel > 8 && rel < 365) drawables.push({ rel, fn: () => {
+              const p = projectKart(rel, hu.x);
+              ART.drawMexItem(ctx, 'huarache', p.x, p.y - 14 * p.sc, p.sc * 1.1, hu.rot);
+            }});
+          });
+          drawables.sort((a, b) => b.rel - a.rel);
+          drawables.forEach(d => d.fn());
+
+          // Player Dino Kart at bottom center!
+          if (axolotlTimer > 0) ART.drawAxolotl(ctx, stageW * 0.5 + 54, stageH * 0.78, time, 0.88);
+          ART.drawKartRacer(ctx, stageW * 0.5, stageH * 0.84, 1.06, {
+            kind: 'dino', dinoId: selectedDino,
+            spin: kt.spin, turbo: turboTimer > 0, tigerAura: tigerTimer > 0,
+            hasShield: shield, wheelPhase: kt.s * 0.04,
+            steer: kt.steer, drift: kt.driftDir, driftCharge: kt.driftCharge
+          });
+
+          // Mario Kart 64 HUD overlay (Big Rank, TIME, Progress Bar, LAP 1/3, KM/H!)
+          drawMarioKartHud();
         }
-        drawDino(ctx, selectedDino, nebula.x, stageH - (nebula.y - nebula.camY), 1.06, false, time * 12, false, shield);
       }
 
+      // Shared Particles & Toasts
       for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt * 1.4;
+        const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt * 1.45;
         if (pt.life <= 0) { particles.splice(i, 1); continue; }
-        ctx.globalAlpha = pt.life; ctx.fillStyle = pt.c; ctx.beginPath(); ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = pt.life; ctx.fillStyle = pt.c; ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
 
       for (let i = toasts.length - 1; i >= 0; i--) {
-        const ts = toasts[i]; ts.y += ts.vy * dt; ts.life -= dt * 0.9;
+        const ts = toasts[i]; ts.y += ts.vy * dt; ts.life -= dt * 0.85;
         if (ts.life <= 0) { toasts.splice(i, 1); continue; }
-        ctx.globalAlpha = ts.life; ctx.fillStyle = ts.col; ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+        ctx.globalAlpha = Math.min(1, ts.life);
+        ctx.fillStyle = ts.col; ctx.font = '800 14px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0,0,0,0.92)'; ctx.shadowBlur = 6;
         ctx.fillText(ts.txt, ts.x, ts.y);
+        ctx.shadowBlur = 0;
       }
       ctx.globalAlpha = 1;
 
@@ -1451,14 +2125,10 @@
 
     applyLang(lang);
     resetIdle();
-    fetchLB('horizon');
-    fetchLB('nebula');
+    MODES.forEach(m => fetchLB(m));
     requestAnimationFrame(loop);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootGame, { once: true });
-  } else {
-    bootGame();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootArcade, { once: true });
+  else bootArcade();
 })();

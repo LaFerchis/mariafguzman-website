@@ -310,4 +310,17 @@
     revTargets.forEach(el => revIO.observe(el));
   }
 
+
+  /* v59 Glow "The Archive / El Archivo" like Arcángel Roman numerals on scroll */
+  const archiveHeaderEl = document.querySelector('.archive-header');
+  if (archiveHeaderEl) {
+    const syncArchiveGlow = () => {
+      const r = archiveHeaderEl.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      archiveHeaderEl.classList.toggle('is-archive-lit', r.top <= vh * 0.82);
+    };
+    window.addEventListener('scroll', syncArchiveGlow, { passive: true });
+    syncArchiveGlow();
+  }
+
 })();

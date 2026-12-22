@@ -2360,18 +2360,25 @@
   /* Smooth dimming helper: lowers opacity/glow when sky items pass behind titles or subtitles */
   const TEXT_ZONE_SELECTOR = '.hero-title, .hero-subtitle, .hero-tagline, .hero-cta, #bridge-statement, .realm-title, .realm-subtitle, .realm-cta-wrap, .realm-meta, .res-eyebrow, .res-title, .res-subtitle, .res-subnav, .sec-heading, .sec-subheading, .about-prose, .interests-list, .interests-list li, .cv-year, .cv-entry, .cv-note, .pub-list li, .contact-form, .direct-emails, .site-footer, .lit-wing-eyebrow, .lit-author-title, .lit-identity, .lit-lead, .lit-kicker, .book-title, .book-meta, .book-synopsis, .book-availability, .lit-section-intro, .saga-step, .lit-work-block, .lit-excerpt, .ian-spotlight, .dig-title, .dig-tagline, .dig-lead, .dig-manifesto, .dig-subnav, .dig-media-card, .dig-scene-slide, .dig-char-card, .dig-obsession-card, .dig-project-card, .dig-experiment-card, .dig-research-note, .dig-hero-cutout, .dig-comm-cutout, .dig-vtuber-figure, .dig-obs-row, .dig-project-row, .dig-reel-card, .dig-credits';
   let textZones = [];
+  let cachedZoneEls = null;
+  let lastZoneRefresh = -999;
 
-  function refreshTextZones() {
-    const els = document.querySelectorAll(TEXT_ZONE_SELECTOR);
+  function refreshTextZones(force = false) {
+    const nowMs = performance.now();
+    if (!force && nowMs - lastZoneRefresh < 160) return;
+    lastZoneRefresh = nowMs;
+    if (!cachedZoneEls) cachedZoneEls = Array.from(document.querySelectorAll(TEXT_ZONE_SELECTOR));
     const out = [];
-    for (let i = 0; i < els.length; i++) {
-      const r = els[i].getBoundingClientRect();
+    for (let i = 0; i < cachedZoneEls.length; i++) {
+      const r = cachedZoneEls[i].getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
       if (r.bottom < -40 || r.top > ch + 40) continue;
       out.push(r);
     }
     textZones = out;
   }
+  window.addEventListener('scroll', () => { lastZoneRefresh = -999; }, { passive: true });
+  window.addEventListener('resize', () => { cachedZoneEls = null; lastZoneRefresh = -999; }, { passive: true });
 
   function textDimFactor(x, y, pad = 22, minFactor = 0.22) {
     let f = 1.0;
@@ -2908,13 +2915,13 @@
         (STATE.activeRealm === 'literary' && (e.type === 'feather' || e.type === 'section')) ||
         (STATE.activeRealm === 'digital' && (e.type === 'gamepad' || e.type === 'gba'));
   
-      let eDim = isFocusedTypewriter ? 0.92 : textDimFactor(e.x, e.y, isMobileFrame ? 44 : 38, isMobileFrame ? 0.05 : 0.08);
+      let eDim = isFocusedTypewriter ? 0.96 : textDimFactor(e.x, e.y, isMobileFrame ? 44 : 38, isMobileFrame ? 0.05 : 0.08);
       if (isFocusedTypewriter && isMobileFrame) {
         const activeInp = document.activeElement;
         if (activeInp && (activeInp.tagName === 'INPUT' || activeInp.tagName === 'TEXTAREA')) {
           const ar = activeInp.getBoundingClientRect();
-          if (e.x >= ar.left - 18 && e.x <= ar.right + 18 && e.y >= ar.top - 12 && e.y <= ar.bottom + 12) {
-            eDim = 0.24;
+          if (e.x >= ar.left + 8 && e.x <= ar.right - 8 && e.y >= ar.top + 6 && e.y <= ar.bottom - 6) {
+            eDim = 0.34;
           }
         }
       }
@@ -3620,17 +3627,28 @@
       }
     },
     boostTypewriter(targetEl) {
-      typewriterBoost = Math.min(2.4, typewriterBoost + 0.95);
-      typewriterFocus.active = 2.6;
+      typewriterBoost = Math.min(2.6, typewriterBoost + 1.05);
+      typewriterFocus.active = 4.2;
       if (targetEl && targetEl.getBoundingClientRect) {
-        const r = targetEl.getBoundingClientRect();
         const isMob = cw <= 720;
-        typewriterFocus.tx = isMob
-          ? Math.min(cw - 36, r.right - 16)
-          : Math.min(cw - 64, r.right + 58);
-        typewriterFocus.ty = isMob
-          ? Math.max(74, Math.min(ch - 230, r.top - 42))
-          : Math.max(96, Math.min(ch - 110, r.top + 26));
+        const emailEl = document.getElementById('contact-email');
+        const msgEl = document.getElementById('contact-message');
+        const r = targetEl.getBoundingClientRect();
+        if (isMob && emailEl && msgEl) {
+          // Sit cleanly in the open empty gap between TU CORREO and MENSAJE!
+          const er = emailEl.getBoundingClientRect();
+          const mr = msgEl.getBoundingClientRect();
+          const gapY = (er.bottom + mr.top) * 0.5 - 6;
+          typewriterFocus.tx = Math.min(cw - 44, r.right - 22);
+          typewriterFocus.ty = Math.max(78, Math.min(ch - 180, gapY));
+        } else {
+          typewriterFocus.tx = isMob
+            ? Math.min(cw - 44, r.right - 22)
+            : Math.min(cw - 68, r.right + 62);
+          typewriterFocus.ty = isMob
+            ? Math.max(78, Math.min(ch - 200, r.top - 34))
+            : Math.max(96, Math.min(ch - 110, r.top + 26));
+        }
         typewriterFocus.hasTarget = true;
       }
     },
