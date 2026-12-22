@@ -1,10 +1,11 @@
 // =========================================================================
 // VERCEL SERVERLESS API — Permanent Global Top 10 Leaderboard (Upstash Redis)
+// Academic Rex Arcade v66 — 6 Modes: horizon, shooter, orbital, pinata, exam, obsidian
 // Works automatically when Upstash Redis (or Vercel KV) is connected in Vercel
 // Storage. Gracefully reports unconfigured if run before connecting Redis.
 // =========================================================================
 
-const VALID_MODES = new Set(['horizon', 'shooter', 'kart', 'nebula', 'orbital']);
+const VALID_MODES = new Set(['horizon', 'shooter', 'orbital', 'pinata', 'exam', 'obsidian']);
 const VALID_DINOS = new Set(['rex', 'ptero', 'biblio', 'glosa', 'narraptor']);
 const MAX_SCORE = 99999;
 
@@ -93,6 +94,9 @@ module.exports = async function handler(req, res) {
       const dino = VALID_DINOS.has(body.dino) ? body.dino : 'rex';
       const world = Math.min(3, Math.max(1, Math.floor(Number(body.world) || 1)));
       const durationMs = Math.floor(Number(body.durationMs) || 0);
+      const timeSec = Number.isFinite(Number(body.timeSec)) && Number(body.timeSec) > 0
+        ? Math.round(Number(body.timeSec) * 10) / 10
+        : null;
 
       if (!name) {
         return res.status(400).json({ ok: false, error: 'invalid_name' });
@@ -100,8 +104,11 @@ module.exports = async function handler(req, res) {
       if (!Number.isFinite(score) || score < 1 || score > MAX_SCORE) {
         return res.status(400).json({ ok: false, error: 'invalid_score' });
       }
-      // Basic anti-cheat sanity check: impossible score per second
-      if (durationMs > 0 && score > Math.max(280, (durationMs / 1000) * 210)) {
+      if (postMode === 'pinata') {
+        if (score > 12000) {
+          return res.status(400).json({ ok: false, error: 'score_rate_invalid' });
+        }
+      } else if (durationMs > 0 && score > Math.max(450, (durationMs / 1000) * 280)) {
         return res.status(400).json({ ok: false, error: 'score_rate_invalid' });
       }
 
@@ -117,6 +124,7 @@ module.exports = async function handler(req, res) {
         world,
         ts: Date.now()
       };
+      if (timeSec !== null) entry.timeSec = timeSec;
 
       list.push(entry);
       list.sort((a, b) => (b.score - a.score) || (a.ts - b.ts));

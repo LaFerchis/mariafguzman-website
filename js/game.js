@@ -1,16 +1,12 @@
 /* =========================================================================
-   ACADEMIC REX ARCADE — 3-Mode Pro Engine (v62)
-   - Dedicated 3-track .m4a music with smooth crossfade + 3-state audio
-   - Mode 01: Event Horizon Escape (Slower fair start, real collision loss,
-     clear red danger bases vs high gold star arcs, black hole spiral vortex)
-   - Mode 02: Save the Semester! (Outer Space backdrop, Dino Spaceships,
-     always-visible HUD hearts, progressive difficulty, REPORTE enemy,
-     hostile red attack glow, clean cutout TuMaestra boss, Hana & Matilda
-     exploding tennis-ball rings, Ajolote ally & Agüita de Coco!)
-   - Mode 03: Copa TuMaestra (Pro Mario-Kart-64-style 3-Lap Curved Race on a
-     Mexican dirt/barrio street with Baches, Topes, Steer, Accelerate, Brake,
-     Drift + Mini-Turbo sparks, Top-Left Item Box w/ drawn icons, Big 1st-6th
-     Rank, TIME, LAP 1/3, and 5 real racers: Hana, Matilda & Top 10 Ghosts!)
+   ACADEMIC REX ARCADE — 6-Mode Orizaba & Cosmic Pro Engine (v66)
+   - 6 Dedicated Soundtracks with smooth crossfade + 3-state audio
+   - Mode 01: Event Horizon Escape (Runner · Black Hole)
+   - Mode 02: Save the Semester! (Space Shooter · Dino Spaceships · Bosses)
+   - Mode 03: Corredor Orbital (360° Black Hole · Super Cosmic · Orizaba Vectors)
+   - Mode 04: Rompe la Piñata (Orizaba Plaza · 3 Layers · Estirón · Fastest Time)
+   - Mode 05: Examen Relámpago (Ajolote Profe · Arrow-by-Arrow Memory · 3 Hearts)
+   - Mode 06: Escudo de Obsidiana (Dino vs. Meteors · Pico de Orizaba · Parry)
    ========================================================================= */
 (() => {
   'use strict';
@@ -23,36 +19,54 @@
     if (!ART) return;
 
     const DINO_IDS = ART.DINO_IDS;
-    const MODES = ['horizon', 'shooter', 'kart'];
+    const MODES = ['horizon', 'shooter', 'orbital', 'pinata', 'exam', 'obsidian'];
     const DIFF_MULT = { easy: 1.0, medium: 1.25, hard: 1.55 };
 
-    // Authentic Mexican Items (ZERO beer — replaced with Agüita de Coco en bolsita + Ajolote Cósmico!)
+    // Authentic Mexican & Orizaba Items!
     const MEX_ITEMS = {
-      cobija:    { es: 'Cobija Tigre',    en: 'Tiger Blanket',   hintEs: 'Invencible',      hintEn: 'Invincible',   col: '#fb923c' },
-      elote:     { es: 'Elote',           en: 'Street Elote',    hintEs: 'Turbo / ×3',      hintEn: 'Boost / ×3',   col: '#facc15' },
-      huarache:  { es: 'Huarache',        en: 'Huarache',        hintEs: 'Lanza al frente', hintEn: 'Throw ahead',  col: '#f59e0b' },
-      molcajete: { es: 'Molcajete',       en: 'Molcajete',       hintEs: 'Salsa atrás',     hintEn: 'Salsa behind', col: '#4ade80' },
-      sanjuan:   { es: 'Huevos S.Juana',  en: 'San Juana Eggs',  hintEs: 'Escudo',          hintEn: 'Shield',       col: '#fef3c7' },
-      bolsa:     { es: 'Bolsa Mandado',   en: 'Market Bag',      hintEs: 'Bono +80',        hintEn: 'Bonus +80',    col: '#fb7185' },
-      balero:    { es: 'Balero',          en: 'Wooden Balero',   hintEs: 'Órbita escudo',   hintEn: 'Orbit shield', col: '#38bdf8' },
-      tortillas: { es: 'Tortillas',       en: 'Tortillas',       hintEs: '+Vida / Impulso', hintEn: '+Life / Boost', col: '#fde68a' },
-      loteria:   { es: 'Lotería',         en: 'Lotería Card',    hintEs: 'Puntos ×2',       hintEn: 'Double PTS',   col: '#c084fc' },
-      coco:      { es: 'Agua de Coco',    en: 'Coconut Water',   hintEs: '+Vida y Turbo',   hintEn: '+Life & Boost', col: '#38bdf8' },
-      ajolote:   { es: 'Ajolote',         en: 'Axolotl Ally',    hintEs: 'Aliado cósmico',  hintEn: 'Cosmic ally',  col: '#f472b6' }
+      pambazo:        { es: 'Pambazo Orizaba', en: 'Orizaba Pambazo', hintEs: '+Vida / Impulso', hintEn: '+Life / Boost', col: '#fde68a' },
+      gordita:        { es: 'Gordita Orizaba', en: 'Orizaba Gordita', hintEs: 'Escudo +50',      hintEn: 'Shield +50',    col: '#fb923c' },
+      garnacha:       { es: 'Garnacha',        en: 'Orizaba Garnacha',hintEs: 'Turbo +65',       hintEn: 'Boost +65',     col: '#f43f5e' },
+      chileatole:     { es: 'Chileatole Verde',en: 'Green Chileatole',hintEs: 'Escudo / Turbo',  hintEn: 'Shield / Boost',col: '#84cc16' },
+      jinicuil:       { es: 'Jinicuil',        en: 'Sweet Jinicuil',  hintEs: 'Bono +75',        hintEn: 'Bonus +75',     col: '#a3e635' },
+      coctel:         { es: 'Cóctel Camarón',  en: 'Shrimp Cocktail', hintEs: '+Vida y +70',     hintEn: '+Life & +70',   col: '#fb7185' },
+      cobija:         { es: 'Cobija Tigre',    en: 'Tiger Blanket',   hintEs: 'Invencible',      hintEn: 'Invincible',    col: '#fb923c' },
+      elote:          { es: 'Elote',           en: 'Street Elote',    hintEs: 'Turbo / ×3',      hintEn: 'Boost / ×3',    col: '#facc15' },
+      huarache:       { es: 'Huarache',        en: 'Huarache',        hintEs: 'Lanza al frente', hintEn: 'Throw ahead',   col: '#f59e0b' },
+      sanjuan:        { es: 'Huevos S.Juana',  en: 'San Juana Eggs',  hintEs: 'Escudo',          hintEn: 'Shield',        col: '#fef3c7' },
+      bolsa:          { es: 'Bolsa Mandado',   en: 'Market Bag',      hintEs: 'Bono +80',        hintEn: 'Bonus +80',     col: '#fb7185' },
+      balero:         { es: 'Balero',          en: 'Wooden Balero',   hintEs: 'Órbita escudo',   hintEn: 'Orbit shield',  col: '#38bdf8' },
+      tortillas:      { es: 'Tortillas',       en: 'Tortillas',       hintEs: '+Vida / Impulso', hintEn: '+Life / Boost', col: '#fde68a' },
+      loteria:        { es: 'Lotería',         en: 'Lotería Card',    hintEs: 'Puntos ×2',       hintEn: 'Double PTS',    col: '#c084fc' },
+      coco:           { es: 'Agua de Coco',    en: 'Coconut Water',   hintEs: '+Vida y Turbo',   hintEn: '+Life & Boost', col: '#38bdf8' },
+      ajolote:        { es: 'Ajolote',         en: 'Axolotl Ally',    hintEs: 'Aliado cósmico',  hintEn: 'Cosmic ally',   col: '#f472b6' },
+      tamal_jarocho:  { es: 'Tamal Jarocho',   en: 'Jarocho Tamal',   hintEs: 'Escudo / +Vida',  hintEn: 'Shield / +Life',col: '#84cc16' },
+      tamal_amarillo: { es: 'Tamalito',        en: 'Corn Husk Tamal', hintEs: 'Turbo / +90',     hintEn: 'Boost / +90',   col: '#facc15' }
     };
 
     const GCOPY = {
       en: {
         pageTitle: 'Academic Rex Arcade — María F. Guzmán',
         backHome: '← Home',
-        eyebrow: 'Interactive Universe · 3 Modes · Original Soundtracks',
+        eyebrow: 'Interactive Universe · 6 Modes · Original Soundtracks',
         title: 'Academic Rex Arcade',
         modeHorizonTitle: 'Event Horizon Escape',
         modeHorizonSub: 'Runner · Outrun the black hole',
         modeShooterTitle: 'Save the Semester!',
         modeShooterSub: 'Space Shooter · Dino Spaceships',
-        modeKartTitle: 'Copa TuMaestra',
-        modeKartSub: '3-Lane Obstacle Race · 3 Laps',
+        modeOrbitalTitle: 'Corredor Orbital',
+        modeOrbitalSub: '360° Black Hole · Orizaba Vectors',
+        modePinataTitle: 'Rompe la Piñata',
+        modePinataSub: 'Orizaba Plaza · 3 Layers · Speedrun',
+        modeExamTitle: 'Examen Relámpago',
+        modeExamSub: 'Axolotl Prof · Arrow Memory · 3 ♥',
+        modeObsidianTitle: 'Escudo de Obsidiana',
+        modeObsidianSub: 'Dino vs. Meteors · Parry & Survive',
+        pauseKicker: 'Paused',
+        pauseTitle: 'Take a breath',
+        pauseSub: 'Press P or click Resume to keep playing',
+        resumeBtn: 'Resume ▸',
+        restartBtn: 'Restart ↻',
         diffEasy: 'Easy', diffMedium: 'Medium', diffHard: 'Hard',
         sndAll: '♪ Music + SFX', sndSfx: '✦ SFX Only', sndOff: 'Silent',
         hdrAll: 'MUS + SFX', hdrSfx: 'SFX ONLY', hdrOff: 'SILENT',
@@ -67,44 +81,65 @@
         triviaCorrect: '✦ Correct! +60 PTS added to your score.',
         triviaWrong: 'Not quite — still ready to save or rematch!',
         hallKicker: '♛ Hall of Fame · Top 10',
-        hallFootnote: 'Beat any score to race as a ghost and claim the crown.',
+        hallFootnote: 'Beat any score to claim your spot on the global board.',
         footerCredit: '© 2027 María F. Guzmán · Academic Rex Arcade',
         footerContact: 'Contact',
         nickPlaceholder: 'Your nickname...',
         previewLabels: {
-          horizon: 'LIVE PREVIEW · 01 EVENT HORIZON ESCAPE',
-          shooter: 'LIVE PREVIEW · 02 SAVE THE SEMESTER! (SPACE)',
-          kart:    'LIVE PREVIEW · 03 COPA TUMAESTRA (3 LAPS)'
+          horizon:  'LIVE PREVIEW · 01 EVENT HORIZON ESCAPE',
+          shooter:  'LIVE PREVIEW · 02 SAVE THE SEMESTER! (SPACE)',
+          orbital:  'LIVE PREVIEW · 03 CORREDOR ORBITAL (360°)',
+          pinata:   'LIVE PREVIEW · 04 ROMPE LA PIÑATA (ORIZABA)',
+          exam:     'LIVE PREVIEW · 05 EXAMEN RELÁMPAGO (3 ♥)',
+          obsidian: 'LIVE PREVIEW · 06 ESCUDO DE OBSIDIANA (METEORS)'
         },
         trackNames: {
-          horizon: '♪ The Perfect Run',
-          shooter: '♪ Tactical Overdrive',
-          kart:    '♪ Triceratops Turbo'
+          horizon:  '♪ The Perfect Run',
+          shooter:  '♪ Tactical Overdrive',
+          orbital:  '♪ Gravity Defied',
+          pinata:   '♪ Plaza at High Noon',
+          exam:     '♪ Golden Hour Lessons',
+          obsidian: '♪ Beneath the Falling Sky'
         },
         guides: {
           horizon: {
             avoid: 'Jump red-glow books, Quetzalcóatl, volcano & DUE DATE',
-            collect: 'Jump for golden Stars (★) & Piñatas (Axolotl & Coco!)',
-            trick: 'Google-Dino jump! Space/↑ to leap high · ↓ to fast drop',
-            hint: 'Space / ↑: Full Jump · ↓: Fast Drop · E: Use Item'
+            collect: 'Grab Stars (★) & Piñatas (Pambazos, Chileatole & Axolotl!)',
+            trick: 'Space/↑ or Tap to jump · ↓ to fast drop'
           },
           shooter: {
             avoid: 'Dodge red-glow 5.0s, DUE DATE, Report & Boss blasts',
-            collect: 'Pilot your Dino Spaceship! Grab Stars, Axolotl & Coco',
-            trick: 'Space / Click Top-Left Box to trigger Mexican Items!',
-            hint: '← → / A D / Drag: Pilot Ship · Space / E: Use Item'
+            collect: 'Pilot your Dino Ship! Grab Stars, Hearts & Orizaba items',
+            trick: '← → / Drag to pilot · Space / Box for Mexican Items'
           },
-          kart: {
-            avoid: 'Switch 3 lanes past Baches, Topes, 5.0s, Due Dates & Reports!',
-            collect: 'Pop Piñatas: Item appears Top-Left · Space to launch!',
-            trick: 'Race 3 Laps vs Hana, Matilda & Top 10 Ghosts — never instant KO!',
-            hint: '← → / A D / Click lane: Switch Lane · ↓ Brake · Space / E: Use Item'
+          orbital: {
+            avoid: '1 LIFE! Jump Orizaba pambazos, gorditas, pan dulce & landmarks',
+            collect: 'Run 360° upside-down around the cosmic black hole!',
+            trick: 'Watch out for sudden Low-Gravity surges!'
+          },
+          pinata: {
+            avoid: 'Watch for ¡ESTIRÓN! — don’t swing when the rope yanks up!',
+            collect: 'Break 3 layers (Crepe → Cardboard → Clay Pot) as fast as you can',
+            trick: 'Hit near the center sweet spot for CRITICAL hits!'
+          },
+          exam: {
+            avoid: '3 Hearts! Watch the Axolotl Prof point at arrows on the board',
+            collect: 'Repeat the arrows one-by-one to earn 10 / A+ rounds',
+            trick: 'Use Arrow keys, WASD or the D-Pad below!'
+          },
+          obsidian: {
+            avoid: 'Meteors rain from Pico de Orizaba! Unshielded hits hurt big',
+            collect: 'Holding Obsidian Shield drains a little HP — time it right!',
+            trick: 'Shield right before impact for PERFECT PARRY (+HP & Combo)!'
           }
         },
         goKicker: {
-          horizon: 'Swallowed by the Event Horizon!',
-          shooter: 'The Semester Got Away!',
-          kart:    'Checkered Flag · Race Finished!'
+          horizon:  'Swallowed by the Event Horizon!',
+          shooter:  'The Semester Got Away!',
+          orbital:  'Knocked into the Cosmic Abyss!',
+          pinata:   'Piñata Shattered!',
+          exam:     'Class Dismissed · Exam Complete!',
+          obsidian: 'The Meteor Storm Overwhelmed You!'
         },
         nextRival: (rank, name, sc) => `✦ Next rival #${rank}: ${name} (${sc})`,
         leadingRival: '♛ You hold the #1 crown!',
@@ -115,14 +150,19 @@
         savedLocal: '✦ Saved locally (connect Upstash Redis in Vercel for Global).',
         overtakeToast: (name) => `♛ Passed ${name}!`,
         honorToast: '♛ HONORIS CAUSA OF THE COSMOS (99,999)!',
-        spaceWorld: 'Deep Space Orbit',
-        mexicoWorld: 'Barrio Mexa Circuit',
+        worlds: {
+          shooter:  'Deep Space Orbit',
+          orbital:  'Cosmic Black Hole · Orizaba',
+          pinata:   'Plaza de Orizaba · Fiesta',
+          exam:     'Salón de Clases · Orizaba',
+          obsidian: 'Pico de Orizaba · Citlaltépetl'
+        },
         dinos: {
           rex:       { name: 'AcademicRex',     tag: '×2–×4 Combo', ability: 'Golden Streak — Faster ×2–×4 star combos with golden aura.' },
           ptero:     { name: 'Dr. Pterodactyl', tag: 'Smooth Glide', ability: 'Smooth Glide — Hold jump while falling to glide cleanly.' },
           biblio:    { name: 'Bibliosaurus',    tag: 'Star Magnet',  ability: 'Star Magnet — Visible aqua aura pulls nearby stars.' },
           glosa:     { name: 'Glosatops',       tag: 'Gloss Shield', ability: 'Gloss Shield — Starts with a bubble shield (recharges every 15 ★).' },
-          narraptor: { name: 'Narraptor',       tag: 'Fast Agility', ability: 'Narrative Agility — Tiny hands, sickle claws & snappy jumps/lanes.' }
+          narraptor: { name: 'Narraptor',       tag: 'Fast Agility', ability: 'Narrative Agility — Tiny hands, sickle claws & snappy jumps.' }
         },
         trivia: [
           { q: 'Which Pokémon is TuMaestra_’s favorite?', opts: ['Charmander', 'Mudkip', 'Chikorita', 'Gengar'], ans: 1 },
@@ -142,14 +182,25 @@
       es: {
         pageTitle: 'Academic Rex Arcade — María F. Guzmán',
         backHome: '← Inicio',
-        eyebrow: 'Universo Interactivo · 3 Modos · Soundtracks Originales',
+        eyebrow: 'Universo Interactivo · 6 Modos · Soundtracks Originales',
         title: 'Academic Rex Arcade',
         modeHorizonTitle: 'Fuga del Horizonte',
         modeHorizonSub: 'Runner · Escapa del hoyo negro',
         modeShooterTitle: '¡Salva el Semestre!',
         modeShooterSub: 'Shooter Espacial · Naves Dino',
-        modeKartTitle: 'Copa TuMaestra',
-        modeKartSub: 'Carrera 3 Carriles · Obstáculos y 3 Vueltas',
+        modeOrbitalTitle: 'Corredor Orbital',
+        modeOrbitalSub: '360° De cabeza · Vectores Orizaba',
+        modePinataTitle: 'Rompe la Piñata',
+        modePinataSub: 'Plaza Orizaba · 3 Capas · Menor Tiempo',
+        modeExamTitle: 'Examen Relámpago',
+        modeExamSub: 'Ajolote Profe · Memoria · 3 ♥',
+        modeObsidianTitle: 'Escudo de Obsidiana',
+        modeObsidianSub: 'Dinos vs. Meteoritos · Parry y Vida',
+        pauseKicker: 'Pausa',
+        pauseTitle: 'Respira tantito',
+        pauseSub: 'Presiona P o dale Seguir para continuar',
+        resumeBtn: 'Seguir ▸',
+        restartBtn: 'Reiniciar ↻',
         diffEasy: 'Fácil', diffMedium: 'Medio', diffHard: 'Difícil',
         sndAll: '♪ Música + SFX', sndSfx: '✦ Solo SFX', sndOff: 'Silencio',
         hdrAll: 'MÚS + SFX', hdrSfx: 'SOLO SFX', hdrOff: 'SILENCIO',
@@ -164,44 +215,65 @@
         triviaCorrect: '✦ ¡Correcto! +60 PTS sumados a tu partida.',
         triviaWrong: 'Casi — ¡igual puedes guardar o darle revancha!',
         hallKicker: '♛ Salón de la Fama · Top 10',
-        hallFootnote: 'Supera cualquier récord para correr como fantasma y ganar la corona.',
+        hallFootnote: 'Supera cualquier récord para subir al marcador global.',
         footerCredit: '© 2027 María F. Guzmán · Academic Rex Arcade',
         footerContact: 'Contacto',
         nickPlaceholder: 'Tu apodo...',
         previewLabels: {
-          horizon: 'VISTA PREVIA · 01 FUGA DEL HORIZONTE',
-          shooter: 'VISTA PREVIA · 02 ¡SALVA EL SEMESTRE! (ESPACIO)',
-          kart:    'VISTA PREVIA · 03 COPA TUMAESTRA (3 VUELTAS)'
+          horizon:  'VISTA PREVIA · 01 FUGA DEL HORIZONTE',
+          shooter:  'VISTA PREVIA · 02 ¡SALVA EL SEMESTRE! (ESPACIO)',
+          orbital:  'VISTA PREVIA · 03 CORREDOR ORBITAL (360°)',
+          pinata:   'VISTA PREVIA · 04 ROMPE LA PIÑATA (ORIZABA)',
+          exam:     'VISTA PREVIA · 05 EXAMEN RELÁMPAGO (3 ♥)',
+          obsidian: 'VISTA PREVIA · 06 ESCUDO DE OBSIDIANA (VOLCÁN)'
         },
         trackNames: {
-          horizon: '♪ The Perfect Run',
-          shooter: '♪ Tactical Overdrive',
-          kart:    '♪ Triceratops Turbo'
+          horizon:  '♪ The Perfect Run',
+          shooter:  '♪ Tactical Overdrive',
+          orbital:  '♪ Gravity Defied',
+          pinata:   '♪ Plaza at High Noon',
+          exam:     '♪ Golden Hour Lessons',
+          obsidian: '♪ Beneath the Falling Sky'
         },
         guides: {
           horizon: {
             avoid: 'Salta obstáculos con base roja: libros, Quetzalcóatl y FECHA LÍMITE',
-            collect: 'Brinca por Estrellas (★) y Piñatas (Ajolote y Agua de Coco)',
-            trick: '¡Salto tipo dino de Google! Espacio/↑ salta alto · ↓ baja rápido',
-            hint: 'Espacio / ↑: Saltar alto · ↓: Bajar rápido · E: Usar ítem'
+            collect: 'Agarra Estrellas (★) y Piñatas (Pambazos, Chileatole y Ajolote)',
+            trick: 'Espacio/↑ o Toca para saltar · ↓ para bajar rápido'
           },
           shooter: {
             avoid: 'Esquiva enemigos rojos: 5.0, FECHA LÍMITE, Reporte y Jefes',
-            collect: '¡Pilotea tu Nave Dino! Agarra Estrellas, Ajolote y Agua de Coco',
-            trick: 'Espacio o clic en la caja arriba-izq para usar tu ítem mexa',
-            hint: '← → / A D / Arrastrar: Nave · Espacio / E: Usar ítem'
+            collect: '¡Pilotea tu Nave Dino! Agarra Estrellas, Corazones y antojitos',
+            trick: '← → / Arrastrar: Nave · Espacio / Caja: Ítems mexas'
           },
-          kart: {
-            avoid: 'Cambia entre 3 carriles: esquiva Baches, Topes, 5.0 y Reportes',
-            collect: 'Rompe Piñatas: el ítem sale arriba-izq · Espacio para lanzarlo',
-            trick: '¡3 Vueltas vs Hana, Matilda y Fantasmas Top 10 (no pierdes al chocar)!',
-            hint: '← → / A D / Clic carril: Cambiar carril · ↓ Frenar · Espacio / E: Ítem'
+          orbital: {
+            avoid: '¡1 VIDA! Salta pambazos, gorditas, garnachas, pan dulce y Orizaba',
+            collect: 'Corre 360° de cabeza alrededor del hoyo negro cósmico',
+            trick: '¡Aguas con las olas sorpresa de Baja Gravedad!'
+          },
+          pinata: {
+            avoid: '¡Ojo con el ESTIRÓN del lazo! No pegues cuando sube la piñata',
+            collect: 'Rompe las 3 capas (Crepé → Cartón → Barro) en el menor tiempo',
+            trick: 'Pega cerca del centro para ¡GOLPE CRÍTICO!'
+          },
+          exam: {
+            avoid: '¡3 Corazones! Observa al Ajolote Profe señalar las flechas',
+            collect: 'Repite las flechas una por una para sacar 10 / A+',
+            trick: 'Usa flechas del teclado, WASD o el D-Pad de abajo'
+          },
+          obsidian: {
+            avoid: '¡Caen meteoritos del Pico de Orizaba! Sin escudo bajan mucha vida',
+            collect: 'Mantener el escudo drena poquita vida — ¡actívalo justo a tiempo!',
+            trick: 'Endurece al impacto = ¡PARRY PERFECTO! (+Vida y Combo)'
           }
         },
         goKicker: {
-          horizon: '¡Te tragó el Horizonte de Eventos!',
-          shooter: '¡Se fue el semestre!',
-          kart:    '¡Bandera a cuadros · Meta!'
+          horizon:  '¡Te tragó el Horizonte de Eventos!',
+          shooter:  '¡Se fue el semestre!',
+          orbital:  '¡Te tragó el abismo cósmico!',
+          pinata:   '¡Piñata rota!',
+          exam:     '¡Fin de la clase · Examen terminado!',
+          obsidian: '¡La lluvia de meteoritos te venció!'
         },
         nextRival: (rank, name, sc) => `✦ Próximo rival #${rank}: ${name} (${sc})`,
         leadingRival: '♛ ¡Tienes la corona del #1!',
@@ -212,14 +284,19 @@
         savedLocal: '✦ Guardado localmente (conecta Upstash Redis en Vercel para Global).',
         overtakeToast: (name) => `♛ ¡Superaste a ${name}!`,
         honorToast: '♛ ¡DOCTORADO HONORIS CAUSA DEL COSMOS (99,999)!',
-        spaceWorld: 'Espacio Profundo',
-        mexicoWorld: 'Circuito Barrio Mexa',
+        worlds: {
+          shooter:  'Espacio Profundo',
+          orbital:  'Hoyo Negro Cósmico · Orizaba',
+          pinata:   'Plaza de Orizaba · Fiesta',
+          exam:     'Salón de Clases · Orizaba',
+          obsidian: 'Pico de Orizaba · Citlaltépetl'
+        },
         dinos: {
           rex:       { name: 'AcademicRex',     tag: 'Combo ×2–×4', ability: 'Racha dorada — Sube más rápido el combo ×2–×4 con aura dorada.' },
           ptero:     { name: 'Dr. Pterodáctilo', tag: 'Planeo suave', ability: 'Planeo suave — Sostén salto al caer para planear con estela índigo.' },
           biblio:    { name: 'Bibliosaurio',    tag: 'Imán ★',       ability: 'Imán de estrellas — Aro aguamarina visible que jala estrellas.' },
           glosa:     { name: 'Glosatops',       tag: 'Escudo',       ability: 'Escudo de glosa — Empieza con burbuja protectora (recarga cada 15 ★).' },
-          narraptor: { name: 'Narraptor',       tag: 'Agilidad',     ability: 'Agilidad narrativa — Manitas chiquitas, doble garra y cambios ágiles.' }
+          narraptor: { name: 'Narraptor',       tag: 'Agilidad',     ability: 'Agilidad narrativa — Manitas chiquitas, doble garra y saltos ágiles.' }
         },
         trivia: [
           { q: '¿Cuál es el Pokémon favorito de TuMaestra_?', opts: ['Charmander', 'Mudkip', 'Chikorita', 'Gengar'], ans: 1 },
@@ -239,19 +316,22 @@
     };
 
     /* ---------------------------------------------------------------------
-       DEDICATED 3-TRACK SMOOTH CROSSFADE AUDIO ENGINE (NO site ambient audio!)
+       DEDICATED 6-TRACK SMOOTH CROSSFADE AUDIO ENGINE (NO site ambient audio!)
        --------------------------------------------------------------------- */
     const ArcadeSound = (() => {
       const TRACK_URLS = {
-        horizon: 'assets/arcade-horizon.m4a',
-        shooter: 'assets/arcade-shooter.m4a',
-        kart:    'assets/arcade-kart.m4a'
+        horizon:  'assets/arcade-horizon.m4a',
+        shooter:  'assets/arcade-shooter.m4a',
+        orbital:  'assets/arcade-orbital.m4a',
+        pinata:   'assets/arcade-pinata.m4a',
+        exam:     'assets/arcade-exam.m4a',
+        obsidian: 'assets/arcade-obsidian.m4a'
       };
       const TARGET_VOL = 0.34;
-      const STORAGE_KEY = 'mfg_arcade_audio_v60';
+      const STORAGE_KEY = 'mfg_arcade_audio_v66';
       let audioMode = 'all';
       try {
-        const s = localStorage.getItem(STORAGE_KEY);
+        const s = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mfg_arcade_audio_v60');
         if (s === 'all' || s === 'sfx' || s === 'off') audioMode = s;
       } catch {}
 
@@ -259,7 +339,7 @@
       let activeMode = 'horizon', unlocked = false, ac = null;
 
       function getTrack(m) {
-        if (!tracks[m]) {
+        if (!tracks[m] && TRACK_URLS[m]) {
           const a = new Audio(TRACK_URLS[m]);
           a.loop = true; a.preload = 'metadata'; a.volume = 0;
           tracks[m] = a;
@@ -283,14 +363,15 @@
 
       function playModeTrack(m) {
         activeMode = m;
-        MODES.forEach(k => { if (k !== m && tracks[k]) fadeTrack(k, 0, 360, true); });
-        if (audioMode !== 'all') { if (tracks[m]) fadeTrack(m, 0, 280, true); return; }
+        MODES.forEach(k => { if (k !== m && tracks[k]) fadeTrack(k, 0, 340, true); });
+        if (audioMode !== 'all') { if (tracks[m]) fadeTrack(m, 0, 260, true); return; }
         const a = getTrack(m);
+        if (!a) return;
         const p = a.play();
         if (p && p.then) {
-          p.then(() => { unlocked = true; if (audioMode === 'all' && activeMode === m) fadeTrack(m, TARGET_VOL, 680, false); }).catch(() => {});
+          p.then(() => { unlocked = true; if (audioMode === 'all' && activeMode === m) fadeTrack(m, TARGET_VOL, 640, false); }).catch(() => {});
         } else {
-          fadeTrack(m, TARGET_VOL, 680, false);
+          fadeTrack(m, TARGET_VOL, 640, false);
         }
       }
 
@@ -299,7 +380,7 @@
         audioMode = next;
         try { localStorage.setItem(STORAGE_KEY, audioMode); } catch {}
         if (audioMode === 'all') playModeTrack(activeMode);
-        else MODES.forEach(k => { if (tracks[k]) fadeTrack(k, 0, 320, true); });
+        else MODES.forEach(k => { if (tracks[k]) fadeTrack(k, 0, 300, true); });
         syncAudioUI();
       }
 
@@ -336,19 +417,27 @@
 
       function sfx(kind, comboLvl = 1) {
         if (audioMode === 'off') return;
-        const p = 1 + Math.min(comboLvl - 1, 3) * 0.11;
+        const p = 1 + Math.min(comboLvl - 1, 4) * 0.10;
         if (kind === 'jump')        { tone(310, 620, 0.10, 0.075, 'triangle'); }
         else if (kind === 'slam')   { tone(280, 110, 0.09, 0.065, 'sine'); }
         else if (kind === 'star')   { tone(784 * p, 1046 * p, 0.08, 0.065, 'sine'); tone(1046 * p, 1318 * p, 0.10, 0.055, 'triangle', 0.045); }
         else if (kind === 'pinata') { [523, 659, 784, 1046].forEach((f, i) => tone(f, f * 1.05, 0.11, 0.065, 'triangle', i * 0.04)); }
+        else if (kind === 'whack')  { tone(240, 110, 0.09, 0.085, 'triangle'); tone(480, 680, 0.07, 0.055, 'sine', 0.02); }
+        else if (kind === 'crit')   { tone(523, 880, 0.11, 0.085, 'triangle'); tone(784, 1318, 0.14, 0.075, 'sine', 0.04); }
+        else if (kind === 'whiff')  { tone(320, 180, 0.12, 0.050, 'sine'); }
+        else if (kind === 'parry')  { tone(880 * p, 1320 * p, 0.10, 0.085, 'sine'); tone(1320 * p, 1760 * p, 0.16, 0.075, 'triangle', 0.035); }
+        else if (kind === 'harden') { tone(190, 290, 0.07, 0.055, 'triangle'); }
+        else if (kind === 'dir_up')    { tone(523.25, 587.33, 0.12, 0.07, 'sine'); }
+        else if (kind === 'dir_right') { tone(659.25, 698.46, 0.12, 0.07, 'sine'); }
+        else if (kind === 'dir_down')  { tone(783.99, 880.00, 0.12, 0.07, 'sine'); }
+        else if (kind === 'dir_left')  { tone(987.77, 1046.5, 0.12, 0.07, 'sine'); }
+        else if (kind === 'gentleNo')  { tone(340, 260, 0.18, 0.055, 'sine'); }
         else if (kind === 'item')   { tone(440, 880, 0.14, 0.075, 'triangle'); tone(660, 1320, 0.16, 0.06, 'sine', 0.06); }
-        else if (kind === 'turbo')  { tone(340, 960, 0.22, 0.075, 'sawtooth'); tone(540, 1280, 0.20, 0.05, 'triangle', 0.05); }
         else if (kind === 'pew')    { tone(920, 460, 0.055, 0.026, 'triangle'); }
-        else if (kind === 'hit')    { tone(190, 85, 0.10, 0.072, 'sawtooth'); }
+        else if (kind === 'hit')    { tone(190, 85, 0.12, 0.082, 'sawtooth'); }
         else if (kind === 'bonk')   { tone(480, 140, 0.16, 0.085, 'triangle'); }
-        else if (kind === 'salsa')  { tone(240, 520, 0.14, 0.07, 'sine'); tone(520, 180, 0.14, 0.06, 'triangle', 0.08); }
         else if (kind === 'shield') { tone(820, 260, 0.20, 0.075, 'triangle'); }
-        else if (kind === 'overtake' || kind === 'lap') { tone(587, 587, 0.09, 0.065, 'triangle', 0); tone(784, 784, 0.10, 0.065, 'triangle', 0.08); tone(1174, 1174, 0.24, 0.075, 'sine', 0.16); }
+        else if (kind === 'overtake') { tone(587, 587, 0.09, 0.065, 'triangle', 0); tone(784, 784, 0.10, 0.065, 'triangle', 0.08); tone(1174, 1174, 0.24, 0.075, 'sine', 0.16); }
         else if (kind === 'boss')   { tone(180, 120, 0.24, 0.08, 'sawtooth', 0); tone(140, 85, 0.28, 0.08, 'triangle', 0.14); }
         else if (kind === 'select') { tone(520, 740, 0.08, 0.055, 'sine'); }
         else if (kind === 'gameover') { tone(320, 130, 0.28, 0.08, 'triangle', 0); tone(195, 62, 0.44, 0.08, 'sine', 0.14); }
@@ -372,12 +461,33 @@
         { id: 'sh4', name: 'Hana',      score: 540,  dino: 'glosa' },
         { id: 'sh5', name: 'Zuli',      score: 310,  dino: 'ptero' }
       ],
-      kart: [
-        { id: 'k1', name: 'TuMaestra', score: 1620, dino: 'glosa' },
-        { id: 'k2', name: 'S.Samuels', score: 1250, dino: 'ptero' },
-        { id: 'k3', name: 'Zuli',      score: 980,  dino: 'biblio' },
-        { id: 'k4', name: 'Matilda',   score: 790,  dino: 'narraptor' },
-        { id: 'k5', name: 'Hana',      score: 620,  dino: 'rex' }
+      orbital: [
+        { id: 'o1', name: 'TuMaestra', score: 1580, dino: 'ptero' },
+        { id: 'o2', name: 'S.Samuels', score: 1120, dino: 'rex' },
+        { id: 'o3', name: 'Matilda',   score: 760,  dino: 'narraptor' },
+        { id: 'o4', name: 'Hana',      score: 480,  dino: 'glosa' },
+        { id: 'o5', name: 'Zuli',      score: 290,  dino: 'biblio' }
+      ],
+      pinata: [
+        { id: 'p1', name: 'TuMaestra', score: 2950, dino: 'rex',       timeSec: 11.2 },
+        { id: 'p2', name: 'S.Samuels', score: 2540, dino: 'narraptor', timeSec: 14.8 },
+        { id: 'p3', name: 'Matilda',   score: 2180, dino: 'glosa',     timeSec: 18.4 },
+        { id: 'p4', name: 'Hana',      score: 1820, dino: 'ptero',     timeSec: 22.1 },
+        { id: 'p5', name: 'Zuli',      score: 1450, dino: 'biblio',    timeSec: 26.0 }
+      ],
+      exam: [
+        { id: 'e1', name: 'TuMaestra', score: 1920, dino: 'biblio' },
+        { id: 'e2', name: 'S.Samuels', score: 1410, dino: 'rex' },
+        { id: 'e3', name: 'Matilda',   score: 960,  dino: 'ptero' },
+        { id: 'e4', name: 'Hana',      score: 650,  dino: 'glosa' },
+        { id: 'e5', name: 'Zuli',      score: 420,  dino: 'narraptor' }
+      ],
+      obsidian: [
+        { id: 'ob1', name: 'TuMaestra', score: 2150, dino: 'glosa' },
+        { id: 'ob2', name: 'S.Samuels', score: 1580, dino: 'rex' },
+        { id: 'ob3', name: 'Matilda',   score: 1090, dino: 'narraptor' },
+        { id: 'ob4', name: 'Hana',      score: 720,  dino: 'biblio' },
+        { id: 'ob5', name: 'Zuli',      score: 460,  dino: 'ptero' }
       ]
     };
 
@@ -389,17 +499,18 @@
     let mode = 'horizon', diff = 'medium', selectedDino = 'rex';
     try { const sd = localStorage.getItem('mfg_rex_dino'); if (sd && DINO_IDS.includes(sd)) selectedDino = sd; } catch {}
 
-    let scoresByMode = { horizon: SEED_SCORES.horizon.slice(), shooter: SEED_SCORES.shooter.slice(), kart: SEED_SCORES.kart.slice() };
+    let scoresByMode = {};
+    MODES.forEach(m => { scoresByMode[m] = SEED_SCORES[m].slice(); });
     let storageKind = 'local';
 
     function loadLocal(m) {
       try {
-        const raw = localStorage.getItem(`mfg_rex_lb_v60_${m}`);
+        const raw = localStorage.getItem(`mfg_rex_lb_v66_${m}`) || localStorage.getItem(`mfg_rex_lb_v60_${m}`);
         if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length) return p.slice(0, 10); }
       } catch {}
-      return SEED_SCORES[m].map(x => ({ ...x }));
+      return (SEED_SCORES[m] || []).map(x => ({ ...x }));
     }
-    function saveLocal(m, list) { try { localStorage.setItem(`mfg_rex_lb_v60_${m}`, JSON.stringify(list.slice(0, 10))); } catch {} }
+    function saveLocal(m, list) { try { localStorage.setItem(`mfg_rex_lb_v66_${m}`, JSON.stringify(list.slice(0, 10))); } catch {} }
 
     async function fetchLB(m) {
       scoresByMode[m] = loadLocal(m);
@@ -417,11 +528,13 @@
       if (pill) pill.textContent = storageKind === 'global' ? 'Global' : 'Local';
     }
 
-    async function submitScore(m, name, sc, dino, world, durationMs) {
+    async function submitScore(m, name, sc, dino, world, durationMs, extraTimeSec = null) {
+      const payload = { mode: m, name, score: sc, dino, world, durationMs };
+      if (extraTimeSec !== null) payload.timeSec = extraTimeSec;
       try {
         const res = await fetch('/api/scores', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode: m, name, score: sc, dino, world, durationMs })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         if (res.ok && data && data.ok && data.storage === 'global') {
@@ -430,6 +543,7 @@
         }
       } catch {}
       const entry = { id: 'loc-' + Date.now().toString(36), name, score: sc, dino, world, ts: Date.now() };
+      if (extraTimeSec !== null) entry.timeSec = extraTimeSec;
       const list = (scoresByMode[m] || loadLocal(m)).slice();
       list.push(entry); list.sort((a, b) => b.score - a.score);
       const top10 = list.slice(0, 10);
@@ -439,44 +553,53 @@
 
     // DOM References
     const canvas = document.getElementById('game-canvas');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const itemBoxEl = document.getElementById('mk-item-box');
     const itemBoxCanvas = document.getElementById('item-box-canvas');
-    const itemBoxCtx = itemBoxCanvas.getContext('2d');
+    const itemBoxCtx = itemBoxCanvas ? itemBoxCanvas.getContext('2d') : null;
     const itemBoxCaption = document.getElementById('mk-item-caption');
     const arenaFrame = document.getElementById('arena-frame');
-    const tabHorizon = document.getElementById('tab-horizon');
-    const tabShooter = document.getElementById('tab-shooter');
-    const tabKart    = document.getElementById('tab-kart');
-    const dinoStrip  = document.getElementById('dino-strip');
+    const modeTabs = {
+      horizon:  document.getElementById('tab-horizon'),
+      shooter:  document.getElementById('tab-shooter'),
+      orbital:  document.getElementById('tab-orbital'),
+      pinata:   document.getElementById('tab-pinata'),
+      exam:     document.getElementById('tab-exam'),
+      obsidian: document.getElementById('tab-obsidian')
+    };
+    const pauseBtn = document.getElementById('btn-pause');
+    const pauseOverlay = document.getElementById('pause-overlay');
+    const controlsCheat = document.getElementById('controls-cheat');
+    const dinoStrip = document.getElementById('dino-strip');
     const dinoAbilityBar = document.getElementById('dino-ability-bar');
-    const diffPills  = document.getElementById('diff-pills');
-    const hudWorld   = document.getElementById('hud-world');
-    const hudHearts  = document.getElementById('hud-hearts');
-    const hudRival   = document.getElementById('hud-rival');
-    const hudTrack   = document.getElementById('hud-track');
-    const hudFever   = document.getElementById('hud-fever');
+    const diffPills = document.getElementById('diff-pills');
+    const hudWorld = document.getElementById('hud-world');
+    const hudHearts = document.getElementById('hud-hearts');
+    const hudRival = document.getElementById('hud-rival');
+    const hudTrack = document.getElementById('hud-track');
+    const hudFever = document.getElementById('hud-fever');
     const hudAxolotl = document.getElementById('hud-axolotl');
     const hudGravity = document.getElementById('hud-gravity');
-    const hudShield  = document.getElementById('hud-shield');
-    const hudCombo   = document.getElementById('hud-combo');
-    const hudBest    = document.getElementById('hud-best');
-    const hudScore   = document.getElementById('hud-score');
+    const hudShield = document.getElementById('hud-shield');
+    const hudCombo = document.getElementById('hud-combo');
+    const hudBest = document.getElementById('hud-best');
+    const hudScore = document.getElementById('hud-score');
     const hudScoreWrap = document.getElementById('hud-score-wrap');
     const startOverlay = document.getElementById('start-overlay');
     const gameoverOverlay = document.getElementById('gameover-overlay');
-    const touchLeft  = document.getElementById('touch-left');
-    const touchDrift = document.getElementById('touch-drift');
-    const touchItem  = document.getElementById('touch-item');
-    const touchBrake = document.getElementById('touch-brake');
+    const touchControls = document.getElementById('touch-controls');
+    const touchLeft = document.getElementById('touch-left');
+    const touchItem = document.getElementById('touch-item');
     const touchRight = document.getElementById('touch-right');
-    const audioBtn   = document.getElementById('arcade-audio-btn');
-    const fsBtn      = document.getElementById('btn-fullscreen');
+    const touchAction = document.getElementById('touch-action');
+    const touchDpad = document.getElementById('touch-dpad');
+    const audioBtn = document.getElementById('arcade-audio-btn');
+    const fsBtn = document.getElementById('btn-fullscreen');
 
-    // Clean external assets (including untouched new cutout assets/digital/tumaestra-boss.png!)
+    // Existing intact external assets
     const bhImg = new Image(); bhImg.src = 'assets/black-hole.png'; let bhLoaded = false; bhImg.onload = () => { bhLoaded = true; };
     const matildaImg = new Image(); matildaImg.src = 'assets/digital/matilda-fly.png'; let matildaLoaded = false; matildaImg.onload = () => { matildaLoaded = true; };
-    const hanaImg = new Image(); hanaImg.src = 'assets/digital/hana-face.png'; let hanaLoaded = false; hanaImg.onload = () => { hanaLoaded = true; };
     const hanaRoomImg = new Image(); hanaRoomImg.src = 'assets/digital/hana-room.png'; let hanaRoomLoaded = false; hanaRoomImg.onload = () => { hanaRoomLoaded = true; };
     const maestraImg = new Image(); maestraImg.src = 'assets/digital/tumaestra-boss.png'; let maestraLoaded = false; maestraImg.onload = () => { maestraLoaded = true; };
 
@@ -526,7 +649,7 @@
           selectedDino = btn.dataset.dino;
           try { localStorage.setItem('mfg_rex_dino', selectedDino); } catch {}
           shield = selectedDino === 'glosa';
-          hudShield.classList.toggle('is-hidden', !shield);
+          hudShield.classList.toggle('is-hidden', !shield || (mode !== 'horizon' && mode !== 'shooter'));
           renderDinos(); ArcadeSound.unlockAndEnsure(); ArcadeSound.sfx('select');
         });
       });
@@ -535,21 +658,30 @@
 
     function renderLB() {
       const list = scoresByMode[mode] || [], d = GCOPY[lang];
-      const titleMap = { horizon: d.modeHorizonTitle, shooter: d.modeShooterTitle, kart: d.modeKartTitle };
+      const titleMap = {
+        horizon:  d.modeHorizonTitle,
+        shooter:  d.modeShooterTitle,
+        orbital:  d.modeOrbitalTitle,
+        pinata:   d.modePinataTitle,
+        exam:     d.modeExamTitle,
+        obsidian: d.modeObsidianTitle
+      };
       document.getElementById('hall-title').textContent = titleMap[mode];
-      document.getElementById('hall-list').innerHTML = list.slice(0, 10).map((it, idx) => `
+      document.getElementById('hall-list').innerHTML = list.slice(0, 10).map((it, idx) => {
+        const scTxt = (mode === 'pinata' && it.timeSec) ? `${it.timeSec}s · ${Math.floor(it.score)}` : `${Math.floor(it.score)}`;
+        return `
         <li class="hall-row ${idx === 0 ? 'is-top1' : ''}">
           <span class="hall-rank">${idx === 0 ? '♛' : idx + 1}</span>
           <span class="hall-dino-ico">${ART.dinoSvg(it.dino || 'rex')}</span>
           <span class="hall-name">${String(it.name || 'Anon').replace(/[<>&]/g, '')}</span>
-          <span class="hall-score">${Math.floor(it.score)}</span>
-        </li>
-      `).join('');
+          <span class="hall-score">${scTxt}</span>
+        </li>`;
+      }).join('');
       hudBest.textContent = `HI ${String(list.length ? Math.floor(list[0].score) : 0).padStart(4, '0')}`;
     }
 
     function updateNextRivalHud() {
-      if (mode === 'kart') { hudRival.textContent = ''; return; }
+      if (mode === 'pinata') { hudRival.textContent = ''; return; }
       const list = (scoresByMode[mode] || []).slice().sort((a, b) => a.score - b.score);
       const next = list.find(x => x.score > score);
       if (next) {
@@ -559,30 +691,61 @@
     }
 
     function syncHeartsHud() {
-      if (mode === 'shooter' && phase === 'playing') {
+      if ((mode === 'shooter' || mode === 'exam') && (phase === 'playing' || phase === 'paused')) {
         hudHearts.classList.remove('is-hidden');
+        const hp = mode === 'shooter' ? sh.hp : ex.hp;
+        const maxH = mode === 'exam' ? 3 : Math.max(3, hp);
         let s = '';
-        const maxH = Math.max(3, sh.hp);
-        for (let i = 0; i < maxH; i++) s += i < sh.hp ? '♥' : '♡';
+        for (let i = 0; i < maxH; i++) s += i < hp ? '♥' : '♡';
         hudHearts.textContent = s;
       } else {
         hudHearts.classList.add('is-hidden');
       }
     }
 
+    function renderCheatSheet() {
+      const isEs = lang === 'es';
+      let html = '';
+      if (mode === 'horizon' || mode === 'orbital') {
+        html = `<span class="ctrl-pair"><kbd class="kc kc-wide">${isEs ? 'ESP' : 'SPC'}</kbd>/<kbd class="kc">↑</kbd> ${isEs ? 'Saltar' : 'Jump'}</span>`
+             + `<span class="ctrl-pair"><kbd class="kc">↓</kbd> ${isEs ? 'Bajar' : 'Drop'}</span>`
+             + `<span class="ctrl-pair"><kbd class="kc">E</kbd> ${isEs ? 'Ítem' : 'Item'}</span>`
+             + `<span class="ctrl-pair"><kbd class="kc kc-accent">P</kbd> ${isEs ? 'Pausa' : 'Pause'}</span>`;
+      } else if (mode === 'shooter') {
+        html = `<span class="ctrl-pair"><kbd class="kc">←</kbd><kbd class="kc">→</kbd> ${isEs ? 'Mover' : 'Move'}</span>`
+             + `<span class="ctrl-pair"><kbd class="kc kc-wide">${isEs ? 'ESP' : 'SPC'}</kbd>/<kbd class="kc">Shift</kbd> ${isEs ? 'Ítem' : 'Item'}</span>`
+             + `<span class="ctrl-pair"><kbd class="kc kc-accent">P</kbd> ${isEs ? 'Pausa' : 'Pause'}</span>`;
+      } else if (mode === 'pinata') {
+        html = `<span class="ctrl-pair"><kbd class="kc kc-wide">${isEs ? 'ESP' : 'SPC'}</kbd>/<kbd class="kc">CLIC</kbd> ${isEs ? '¡Pegar!' : 'Swing!'}</span>`
+             + `<span class="ctrl-pair"><kbd class="kc kc-accent">P</kbd> ${isEs ? 'Pausa' : 'Pause'}</span>`;
+      } else if (mode === 'exam') {
+        html = `<span class="ctrl-pair"><kbd class="kc">↑</kbd><kbd class="kc">↓</kbd><kbd class="kc">←</kbd><kbd class="kc">→</kbd> / <kbd class="kc">WASD</kbd> ${isEs ? 'Responder' : 'Answer'}</span>`
+             + `<span class="ctrl-pair"><kbd class="kc kc-accent">P</kbd> ${isEs ? 'Pausa' : 'Pause'}</span>`;
+      } else {
+        html = `<span class="ctrl-pair"><kbd class="kc kc-wide">${isEs ? 'ESP' : 'SPC'}</kbd>/<kbd class="kc">CLIC</kbd> ${isEs ? 'Mantener Escudo' : 'Hold Shield'}</span>`
+             + `<span class="ctrl-pair"><kbd class="kc kc-accent">P</kbd> ${isEs ? 'Pausa' : 'Pause'}</span>`;
+      }
+      if (controlsCheat) controlsCheat.innerHTML = html;
+      const hintEl = document.getElementById('ov-controls-hint');
+      if (hintEl) hintEl.innerHTML = html;
+    }
+
     function syncModeCopy() {
       const d = GCOPY[lang];
-      tabHorizon.classList.toggle('is-active', mode === 'horizon');
-      tabShooter.classList.toggle('is-active', mode === 'shooter');
-      tabKart.classList.toggle('is-active', mode === 'kart');
+      MODES.forEach(m => {
+        if (modeTabs[m]) {
+          modeTabs[m].classList.toggle('is-active', mode === m);
+          modeTabs[m].setAttribute('aria-selected', String(mode === m));
+        }
+      });
       document.getElementById('mp-preview-label').textContent = d.previewLabels[mode];
       hudTrack.textContent = d.trackNames[mode];
       const g = d.guides[mode];
       document.getElementById('guide-avoid-text').textContent = g.avoid;
       document.getElementById('guide-collect-text').textContent = g.collect;
       document.getElementById('guide-trick-text').textContent = g.trick;
-      document.getElementById('ov-controls-hint').textContent = g.hint;
-      hudScoreWrap.style.display = mode === 'kart' && phase === 'playing' ? 'none' : '';
+      renderCheatSheet();
+      hudScoreWrap.style.display = '';
       renderLB(); updateNextRivalHud(); syncTouchButtons();
     }
 
@@ -603,13 +766,14 @@
     document.getElementById('lang-toggle').addEventListener('click', () => applyLang(lang === 'en' ? 'es' : 'en'));
 
     function setMode(next) {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       mode = MODES.includes(next) ? next : 'horizon';
       ArcadeSound.playModeTrack(mode); ArcadeSound.sfx('select');
       resetIdle(); syncModeCopy(); fetchLB(mode);
     }
-    tabHorizon.addEventListener('click', () => setMode('horizon'));
-    tabShooter.addEventListener('click', () => setMode('shooter'));
-    tabKart.addEventListener('click', () => setMode('kart'));
+    MODES.forEach(m => {
+      if (modeTabs[m]) modeTabs[m].addEventListener('click', () => setMode(m));
+    });
     document.getElementById('btn-switch-mode').addEventListener('click', () => setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]));
 
     let stageW = 860, stageH = 490;
@@ -625,96 +789,79 @@
     resize(); window.addEventListener('resize', resize);
 
     /* ---------------------------------------------------------------------
-       SHARED STATE + MARIO-KART-64 ITEM BOX ROULETTE (TOP-LEFT!)
+       SHARED STATE
        --------------------------------------------------------------------- */
-    let phase = 'idle'; // 'idle' | 'playing' | 'sucking' | 'gameover'
+    let phase = 'idle'; // 'idle' | 'playing' | 'paused' | 'sucking' | 'gameover'
     let score = 0, themeIdx = 0, combo = 1, streak = 0, starsCount = 0;
     let shield = false, invuln = 0, tigerTimer = 0, loteriaTimer = 0, baleroTimer = 0, tripleTimer = 0, turboTimer = 0, axolotlTimer = 0;
     let heldItem = null, rouletteTimer = 0, rouletteShow = null, honorShown = false;
-    let runStart = 0, submitted = false, bhPulse = 0, suckAnim = 0;
-    let particles = [], toasts = [], passedIds = new Set();
+    let runStart = 0, submitted = false, bhPulse = 0, suckAnim = 0, lastPinataTime = null;
+    let particles = [], toasts = [], passedIds = new Set(), screenShake = 0;
 
-    // Mode 01: Event Horizon Escape (Slower start, real collision loss, black hole vortex)
+    // Mode 01: Event Horizon Escape
     const hz = { x: 0, y: 0, vy: 0, speed: 285, dist: 0, obs: [], items: [], sucked: [], gates: [], nextObs: 460, nextStar: 280, rim: false };
-    // Mode 02: Save the Semester! (Outer Space Shooter with Dino Spaceships & progressive waves)
+    // Mode 02: Save the Semester!
     const sh = { x: 0, vx: 0, hp: 3, fireCd: 0, axoCd: 0, bullets: [], eBullets: [], enemies: [], pickups: [], boss: null, wave: 1, spawnCd: 1.0, nextBossScore: 300, left: false, right: false, dragX: null };
-    // Mode 03: Copa TuMaestra (Pro 3-Lap Mario-Kart-64 Curved Race on Mexican Street!)
-    const LAP_LEN = 1900;
-    const TOTAL_LAPS = 3;
-    const RACE_LEN = LAP_LEN * TOTAL_LAPS;
-    const KART_LANES = [-0.66, 0, 0.66];
-    const kt = {
-      s: 0, lane: 1, x: 0, speed: 0, maxSpd: 315, steer: 0,
-      spin: 0, slowTimer: 0, lap: 1, timeSec: 0, rank: 6, finishedRank: 0,
-      up: false, down: false,
-      obs: [], pickups: [], puddles: [], huaraches: [], rivals: []
-    };
+    // Mode 03: Corredor Orbital (360° Orizaba vectors + wide fair gaps!)
+    const ORB_POOL = ['pambazo', 'gordita', 'garnacha', 'picadita', 'chileatole', 'jinicuil', 'coctel', 'concha', 'puerquito', 'pan_muerto', 'calaverita', 'palacio_hierro', 'casa_abuelo', 'bici_tamalera', 'puesto_chileatole', 'tren_chipi'];
+    const orb = { ang: 0, h: 0, vh: 0, speed: 1.05, obs: [], items: [], nextStar: 0.9, dist: 0, lowGrav: 0, nextGrav: 8.5, sucking: false, suckT: 0 };
+    // Mode 04: Rompe la Piñata (Orizaba Plaza, 3 Layers, Estirón, Fastest Time!)
+    const pi = { hp: 100, maxHp: 100, elapsed: 0, swingPhase: 0, swingAmp: 0.72, swingSpeed: 2.15, pullState: 'idle', pullTimer: 3.4, pullLift: 0, swingAnim: 0, swingCd: 0, hitFlash: 0, cheerPulse: 0, candies: [], won: false, winT: 0 };
+    // Mode 05: Examen Relámpago de la Maestra (Ajolote Profe + Arrow-by-Arrow Memory!)
+    const DIRS = ['up', 'right', 'down', 'left'];
+    const DIR_SYM = { up: '↑', right: '→', down: '↓', left: '←' };
+    const ex = { hp: 3, round: 1, seq: [], state: 'watch', showIdx: 0, showTimer: 0, inputIdx: 0, activeDir: null, marks: [], mood: 'teach', feedbackTxt: '', feedbackCol: '#ffd87a', feedbackTimer: 0, dinoHop: 0, perfectStreak: 0, roundHadMistake: false };
+    // Mode 06: Escudo de Obsidiana (Dino vs. Meteors · Pico de Orizaba · 1B Life-Cost + Parry!)
+    const ob = { hp: 100, maxHp: 100, shielding: false, shieldStart: 0, parryFlash: 0, parryCount: 0, blocks: 0, wave: 1, elapsed: 0, meteors: [], spawnCd: 1.1, intensity: 0.25, flash: 0, hurtFlash: 0, pendingQueue: [] };
 
     let jumpHeld = false, duckHeld = false, coyote = 0, jumpBuf = 0;
 
     function addBurst(x, y, col, n = 10) {
       for (let i = 0; i < n; i++) {
-        const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
-        const sp = 35 + Math.random() * 110;
-        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: col, life: 1 });
+        const a = Math.random() * Math.PI * 2, s = 55 + Math.random() * 165;
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 28, life: 0.8 + Math.random() * 0.4, c: col });
       }
     }
     function addToast(txt, x, y, col = '#ffd87a') { toasts.push({ txt, x, y, vy: -34, life: 1.25, col }); }
 
     function drawItemBox() {
+      if (!itemBoxCtx || !itemBoxEl) return;
       itemBoxCtx.clearRect(0, 0, 54, 54);
       const showId = rouletteTimer > 0 ? rouletteShow : heldItem;
-      if (!showId && mode !== 'kart') {
+      if (!showId || phase !== 'playing') {
         itemBoxEl.classList.add('is-hidden');
-        touchItem.classList.add('is-hidden');
+        if (touchItem) touchItem.classList.add('is-hidden');
         return;
       }
-      if (phase === 'playing' && (showId || mode === 'kart')) {
-        itemBoxEl.classList.remove('is-hidden');
-        itemBoxEl.classList.toggle('is-ready', Boolean(heldItem && rouletteTimer <= 0));
-      } else {
-        itemBoxEl.classList.add('is-hidden');
-        touchItem.classList.add('is-hidden');
-        return;
-      }
-      if (showId && MEX_ITEMS[showId]) {
-        ART.drawMexItem(itemBoxCtx, showId, 27, 27, 1.25, 0);
+      itemBoxEl.classList.remove('is-hidden');
+      itemBoxEl.classList.toggle('is-ready', Boolean(heldItem && rouletteTimer <= 0));
+      if (MEX_ITEMS[showId]) {
+        ART.drawMexItem(itemBoxCtx, showId, 27, 27, 1.22, 0);
         itemBoxCaption.textContent = rouletteTimer > 0 ? '...' : MEX_ITEMS[showId][lang];
-        touchItem.classList.remove('is-hidden');
-        touchItem.textContent = `✦ ${MEX_ITEMS[showId][lang].split(' ')[0]}`;
-      } else {
-        // Empty Mario-Kart item frame waiting for next Piñata!
-        itemBoxCtx.fillStyle = 'rgba(255,216,122,0.35)';
-        itemBoxCtx.font = '800 22px "Plus Jakarta Sans", sans-serif';
-        itemBoxCtx.textAlign = 'center'; itemBoxCtx.textBaseline = 'middle';
-        itemBoxCtx.fillText('?', 27, 28);
-        itemBoxCaption.textContent = lang === 'es' ? 'PIÑATA' : 'PIÑATA';
-        touchItem.classList.add('is-hidden');
+        if (touchItem) {
+          touchItem.classList.remove('is-hidden');
+          touchItem.textContent = `✦ ${MEX_ITEMS[showId][lang].split(' ')[0]}`;
+        }
       }
     }
 
     function grantRandomMexItem(x, y) {
       const pools = {
-        horizon: ['cobija', 'ajolote', 'coco', 'sanjuan', 'elote', 'bolsa', 'tortillas', 'loteria'],
-        shooter: ['ajolote', 'coco', 'elote', 'cobija', 'huarache', 'sanjuan', 'balero', 'bolsa', 'loteria'],
-        kart:    ['huarache', 'molcajete', 'cobija', 'elote', 'coco', 'ajolote', 'sanjuan', 'bolsa', 'balero', 'tortillas', 'loteria']
+        horizon: ['pambazo', 'gordita', 'garnacha', 'chileatole', 'jinicuil', 'coctel', 'cobija', 'ajolote', 'coco', 'sanjuan', 'elote', 'bolsa', 'tortillas', 'loteria', 'tamal_jarocho', 'tamal_amarillo'],
+        shooter: ['pambazo', 'gordita', 'garnacha', 'chileatole', 'coctel', 'ajolote', 'coco', 'elote', 'cobija', 'huarache', 'sanjuan', 'balero', 'bolsa', 'loteria', 'tamal_jarocho'],
+        orbital: ['pambazo', 'gordita', 'garnacha', 'chileatole', 'jinicuil', 'cobija', 'sanjuan', 'elote', 'bolsa', 'loteria', 'tamal_jarocho']
       };
-      const pool = pools[mode];
+      const pool = pools[mode] || pools.horizon;
       const pick = pool[Math.floor(Math.random() * pool.length)];
       ArcadeSound.sfx('pinata');
       addBurst(x, y, '#ec4899', 16);
 
-      if (mode === 'horizon') {
-        // Immediate satisfying activation in runner!
+      if (mode === 'horizon' || mode === 'orbital') {
         activateMexItem(pick, x, y);
-      } else if (mode === 'shooter' && (pick === 'coco' || pick === 'ajolote' || pick === 'sanjuan' || pick === 'tortillas')) {
-        // Helpful restorative/ally items activate immediately in Shooter so you don't have to stop dodging!
+      } else if (mode === 'shooter' && (pick === 'coco' || pick === 'ajolote' || pick === 'sanjuan' || pick === 'tortillas' || pick === 'pambazo' || pick === 'coctel')) {
         activateMexItem(pick, x, y);
       } else {
-        // Classic Mario-Kart-64 roulette spin in Top-Left Item Box!
-        heldItem = pick;
-        rouletteTimer = 0.65;
-        rouletteShow = pick;
+        heldItem = pick; rouletteTimer = 0.6; rouletteShow = pick;
         drawItemBox();
         addToast(`🪅 ${MEX_ITEMS[pick][lang]}!`, x, y - 16, '#ffd87a');
       }
@@ -727,135 +874,96 @@
       if (!id || !MEX_ITEMS[id]) return;
       if (!forceId) { heldItem = null; drawItemBox(); }
 
-      const px = ox !== null ? ox : (mode === 'horizon' ? hz.x : (mode === 'shooter' ? sh.x : projectKart(24, kt.x).x));
-      const py = oy !== null ? oy : (mode === 'horizon' ? stageH * 0.78 - hz.y - 24 : stageH * 0.80);
+      const px = ox !== null ? ox : (mode === 'horizon' ? hz.x : (mode === 'shooter' ? sh.x : stageW * 0.5));
+      const py = oy !== null ? oy : (mode === 'horizon' ? stageH * 0.78 - hz.y - 24 : stageH * 0.75);
       const label = MEX_ITEMS[id][lang];
       ArcadeSound.sfx('item');
 
-      if (id === 'cobija') {
+      if (id === 'pambazo') {
+        shield = true; hudShield.classList.remove('is-hidden');
+        if (mode === 'horizon') hz.x = Math.min(stageW * 0.56, hz.x + 52);
+        if (mode === 'shooter') { sh.hp = Math.min(4, sh.hp + 1); syncHeartsHud(); }
+        score += Math.round(40 * DIFF_MULT[diff]);
+        addToast(lang === 'es' ? '🥖 ¡PAMBAZO ORIZABEÑO! +40' : '🥖 ORIZABA PAMBAZO! +40', px, py - 24, '#fde68a');
+      } else if (id === 'gordita') {
+        shield = true; hudShield.classList.remove('is-hidden');
+        score += Math.round(50 * DIFF_MULT[diff]);
+        addToast(lang === 'es' ? '🫓 ¡GORDITA ORIZABEÑA! +50' : '🫓 ORIZABA GORDITA! +50', px, py - 24, '#fb923c');
+      } else if (id === 'garnacha') {
+        tripleTimer = Math.max(tripleTimer, 5.5); score += Math.round(65 * DIFF_MULT[diff]);
+        addToast(lang === 'es' ? '🌶️ ¡GARNACHA DE ORIZABA! +65' : '🌶️ ORIZABA GARNACHA! +65', px, py - 24, '#f43f5e');
+      } else if (id === 'chileatole') {
+        shield = true; hudShield.classList.remove('is-hidden'); tripleTimer = Math.max(tripleTimer, 5.0);
+        score += Math.round(55 * DIFF_MULT[diff]);
+        addToast(lang === 'es' ? '🍵 ¡CHILEATOLE VERDE! +55' : '🍵 GREEN CHILEATOLE! +55', px, py - 24, '#84cc16');
+      } else if (id === 'jinicuil') {
+        score += Math.round(75 * DIFF_MULT[diff]); combo = Math.min(4, combo + 1);
+        addToast(lang === 'es' ? '🌿 ¡JINICUIL DULCE! +75' : '🌿 SWEET JINICUIL! +75', px, py - 24, '#a3e635');
+      } else if (id === 'coctel') {
+        if (mode === 'shooter') { sh.hp = Math.min(4, sh.hp + 1); syncHeartsHud(); }
+        if (mode === 'horizon') hz.x = Math.min(stageW * 0.56, hz.x + 50);
+        score += Math.round(70 * DIFF_MULT[diff]);
+        addToast(lang === 'es' ? '🦐 ¡CÓCTEL DE CAMARÓN! +70' : '🦐 SHRIMP COCKTAIL! +70', px, py - 24, '#fb7185');
+      } else if (id === 'cobija') {
         tigerTimer = 5.5;
-        if (mode === 'kart') turboTimer = Math.max(turboTimer, 4.5);
         addBurst(px, py, '#fb923c', 18);
         addToast(lang === 'es' ? '🐯 ¡COBIJA DE TIGRE!' : '🐯 TIGER BLANKET!', px, py - 24, '#fb923c');
       } else if (id === 'ajolote') {
         axolotlTimer = 9.0;
-        if (mode === 'kart') turboTimer = Math.max(turboTimer, 3.0);
         addBurst(px, py, '#f472b6', 18);
         addToast(lang === 'es' ? '🩷 ¡AJOLOTE AL RESCATE!' : '🩷 AXOLOTL ALLY!', px, py - 24, '#f472b6');
       } else if (id === 'coco') {
         shield = true; hudShield.classList.remove('is-hidden');
         tripleTimer = Math.max(tripleTimer, 5.5);
-        turboTimer = Math.max(turboTimer, 3.5);
         if (mode === 'shooter') { sh.hp = Math.min(4, sh.hp + 1); syncHeartsHud(); }
         if (mode === 'horizon') hz.x = Math.min(stageW * 0.56, hz.x + 56);
-        addBurst(px, py, '#38bdf8', 16);
         addToast(lang === 'es' ? '🥥 ¡AGÜITA DE COCO!' : '🥥 COCONUT WATER!', px, py - 24, '#38bdf8');
       } else if (id === 'elote') {
-        tripleTimer = 6.5; turboTimer = 4.0;
+        tripleTimer = 6.5;
         if (mode === 'horizon') hz.x = Math.min(stageW * 0.56, hz.x + 48);
-        addBurst(px, py, '#facc15', 14);
         addToast(`🌽 ${label}!`, px, py - 24, '#facc15');
       } else if (id === 'huarache') {
-        if (mode === 'shooter') {
-          sh.bullets.push({ x: sh.x, y: stageH * 0.80, vx: 0, vy: -520, dmg: 7, kind: 'huarache', rot: 0 });
-        } else if (mode === 'kart') {
-          kt.huaraches.push({ s: kt.s + 36, x: KART_LANES[kt.lane], rot: 0 });
-        }
+        if (mode === 'shooter') sh.bullets.push({ x: sh.x, y: stageH * 0.80, vx: 0, vy: -520, dmg: 7, kind: 'huarache', rot: 0 });
+        else score += 65;
         addToast(lang === 'es' ? '🩴 ¡Aguas con el huarache!' : '🩴 Flying Huarache!', px, py - 24, '#f59e0b');
-      } else if (id === 'molcajete') {
-        ArcadeSound.sfx('salsa');
-        if (mode === 'kart') kt.puddles.push({ s: Math.max(0, kt.s + 4), x: KART_LANES[kt.lane], life: 14 });
-        else score += 70;
-        addToast(lang === 'es' ? '🌶️ ¡Salsa de molcajete atrás!' : '🌶️ Salsa Trap Dropped!', px, py - 24, '#4ade80');
       } else if (id === 'sanjuan') {
         shield = true; hudShield.classList.remove('is-hidden');
-        addBurst(px, py, '#5eead4', 14);
         addToast(lang === 'es' ? '🥚 ¡Escudo San Juana!' : '🥚 San Juana Shield!', px, py - 24, '#5eead4');
       } else if (id === 'bolsa') {
         score += Math.round(80 * DIFF_MULT[diff]);
         if (mode === 'shooter') sh.eBullets = [];
-        if (mode === 'kart') turboTimer = Math.max(turboTimer, 2.2);
-        addBurst(px, py, '#fb7185', 18);
         addToast(`🛍️ ${label} +80!`, px, py - 24, '#fb7185');
       } else if (id === 'balero') {
         baleroTimer = 7.0;
-        addBurst(px, py, '#38bdf8', 14);
         addToast(`🪀 ${label}!`, px, py - 24, '#38bdf8');
       } else if (id === 'tortillas') {
         shield = true; hudShield.classList.remove('is-hidden');
         if (mode === 'horizon') hz.x = Math.min(stageW * 0.56, hz.x + 48);
         if (mode === 'shooter') { sh.hp = Math.min(4, sh.hp + 1); syncHeartsHud(); }
-        if (mode === 'kart') turboTimer = Math.max(turboTimer, 3.0);
         addToast(`🫓 ${label}!`, px, py - 24, '#fde68a');
+      } else if (id === 'tamal_jarocho') {
+        shield = true; hudShield.classList.remove('is-hidden');
+        if (mode === 'shooter') { sh.hp = Math.min(4, sh.hp + 1); syncHeartsHud(); }
+        addToast(lang === 'es' ? '🌿 ¡TAMAL JAROCHO! +Escudo' : '🌿 JAROCHO TAMAL! +Shield', px, py - 24, '#84cc16');
+      } else if (id === 'tamal_amarillo') {
+        score += Math.round(90 * DIFF_MULT[diff]);
+        addToast(lang === 'es' ? '🌽 ¡TAMALITO! +90' : '🌽 TAMALITO! +90', px, py - 24, '#facc15');
       } else {
         loteriaTimer = 7.0; score += Math.round(80 * DIFF_MULT[diff]);
-        if (mode === 'kart') turboTimer = Math.max(turboTimer, 3.2);
         addToast(lang === 'es' ? '🃏 ¡LOTERÍA! ×2 +80' : '🃏 LOTERÍA! ×2 +80', px, py - 24, '#c084fc');
       }
     }
 
-    itemBoxEl.addEventListener('click', () => activateMexItem());
+    if (itemBoxEl) itemBoxEl.addEventListener('click', () => activateMexItem());
 
     /* ---------------------------------------------------------------------
-       STRAIGHT 3-LANE OBSTACLE TRACK (Mode 03 — Rock-Solid Geometry, Zero Warping!)
-       --------------------------------------------------------------------- */
-    function buildKartTrackEntities() {
-      kt.obs = []; kt.pickups = []; kt.puddles = []; kt.huaraches = [];
-      // Well-spaced, genuinely readable Baches, Topes, 5.0s, Fecha Límite, Reportes, Stars & Piñatas!
-      const hazardKinds = ['bache', 'tope', 'exam5', 'duedate', 'reporte', 'bache'];
-      const step = diff === 'easy' ? 350 : (diff === 'hard' ? 235 : 285);
-      let rowIdx = 0;
-      for (let s = 340; s < RACE_LEN - 180; s += step) {
-        rowIdx++;
-        if (rowIdx % 4 === 0) {
-          // Generous row of 2 Piñata mystery boxes (no obstacles in this row!)
-          const openL = Math.floor(Math.random() * 3);
-          for (let l = 0; l < 3; l++) {
-            if (l !== openL) kt.pickups.push({ s, x: KART_LANES[l], pinata: true, taken: false });
-          }
-        } else if (rowIdx % 3 === 1) {
-          // Star lane + just 1 obstacle in another lane (2 completely safe lanes!)
-          const starL = Math.floor(Math.random() * 3);
-          const obsL = (starL + 1 + Math.floor(Math.random() * 2)) % 3;
-          kt.pickups.push({ s, x: KART_LANES[starL], pinata: false, taken: false });
-          kt.obs.push({ s, x: KART_LANES[obsL], kind: hazardKinds[Math.floor(Math.random() * hazardKinds.length)], hitCd: 0 });
-        } else {
-          // Easy: ALWAYS just 1 obstacle (2 open lanes!). Medium: 20% chance of 2. Hard: 38% chance of 2.
-          const clearL = Math.floor(Math.random() * 3);
-          const twoObs = (diff === 'medium' && Math.random() < 0.20) || (diff === 'hard' && Math.random() < 0.38);
-          let placed = 0;
-          for (let l = 0; l < 3; l++) {
-            if (l === clearL) continue;
-            if (!twoObs && placed >= 1) continue;
-            kt.obs.push({ s, x: KART_LANES[l], kind: hazardKinds[Math.floor(Math.random() * hazardKinds.length)], hitCd: 0 });
-            placed++;
-          }
-        }
-      }
-
-      // 5 competing racers: Hana, Matilda & Top 3 Ghosts — fairly paced so you can genuinely pass them and win!
-      const lb = (scoresByMode.kart || []).slice().sort((a, b) => b.score - a.score);
-      const topGhosts = lb.filter(e => e.name !== 'Hana' && e.name !== 'Matilda').slice(0, 3);
-      while (topGhosts.length < 3) topGhosts.push({ name: ['TuMaestra', 'S.Samuels', 'Zuli'][topGhosts.length], dino: ['glosa', 'ptero', 'biblio'][topGhosts.length] });
-
-      const baseAi = diff === 'easy' ? 168 : (diff === 'hard' ? 248 : 208);
-      kt.rivals = [
-        { kind: 'hana',    label: 'Hana',                 dino: 'rex',   ghost: false, s: 52,  x: KART_LANES[0], targetX: KART_LANES[0], spd: baseAi + 6,  baseSpd: baseAi + 6,  spin: 0, aiCd: 2.0 },
-        { kind: 'matilda', label: 'Matilda',              dino: 'glosa', ghost: false, s: 78,  x: KART_LANES[2], targetX: KART_LANES[2], spd: baseAi + 10, baseSpd: baseAi + 10, spin: 0, aiCd: 2.2 },
-        { kind: 'dino',    label: `👻 #1 ${topGhosts[0].name}`, dino: topGhosts[0].dino || 'glosa', ghost: true, s: 105, x: KART_LANES[1], targetX: KART_LANES[1], spd: baseAi + 14, baseSpd: baseAi + 14, spin: 0, aiCd: 1.9 },
-        { kind: 'dino',    label: `👻 #2 ${topGhosts[1].name}`, dino: topGhosts[1].dino || 'ptero', ghost: true, s: 38,  x: KART_LANES[2], targetX: KART_LANES[2], spd: baseAi + 2,  baseSpd: baseAi + 2,  spin: 0, aiCd: 2.3 },
-        { kind: 'dino',    label: `👻 #3 ${topGhosts[2].name}`, dino: topGhosts[2].dino || 'biblio', ghost: true, s: 22, x: KART_LANES[0], targetX: KART_LANES[0], spd: baseAi - 6,  baseSpd: baseAi - 6,  spin: 0, aiCd: 2.5 }
-      ];
-    }
-
-    /* ---------------------------------------------------------------------
-       RESET, START, GAME OVER & TOUCH BAR SYNC
+       RESET & START RUN
        --------------------------------------------------------------------- */
     function resetIdle() {
       phase = 'idle'; score = 0; themeIdx = 0; combo = 1; streak = 0; starsCount = 0;
       shield = selectedDino === 'glosa';
       invuln = 0; tigerTimer = 0; loteriaTimer = 0; baleroTimer = 0; tripleTimer = 0; turboTimer = 0; axolotlTimer = 0;
-      heldItem = null; rouletteTimer = 0; rouletteShow = null; honorShown = false; bhPulse = 0; suckAnim = 0;
+      heldItem = null; rouletteTimer = 0; rouletteShow = null; honorShown = false; bhPulse = 0; suckAnim = 0; lastPinataTime = null; screenShake = 0;
       particles = []; toasts = []; passedIds = new Set();
 
       document.body.classList.remove('is-playing-arcade');
@@ -863,25 +971,48 @@
       dinoStrip.classList.remove('is-locked');
       diffPills.classList.remove('is-locked');
 
-      // Mode 01 reset (Google Chrome Dino brisk pace & generous jump arc!)
+      // Mode 01 reset
       hz.x = stageW * 0.38; hz.y = 0; hz.vy = 0; hz.speed = 285; hz.dist = 0; hz.rim = false;
       hz.obs = []; hz.items = []; hz.sucked = []; hz.gates = []; hz.nextObs = 460; hz.nextStar = 280;
 
-      // Mode 02 reset (progressive waves!)
+      // Mode 02 reset
       sh.x = stageW * 0.5; sh.vx = 0; sh.hp = 3; sh.fireCd = 0; sh.axoCd = 0;
       sh.bullets = []; sh.eBullets = []; sh.enemies = []; sh.pickups = [];
       sh.boss = null; sh.wave = 1; sh.spawnCd = 0.9; sh.nextBossScore = 300;
 
-      // Mode 03 reset (Straight 3-Lane Obstacle Race, 3 Laps!)
-      kt.s = 0; kt.lane = 1; kt.x = 0; kt.speed = 0; kt.steer = 0;
-      kt.spin = 0; kt.slowTimer = 0; kt.lap = 1; kt.timeSec = 0; kt.rank = 6; kt.finishedRank = 0;
-      kt.up = false; kt.down = false;
-      buildKartTrackEntities();
+      // Mode 03 reset
+      orb.ang = -Math.PI * 0.5; orb.h = 0; orb.vh = 0;
+      orb.speed = diff === 'easy' ? 0.88 : (diff === 'hard' ? 1.28 : 1.08);
+      orb.obs = []; orb.items = []; orb.nextStar = 0.9; orb.dist = 0; orb.lowGrav = 0; orb.nextGrav = 7.5; orb.sucking = false; orb.suckT = 0;
 
-      hudScore.textContent = '0000';
+      // Mode 04 reset
+      const pMax = diff === 'easy' ? 90 : (diff === 'hard' ? 145 : 115);
+      pi.hp = pMax; pi.maxHp = pMax; pi.elapsed = 0; pi.swingPhase = 0;
+      pi.swingAmp = diff === 'easy' ? 0.55 : (diff === 'hard' ? 0.85 : 0.70);
+      pi.swingSpeed = diff === 'easy' ? 1.85 : (diff === 'hard' ? 2.65 : 2.20);
+      pi.pullState = 'idle'; pi.pullTimer = diff === 'easy' ? 4.2 : (diff === 'hard' ? 2.6 : 3.3);
+      pi.pullLift = 0; pi.swingAnim = 0; pi.swingCd = 0; pi.hitFlash = 0; pi.cheerPulse = 0;
+      pi.candies = []; pi.won = false; pi.winT = 0;
+
+      // Mode 05 reset
+      ex.hp = 3; ex.round = 1; ex.seq = []; ex.state = 'watch'; ex.showIdx = 0; ex.showTimer = 0;
+      ex.inputIdx = 0; ex.activeDir = null; ex.marks = []; ex.mood = 'teach';
+      ex.feedbackTxt = ''; ex.feedbackTimer = 0; ex.dinoHop = 0; ex.perfectStreak = 0; ex.roundHadMistake = false;
+
+      // Mode 06 reset
+      ob.hp = 100; ob.maxHp = 100; ob.shielding = false; ob.shieldStart = 0; ob.parryFlash = 0;
+      ob.parryCount = 0; ob.blocks = 0; ob.wave = 1; ob.elapsed = 0;
+      ob.meteors = []; ob.pendingQueue = []; ob.spawnCd = 1.0; ob.intensity = 0.25; ob.flash = 0; ob.hurtFlash = 0;
+
+      if (pauseBtn) { pauseBtn.classList.add('is-hidden'); pauseBtn.textContent = '⏸'; }
+      if (pauseOverlay) { pauseOverlay.classList.remove('is-visible'); pauseOverlay.setAttribute('aria-hidden', 'true'); }
+
+      hudScore.textContent = mode === 'pinata' ? '0.0s' : '0000';
       hudScoreWrap.style.display = '';
-      hudWorld.textContent = mode === 'shooter' ? GCOPY[lang].spaceWorld : (mode === 'kart' ? GCOPY[lang].mexicoWorld : (lang === 'es' ? ART.SKY_THEMES[0].nameEs : ART.SKY_THEMES[0].nameEn));
-      hudShield.classList.toggle('is-hidden', !shield);
+      hudWorld.textContent = mode === 'horizon'
+        ? (lang === 'es' ? ART.SKY_THEMES[0].nameEs : ART.SKY_THEMES[0].nameEn)
+        : (GCOPY[lang].worlds[mode] || 'Orizaba');
+      hudShield.classList.toggle('is-hidden', !shield || (mode !== 'horizon' && mode !== 'shooter'));
       hudFever.classList.add('is-hidden');
       hudAxolotl.classList.add('is-hidden');
       hudGravity.classList.add('is-hidden');
@@ -896,18 +1027,21 @@
     }
 
     function startRun() {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       ArcadeSound.unlockAndEnsure();
       ArcadeSound.playModeTrack(mode);
       resetIdle();
       phase = 'playing';
       runStart = performance.now();
       submitted = false;
-      if (mode === 'kart') kt.speed = 155; // snappy rolling launch off the line!
+      if (mode === 'exam') startExamRound(true);
       document.body.classList.add('is-playing-arcade');
       arenaFrame.classList.add('is-playing');
       dinoStrip.classList.add('is-locked');
       diffPills.classList.add('is-locked');
-      hudScoreWrap.style.display = mode === 'kart' ? 'none' : '';
+      hudScoreWrap.style.display = '';
+      if (pauseBtn) pauseBtn.classList.remove('is-hidden');
+      renderCheatSheet();
       startOverlay.classList.remove('is-visible');
       gameoverOverlay.classList.remove('is-visible');
       syncHeartsHud();
@@ -918,30 +1052,47 @@
 
     function syncTouchButtons() {
       const isEs = lang === 'es';
-      touchDrift.classList.add('is-hidden');
-      touchBrake.classList.toggle('is-hidden', mode !== 'kart' || phase !== 'playing');
-      touchDrift.textContent = isEs ? 'DERRAPE' : 'DRIFT';
-      touchBrake.textContent = isEs ? 'FRENO' : 'BRAKE';
-      if (mode === 'horizon') {
-        touchLeft.textContent = isEs ? '↓ Bajar' : '↓ Drop';
-        touchRight.textContent = phase === 'gameover' ? GCOPY[lang].retryBtn : (isEs ? '↑ Saltar' : '↑ Jump');
-      } else {
-        touchLeft.textContent = isEs ? '← Izq' : '← Left';
-        touchRight.textContent = phase === 'gameover' ? GCOPY[lang].retryBtn : (isEs ? 'Der →' : 'Right →');
+      if (touchDpad) {
+        touchDpad.classList.toggle('is-hidden', mode !== 'exam' || phase !== 'playing');
       }
-      touchRight.classList.toggle('is-rematch', phase === 'gameover');
+      if (touchControls) {
+        touchControls.classList.toggle('is-hidden', mode === 'exam' && phase === 'playing');
+      }
+      const singleActionMode = (mode === 'pinata' || mode === 'obsidian');
+      if (touchLeft) touchLeft.classList.toggle('is-hidden', singleActionMode);
+      if (touchRight) touchRight.classList.toggle('is-hidden', singleActionMode);
+      if (touchAction) {
+        touchAction.classList.toggle('is-hidden', !singleActionMode);
+        if (mode === 'pinata') {
+          touchAction.textContent = phase === 'gameover' ? GCOPY[lang].retryBtn : (isEs ? '🪅 ¡DALE! (PEGAR)' : '🪅 SWING!');
+        } else if (mode === 'obsidian') {
+          touchAction.textContent = phase === 'gameover' ? GCOPY[lang].retryBtn : (isEs ? '🛡️ ESCUDO DE OBSIDIANA (MANTENER)' : '🛡️ OBSIDIAN SHIELD (HOLD)');
+        }
+      }
+      if (mode === 'horizon' || mode === 'orbital') {
+        if (touchLeft) touchLeft.textContent = isEs ? '↓ Bajar' : '↓ Drop';
+        if (touchRight) touchRight.textContent = phase === 'gameover' ? GCOPY[lang].retryBtn : (isEs ? '↑ Saltar' : '↑ Jump');
+      } else if (mode === 'shooter') {
+        if (touchLeft) touchLeft.textContent = isEs ? '← Izq' : '← Left';
+        if (touchRight) touchRight.textContent = phase === 'gameover' ? GCOPY[lang].retryBtn : (isEs ? 'Der →' : 'Right →');
+      }
+      if (touchRight) touchRight.classList.toggle('is-rematch', phase === 'gameover');
     }
 
     function showGameOver(customKicker = null) {
       phase = 'gameover';
+      ob.shielding = false;
+      if (touchAction) touchAction.classList.remove('is-held');
       document.body.classList.remove('is-playing-arcade');
       arenaFrame.classList.remove('is-playing');
       dinoStrip.classList.remove('is-locked');
       diffPills.classList.remove('is-locked');
       hudScoreWrap.style.display = '';
+      if (pauseBtn) pauseBtn.classList.add('is-hidden');
+      if (pauseOverlay) { pauseOverlay.classList.remove('is-visible'); pauseOverlay.setAttribute('aria-hidden', 'true'); }
       syncHeartsHud();
       drawItemBox();
-      ArcadeSound.sfx(mode === 'kart' && kt.finishedRank > 0 && kt.finishedRank <= 3 ? 'overtake' : 'gameover');
+      ArcadeSound.sfx(mode === 'pinata' && pi.won ? 'overtake' : 'gameover');
 
       const finalScore = Math.min(99999, Math.floor(score));
       const d = GCOPY[lang];
@@ -1001,7 +1152,7 @@
       if (submitted) return;
       const nick = document.getElementById('go-nick').value.trim();
       if (!nick) return;
-      const res = await submitScore(mode, nick, Math.min(99999, Math.floor(score)), selectedDino, themeIdx + 1, Math.max(1000, Math.round(performance.now() - runStart)));
+      const res = await submitScore(mode, nick, Math.min(99999, Math.floor(score)), selectedDino, themeIdx + 1, Math.max(1000, Math.round(performance.now() - runStart)), lastPinataTime);
       if (res.ok) {
         submitted = true;
         document.getElementById('go-submit-form').classList.add('is-hidden');
@@ -1010,110 +1161,166 @@
     });
 
     /* ---------------------------------------------------------------------
-       PROPORTIONAL JUMP (Mode 01) + KEYBOARD & TOUCH INPUTS
+       INPUT HANDLERS (ALL 6 MODES — KEYBOARD, MOUSE & MOBILE TOUCH!)
        --------------------------------------------------------------------- */
     function startHorizonJump() {
       if (phase !== 'playing') return;
       if (hz.y <= 3 || coyote > 0) {
-        // True Google Chrome Dino jump: EVERY Space/↑ tap delivers a full, crisp 140px forward-arcing leap!
         hz.vy = selectedDino === 'narraptor' ? 780 : 755;
         hz.y = Math.max(hz.y, 3); coyote = 0;
         ArcadeSound.sfx('jump'); addBurst(hz.x, stageH * 0.78, '#ffd87a', 6);
       } else jumpBuf = 0.16;
     }
-    // Just like Google Chrome Dino: releasing Space never cuts your jump short (press ↓ to fast-drop!)
-    function releaseHorizonJump() {}
 
-    function shiftKartLane(delta) {
-      if (phase !== 'playing' || mode !== 'kart') return;
-      const next = Math.max(0, Math.min(2, kt.lane + delta));
-      if (next !== kt.lane) {
-        kt.lane = next;
-        kt.steer = delta * 1.1;
-        ArcadeSound.sfx('select');
+    function togglePause() {
+      if (phase === 'playing') {
+        phase = 'paused'; ob.shielding = false;
+        if (pauseOverlay) { pauseOverlay.classList.add('is-visible'); pauseOverlay.setAttribute('aria-hidden', 'false'); }
+        if (pauseBtn) pauseBtn.textContent = '▶';
+      } else if (phase === 'paused') {
+        phase = 'playing';
+        if (pauseOverlay) { pauseOverlay.classList.remove('is-visible'); pauseOverlay.setAttribute('aria-hidden', 'true'); }
+        if (pauseBtn) pauseBtn.textContent = '⏸';
+        loop.last = performance.now();
+      }
+    }
+    if (pauseBtn) pauseBtn.addEventListener('click', togglePause);
+    const resumeBtn = document.getElementById('btn-resume');
+    if (resumeBtn) resumeBtn.addEventListener('click', togglePause);
+    const pauseRestartBtn = document.getElementById('btn-pause-restart');
+    if (pauseRestartBtn) pauseRestartBtn.addEventListener('click', startRun);
+
+    function setObsidianShield(on) {
+      if (phase !== 'playing' || mode !== 'obsidian') { ob.shielding = false; return; }
+      if (on && !ob.shielding) {
+        ob.shielding = true;
+        ob.shieldStart = performance.now() * 0.001;
+        ob.hp = Math.max(1, ob.hp - 1.8);
+        ArcadeSound.sfx('harden');
+        if (touchAction) touchAction.classList.add('is-held');
+      } else if (!on && ob.shielding) {
+        ob.shielding = false;
+        if (touchAction) touchAction.classList.remove('is-held');
       }
     }
 
     window.addEventListener('keydown', e => {
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-      if (e.code === 'Space') {
-        e.preventDefault();
+      if (e.code === 'KeyP' || e.code === 'Escape') {
+        if (phase === 'playing' || phase === 'paused') { e.preventDefault(); togglePause(); }
+        return;
+      }
+      if (phase === 'paused') return;
+
+      if (mode === 'exam' && phase === 'playing') {
+        if (!e.repeat) {
+          if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); handleExamInput('up'); return; }
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); handleExamInput('right'); return; }
+          if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); handleExamInput('down'); return; }
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); handleExamInput('left'); return; }
+        }
+      }
+
+      if (e.code === 'Space' || e.code === 'Enter') {
+        if (e.code === 'Space') e.preventDefault();
         if (phase === 'idle' || phase === 'gameover') { startRun(); return; }
         if (!e.repeat) {
           if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
-          else activateMexItem();
+          else if (mode === 'orbital') { startOrbitalJump(); }
+          else if (mode === 'pinata') { swingPinata(); }
+          else if (mode === 'obsidian') { setObsidianShield(true); }
+          else if (mode === 'shooter') { activateMexItem(); }
         }
       } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
         e.preventDefault();
         if (phase === 'idle' || phase === 'gameover') { startRun(); return; }
-        if (mode === 'horizon' && !e.repeat) { jumpHeld = true; startHorizonJump(); }
-        else if (mode === 'kart') kt.up = true;
+        if (!e.repeat) {
+          if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
+          else if (mode === 'orbital') { startOrbitalJump(); }
+          else if (mode === 'pinata') { swingPinata(); }
+          else if (mode === 'obsidian') { setObsidianShield(true); }
+        }
       } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
         e.preventDefault(); duckHeld = true;
         if (mode === 'horizon' && hz.y > 4) { hz.vy = Math.min(hz.vy, -940); ArcadeSound.sfx('slam'); }
-        else if (mode === 'kart') kt.down = true;
+        else if (mode === 'orbital' && orb.h > 4) { orb.vh = Math.min(orb.vh, -760); ArcadeSound.sfx('slam'); }
       } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
         e.preventDefault();
         if (mode === 'shooter') sh.left = true;
-        else if (mode === 'kart' && !e.repeat) shiftKartLane(-1);
       } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
         e.preventDefault();
         if (mode === 'shooter') sh.right = true;
-        else if (mode === 'kart' && !e.repeat) shiftKartLane(1);
-      } else if (e.code === 'KeyE') {
+      } else if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
         if (phase === 'playing') activateMexItem();
       }
     });
 
     window.addEventListener('keyup', e => {
-      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-        if (mode === 'horizon') { jumpHeld = false; releaseHorizonJump(); }
-        if (e.code !== 'Space') kt.up = false;
+      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        if (mode === 'horizon') jumpHeld = false;
+        if (mode === 'obsidian') setObsidianShield(false);
       }
-      if (e.code === 'ArrowDown' || e.code === 'KeyS') { duckHeld = false; kt.down = false; }
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { sh.left = false; }
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') { sh.right = false; }
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') duckHeld = false;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') sh.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') sh.right = false;
     });
 
-    // Touch controls
-    touchLeft.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      if (mode === 'horizon') { duckHeld = true; if (hz.y > 4) { hz.vy = Math.min(hz.vy, -940); ArcadeSound.sfx('slam'); } }
-      else if (mode === 'shooter') sh.left = true;
-      else shiftKartLane(-1);
-    });
-    touchLeft.addEventListener('pointerup', () => { duckHeld = false; sh.left = false; });
-    touchLeft.addEventListener('pointercancel', () => { duckHeld = false; sh.left = false; });
+    if (touchLeft) {
+      touchLeft.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (mode === 'horizon') { duckHeld = true; if (hz.y > 4) { hz.vy = Math.min(hz.vy, -940); ArcadeSound.sfx('slam'); } }
+        else if (mode === 'orbital') { duckHeld = true; if (orb.h > 4) { orb.vh = Math.min(orb.vh, -760); ArcadeSound.sfx('slam'); } }
+        else if (mode === 'shooter') sh.left = true;
+      });
+      touchLeft.addEventListener('pointerup', () => { duckHeld = false; sh.left = false; });
+      touchLeft.addEventListener('pointercancel', () => { duckHeld = false; sh.left = false; });
+    }
 
-    touchRight.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      if (phase === 'idle' || phase === 'gameover') { startRun(); return; }
-      if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
-      else if (mode === 'shooter') sh.right = true;
-      else shiftKartLane(1);
-    });
-    touchRight.addEventListener('pointerup', () => { jumpHeld = false; releaseHorizonJump(); sh.right = false; });
-    touchRight.addEventListener('pointercancel', () => { jumpHeld = false; releaseHorizonJump(); sh.right = false; });
+    if (touchRight) {
+      touchRight.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (phase === 'idle' || phase === 'gameover') { startRun(); return; }
+        if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
+        else if (mode === 'orbital') { startOrbitalJump(); }
+        else if (mode === 'shooter') sh.right = true;
+      });
+      touchRight.addEventListener('pointerup', () => { jumpHeld = false; sh.right = false; });
+      touchRight.addEventListener('pointercancel', () => { jumpHeld = false; sh.right = false; });
+    }
 
-    touchBrake.addEventListener('pointerdown', e => { e.preventDefault(); kt.down = true; });
-    touchBrake.addEventListener('pointerup', () => { kt.down = false; });
-    touchBrake.addEventListener('pointercancel', () => { kt.down = false; });
-    touchItem.addEventListener('pointerdown', e => { e.preventDefault(); activateMexItem(); });
+    if (touchAction) {
+      touchAction.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (phase === 'idle' || phase === 'gameover') { startRun(); return; }
+        if (mode === 'pinata') swingPinata();
+        else if (mode === 'obsidian') setObsidianShield(true);
+      });
+      touchAction.addEventListener('pointerup', () => { if (mode === 'obsidian') setObsidianShield(false); });
+      touchAction.addEventListener('pointercancel', () => { if (mode === 'obsidian') setObsidianShield(false); });
+      touchAction.addEventListener('pointerleave', () => { if (mode === 'obsidian') setObsidianShield(false); });
+    }
+
+    if (touchItem) touchItem.addEventListener('pointerdown', e => { e.preventDefault(); activateMexItem(); });
+
+    if (touchDpad) {
+      touchDpad.querySelectorAll('.dpad-btn').forEach(btn => {
+        btn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          const dir = btn.dataset.dir;
+          btn.classList.add('is-flash');
+          setTimeout(() => btn.classList.remove('is-flash'), 140);
+          handleExamInput(dir);
+        });
+      });
+    }
 
     canvas.addEventListener('pointerdown', e => {
       if (phase !== 'playing') return;
       if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
-      else if (mode === 'shooter') sh.dragX = e.clientX;
-      else if (mode === 'kart') {
-        const rect = canvas.getBoundingClientRect();
-        const frac = (e.clientX - rect.left) / Math.max(1, rect.width);
-        const targetLane = frac < 0.36 ? 0 : (frac > 0.64 ? 2 : 1);
-        if (targetLane !== kt.lane) {
-          kt.steer = (targetLane - kt.lane) * 0.9;
-          kt.lane = targetLane;
-          ArcadeSound.sfx('select');
-        }
-      }
+      else if (mode === 'orbital') { startOrbitalJump(); }
+      else if (mode === 'shooter') { sh.dragX = e.clientX; }
+      else if (mode === 'pinata') { swingPinata(); }
+      else if (mode === 'obsidian') { setObsidianShield(true); }
     });
     canvas.addEventListener('pointermove', e => {
       if (phase === 'playing' && mode === 'shooter' && sh.dragX !== null) {
@@ -1121,10 +1328,14 @@
         sh.dragX = e.clientX;
       }
     });
-    window.addEventListener('pointerup', () => { if (jumpHeld) { jumpHeld = false; releaseHorizonJump(); } sh.dragX = null; });
+    window.addEventListener('pointerup', () => {
+      if (jumpHeld) jumpHeld = false;
+      sh.dragX = null;
+      if (mode === 'obsidian' && ob.shielding) setObsidianShield(false);
+    });
 
     /* ---------------------------------------------------------------------
-       MODE 01: EVENT HORIZON ESCAPE (Fixed Fair Pace & Real Collision Loss!)
+       MODE 01: EVENT HORIZON ESCAPE
        --------------------------------------------------------------------- */
     function updateHorizon(dt) {
       const groundY = stageH * 0.78;
@@ -1132,8 +1343,9 @@
       const deathX = stageW * 0.145, rimX = stageW * 0.255;
       const diffSpd = diff === 'easy' ? 0.88 : (diff === 'hard' ? 1.18 : 1.0);
 
-      // Brisk, classic Google Chrome Dino pace (~285 px/s -> ~205 px horizontal arc per jump!)
-      hz.speed = Math.min(540, (285 + score * 0.075) * diffSpd) * (tigerTimer > 0 ? 1.14 : 1);
+      const startSpd = diff === 'easy' ? 245 : (diff === 'hard' ? 355 : 295);
+      const rampRate = diff === 'easy' ? 0.14 : (diff === 'hard' ? 0.28 : 0.20);
+      hz.speed = Math.min(720, startSpd + score * rampRate) * (tigerTimer > 0 ? 1.14 : 1);
       const dx = hz.speed * dt;
       hz.dist += dx;
 
@@ -1142,6 +1354,7 @@
       if (tigerTimer <= 0 && hz.y <= 2) hz.x = Math.max(deathX - 4, hz.x - pull * dt);
       hz.rim = hz.x < rimX;
       hudGravity.classList.toggle('is-hidden', !hz.rim);
+      if (hz.rim) hudGravity.textContent = '×3 RIM';
 
       const mult = (hz.rim ? 3 : 1) * (loteriaTimer > 0 ? 2 : 1) * DIFF_MULT[diff];
       score += dt * 11 * mult;
@@ -1159,29 +1372,31 @@
       hz.vy -= grav * dt; hz.y += hz.vy * dt;
       if (hz.y <= 0) { hz.y = 0; hz.vy = 0; }
 
-      // Well-spaced clear obstacles matched to the full Google-Dino jump arc
       hz.nextObs -= dx;
       if (hz.nextObs <= 0) {
-        const pool = ['books', 'quetzal', 'pyramid', 'volcano', 'duedate', 'exam5'];
+        const pool = diff === 'easy'
+          ? ['books', 'pyramid', 'volcano', 'duedate']
+          : ['books', 'quetzal', 'pyramid', 'volcano', 'duedate', 'exam5', 'gaming_tv'];
         const kind = pool[Math.floor(Math.random() * pool.length)];
-        const flying = kind === 'quetzal' && score > 180 && Math.random() < 0.38;
-        hz.obs.push({ x: stageW + 60, kind, flying, hit: false });
-        const minGap = diff === 'hard' ? 335 : (diff === 'easy' ? 445 : 385);
-        hz.nextObs = Math.max(minGap, 485 - score * 0.02) + Math.random() * 170;
+        const flyingChance = diff === 'easy' ? 0 : (diff === 'hard' ? 0.45 : 0.32);
+        const flying = (diff !== 'easy') && (kind === 'quetzal' || Math.random() < flyingChance * 0.45);
+        hz.obs.push({ x: stageW + 60, kind: flying ? 'quetzal' : kind, flying, hit: false });
+        const pairChance = diff === 'hard' ? 0.28 : (diff === 'medium' ? 0.14 : 0);
+        if (!flying && Math.random() < pairChance) hz.obs.push({ x: stageW + 108, kind: 'books', flying: false, hit: false });
+        const baseGap = diff === 'easy' ? 500 : (diff === 'hard' ? 340 : 410);
+        const minGap  = diff === 'easy' ? 275 : (diff === 'hard' ? 225 : 245);
+        const gapShrink = diff === 'easy' ? 0.10 : (diff === 'hard' ? 0.22 : 0.15);
+        const variance = (Math.random() < 0.35 ? 45 : 140) + Math.random() * 140;
+        hz.nextObs = Math.max(minGap, baseGap - score * gapShrink) + variance;
       }
 
-      // Stars & Piñatas placed HIGH in jump arcs (so you MUST jump to grab them — zero free saves standing still!)
       hz.nextStar -= dx;
       if (hz.nextStar <= 0) {
-        if (Math.random() < 0.22) {
-          hz.items.push({ x: stageW + 50, yOff: 96, pinata: true });
-        } else {
-          for (let k = 0; k < 3; k++) hz.items.push({ x: stageW + 50 + k * 36, yOff: 74 + (k === 1 ? 34 : 0), pinata: false });
-        }
+        if (Math.random() < 0.24) hz.items.push({ x: stageW + 50, yOff: 96, pinata: true });
+        else for (let k = 0; k < 3; k++) hz.items.push({ x: stageW + 50 + k * 36, yOff: 74 + (k === 1 ? 34 : 0), pinata: false });
         hz.nextStar = 290 + Math.random() * 170;
       }
 
-      // Real fair collision (if you don't jump, you definitely get hit and lose!)
       const pLeft = hz.x - 16, pRight = hz.x + 16, pBot = groundY - hz.y, pTop = pBot - (duckHeld && hz.y < 6 ? 18 : 30);
       for (let i = hz.obs.length - 1; i >= 0; i--) {
         const o = hz.obs[i]; o.x -= dx;
@@ -1203,7 +1418,7 @@
               addBurst(hz.x, pTop, '#5eead4', 15); ArcadeSound.sfx('shield');
             } else {
               streak = 0; combo = 1; invuln = 0.55;
-              hz.x -= Math.round(92 * scaleX); // Strong real setback: 2 hits = black hole!
+              hz.x -= Math.round(92 * scaleX);
               addBurst(hz.x, pTop, '#fb7185', 14); ArcadeSound.sfx('hit');
               if (hz.x <= deathX) { phase = 'sucking'; suckAnim = 0; bhPulse = 1.2; return; }
             }
@@ -1211,7 +1426,6 @@
         }
       }
 
-      // Collectibles (Bibliosaurus magnet only pulls stars when you jump near them or Axolotl ally helps!)
       const magR = axolotlTimer > 0 ? 115 : (selectedDino === 'biblio' && hz.y > 18 ? 110 : 34);
       for (let i = hz.items.length - 1; i >= 0; i--) {
         const it = hz.items[i]; it.x -= dx;
@@ -1223,19 +1437,13 @@
           iy = groundY - it.yOff;
         }
         if (dist < 32) {
-          if (it.pinata) {
-            grantRandomMexItem(it.x, iy);
-            hz.x = Math.min(stageW * 0.54, hz.x + 30 * scaleX);
-          } else {
-            starsCount++;
-            streak += selectedDino === 'rex' ? 2 : 1;
-            combo = Math.min(4, 1 + Math.floor(streak / 3));
-            const pts = Math.round(18 * combo * mult);
-            score += pts;
+          if (it.pinata) { grantRandomMexItem(it.x, iy); hz.x = Math.min(stageW * 0.54, hz.x + 30 * scaleX); }
+          else {
+            starsCount++; streak += selectedDino === 'rex' ? 2 : 1; combo = Math.min(4, 1 + Math.floor(streak / 3));
+            const pts = Math.round(18 * combo * mult); score += pts;
             hz.x = Math.min(stageW * 0.54, hz.x + 15 * scaleX);
             if (selectedDino === 'glosa' && !shield && starsCount % 15 === 0) {
-              shield = true; hudShield.classList.remove('is-hidden');
-              addToast('✦ ESCUDO!', hz.x, pTop - 16, '#5eead4');
+              shield = true; hudShield.classList.remove('is-hidden'); addToast('✦ ESCUDO!', hz.x, pTop - 16, '#5eead4');
             }
             addBurst(it.x, iy, '#ffd87a', 8); addToast(`+${pts} ★`, it.x, iy - 12, '#ffd87a');
             ArcadeSound.sfx('star', combo);
@@ -1265,7 +1473,7 @@
     }
 
     /* ---------------------------------------------------------------------
-       MODE 02: ¡SALVA EL SEMESTRE! (Space Shooter + Dino Ships + Progressive Waves!)
+       MODE 02: ¡SALVA EL SEMESTRE! (Space Shooter)
        --------------------------------------------------------------------- */
     function spawnShooterBoss() {
       const which = (sh.wave - 1) % 3;
@@ -1290,13 +1498,10 @@
 
     function updateShooter(dt) {
       const speed = (selectedDino === 'narraptor' || selectedDino === 'ptero') ? 400 : 340;
-      if (sh.left) sh.vx = -speed;
-      else if (sh.right) sh.vx = speed;
-      else sh.vx *= 0.80;
+      if (sh.left) sh.vx = -speed; else if (sh.right) sh.vx = speed; else sh.vx *= 0.80;
       sh.x = Math.max(34, Math.min(stageW - 34, sh.x + sh.vx * dt));
       const py = stageH * 0.87;
 
-      // Auto-fire crisp twin plasma bolts from Dino Spaceship!
       sh.fireCd -= dt;
       const fireRate = (tigerTimer > 0 || tripleTimer > 0) ? 0.16 : 0.23;
       if (sh.fireCd <= 0) {
@@ -1310,32 +1515,22 @@
         ArcadeSound.sfx('pew');
       }
 
-      // Ajolote Cósmico ally fires pink homing bolts alongside your ship!
       if (axolotlTimer > 0) {
         sh.axoCd -= dt;
-        if (sh.axoCd <= 0) {
-          sh.axoCd = 0.42;
-          sh.bullets.push({ x: sh.x + 48, y: py - 22, vx: 0, vy: -540, dmg: 2, kind: 'axo' });
-        }
+        if (sh.axoCd <= 0) { sh.axoCd = 0.42; sh.bullets.push({ x: sh.x + 48, y: py - 22, vx: 0, vy: -540, dmg: 2, kind: 'axo' }); }
       }
 
-      // Progressive wave pacing (gentle Wave 1, gradually intensifies!)
       if (!sh.boss) {
         sh.spawnCd -= dt;
         const waveFactor = Math.max(0.55, 1.0 - (sh.wave - 1) * 0.10);
         const baseRate = diff === 'easy' ? 1.40 : (diff === 'hard' ? 0.82 : 1.12);
         if (sh.spawnCd <= 0) {
           sh.spawnCd = baseRate * waveFactor;
-          // Early waves feature simpler foes; later waves add Reporte & Expulsión
           const pool = sh.wave === 1 ? ['exam5', 'duedate', 'speech', 'popquiz'] : ['exam5', 'duedate', 'speech', 'popquiz', 'reporte', 'expulsion'];
           const kind = pool[Math.floor(Math.random() * pool.length)];
           const hp = (kind === 'expulsion' || kind === 'reporte') ? 3 : (kind === 'duedate' ? 2 : 1);
           const spd = (diff === 'easy' ? 48 : (diff === 'hard' ? 84 : 62)) + (sh.wave - 1) * 11;
-          sh.enemies.push({
-            kind, x: 48 + Math.random() * (stageW - 96), y: -24,
-            vy: spd, phase: Math.random() * 6.28, hp, maxHp: hp,
-            shootCd: 1.9 + Math.random() * 1.6
-          });
+          sh.enemies.push({ kind, x: 48 + Math.random() * (stageW - 96), y: -24, vy: spd, phase: Math.random() * 6.28, hp, maxHp: hp, shootCd: 1.9 + Math.random() * 1.6 });
         }
         if (score >= sh.nextBossScore) { sh.nextBossScore += 440; spawnShooterBoss(); }
       } else {
@@ -1346,7 +1541,6 @@
         if (b.fireCd <= 0) {
           b.fireCd = diff === 'easy' ? 1.50 : (diff === 'hard' ? 0.92 : 1.22);
           if (b.which === 2) {
-            // Hana & Matilda toss giant glowing TENNIS BALLS that explode into dodgeable rings!
             sh.eBullets.push({ x: b.x - 28, y: b.y + 24, vx: -36, vy: 155, kind: 'megaball', fuse: 1.05 });
             sh.eBullets.push({ x: b.x + 28, y: b.y + 24, vx:  36, vy: 155, kind: 'megaball', fuse: 1.15 });
           } else {
@@ -1359,30 +1553,25 @@
       }
 
       const mult = (loteriaTimer > 0 ? 2 : 1) * DIFF_MULT[diff];
-
-      // Update player bullets
       for (let i = sh.bullets.length - 1; i >= 0; i--) {
         const bl = sh.bullets[i];
         bl.x += bl.vx * dt; bl.y += bl.vy * dt;
         if (bl.kind === 'huarache') bl.rot += dt * 16;
         if (bl.y < -30) { sh.bullets.splice(i, 1); continue; }
-
         if (sh.boss && Math.hypot(bl.x - sh.boss.x, bl.y - sh.boss.y) < 52) {
           sh.boss.hp -= bl.dmg;
           addBurst(bl.x, bl.y, sh.boss.which === 2 ? '#f472b6' : '#ffd87a', 6);
           sh.bullets.splice(i, 1);
           if (sh.boss.hp <= 0) {
-            const reward = Math.round(220 * mult);
-            score += reward;
+            const reward = Math.round(220 * mult); score += reward;
             addBurst(sh.boss.x, sh.boss.y, '#ec4899', 26);
             addToast(sh.boss.which === 2 ? `🐾 +${reward} PTS!` : `♛ +${reward} PTS!`, sh.boss.x, sh.boss.y, '#ffd87a');
-            sh.pickups.push({ x: sh.boss.x, y: sh.boss.y, vy: 105, pinata: true });
-            sh.boss = null; sh.wave++;
-            ArcadeSound.sfx('overtake');
+            sh.pickups.push({ x: sh.boss.x - 26, y: sh.boss.y, vy: 105, pinata: true });
+            sh.pickups.push({ x: sh.boss.x + 28, y: sh.boss.y, vy: 118, heart: true });
+            sh.boss = null; sh.wave++; ArcadeSound.sfx('overtake');
           } else ArcadeSound.sfx('hit');
           continue;
         }
-
         let hit = false;
         for (let j = sh.enemies.length - 1; j >= 0; j--) {
           const en = sh.enemies[j];
@@ -1405,8 +1594,7 @@
 
       for (let i = sh.enemies.length - 1; i >= 0; i--) {
         const en = sh.enemies[i];
-        en.y += en.vy * dt;
-        en.x += Math.sin(en.y * 0.022 + en.phase) * 38 * dt;
+        en.y += en.vy * dt; en.x += Math.sin(en.y * 0.022 + en.phase) * 38 * dt;
         en.x = Math.max(34, Math.min(stageW - 34, en.x));
         en.shootCd -= dt;
         if (en.shootCd <= 0 && en.y > 42 && en.y < stageH * 0.56) {
@@ -1423,14 +1611,11 @@
       }
 
       for (let i = sh.eBullets.length - 1; i >= 0; i--) {
-        const eb = sh.eBullets[i];
-        eb.x += eb.vx * dt; eb.y += eb.vy * dt;
-        // Giant Hana & Matilda tennis balls EXPLODE mid-air into a dodgeable ring of sparks!
+        const eb = sh.eBullets[i]; eb.x += eb.vx * dt; eb.y += eb.vy * dt;
         if (eb.kind === 'megaball') {
           eb.fuse -= dt;
           if (eb.fuse <= 0) {
-            addBurst(eb.x, eb.y, '#a3e635', 14);
-            ArcadeSound.sfx('bonk');
+            addBurst(eb.x, eb.y, '#a3e635', 14); ArcadeSound.sfx('bonk');
             const spokes = diff === 'easy' ? 5 : 7;
             for (let k = 0; k < spokes; k++) {
               const a = (Math.PI * 2 * k) / spokes;
@@ -1457,7 +1642,11 @@
           pk.y += (py - 8 - pk.y) * Math.min(1, dt * 10);
         }
         if (dist < 36) {
-          if (pk.pinata) grantRandomMexItem(pk.x, pk.y);
+          if (pk.heart) {
+            sh.hp = Math.min(5, sh.hp + 1); syncHeartsHud();
+            addBurst(pk.x, pk.y, '#fb7185', 14); addToast('♥ +1 VIDA', pk.x, pk.y - 12, '#fb7185');
+            ArcadeSound.sfx('overtake');
+          } else if (pk.pinata) grantRandomMexItem(pk.x, pk.y);
           else { starsCount++; score += Math.round(25 * mult); addBurst(pk.x, pk.y, '#ffd87a', 8); ArcadeSound.sfx('star'); }
           sh.pickups.splice(i, 1);
         } else if (pk.y > stageH + 35) sh.pickups.splice(i, 1);
@@ -1476,316 +1665,662 @@
     }
 
     /* ---------------------------------------------------------------------
-       MODE 03: COPA TUMAESTRA (ROCK-SOLID STRAIGHT 3-LANE OBSTACLE RACE!)
-       - Clean 3-lane Mexican barrio street (zero broken curves!)
-       - Crisp big icons: Baches, Topes, 5.0, Fecha Límite, Reporte, Stars & Piñatas
-       - Auto-accelerates; switch lanes cleanly with ← → / A D / Click lane!
-       - Finish 3 Laps against Hana, Matilda & 3 Top 10 Ghosts!
+       MODE 03: CORREDOR ORBITAL (Super Cosmic + Orizaba Vectors + Wide Fair Gaps!)
        --------------------------------------------------------------------- */
-    function updateKart(dt) {
-      kt.timeSec += dt;
-      if (kt.spin > 0) kt.spin = Math.max(0, kt.spin - dt);
-      if (kt.slowTimer > 0) kt.slowTimer = Math.max(0, kt.slowTimer - dt);
-
-      const baseCruise = diff === 'easy' ? 222 : (diff === 'hard' ? 286 : 254);
-      const boostSpd = (turboTimer > 0 || tigerTimer > 0) ? 1.30 : (kt.slowTimer > 0 ? 0.76 : 1.0);
-      const topSpd = (baseCruise + (selectedDino === 'narraptor' ? 12 : 0) + (kt.up ? 18 : 0)) * boostSpd;
-
-      if (kt.spin > 0) {
-        kt.speed = Math.max(baseCruise * 0.58, kt.speed - 140 * dt);
-      } else if (kt.down) {
-        kt.speed = Math.max(95, kt.speed - 300 * dt);
-      } else {
-        kt.speed = Math.min(topSpd, kt.speed + 260 * dt);
+    function startOrbitalJump() {
+      if (phase !== 'playing' || orb.sucking) return;
+      if (orb.h <= 4) {
+        const gravBoost = orb.lowGrav > 0 ? 1.12 : 1.0;
+        orb.vh = (selectedDino === 'narraptor' ? 690 : 665) * gravBoost;
+        orb.h = 5;
+        ArcadeSound.sfx('jump');
       }
+    }
 
-      const targetX = KART_LANES[kt.lane];
-      const snap = selectedDino === 'narraptor' ? 22 : 18;
-      const prevX = kt.x;
-      kt.x += (targetX - kt.x) * Math.min(1, dt * snap);
-      const dxLane = (kt.x - prevX) / Math.max(0.008, dt);
-      kt.steer += (Math.max(-1, Math.min(1, dxLane * 0.25)) - kt.steer) * Math.min(1, dt * 14);
-
-      const prevLap = kt.lap;
-      kt.s += kt.speed * dt;
-      kt.lap = Math.min(TOTAL_LAPS, Math.floor(kt.s / LAP_LEN) + 1);
-      if (kt.lap > prevLap && kt.s < RACE_LEN) {
-        ArcadeSound.sfx('lap');
-        addToast(lang === 'es' ? `🏁 ¡VUELTA ${kt.lap}/${TOTAL_LAPS}!` : `🏁 LAP ${kt.lap}/${TOTAL_LAPS}!`, stageW * 0.5, stageH * 0.34, '#ffd87a');
-      }
-
-      if (kt.s >= RACE_LEN) {
-        const placeBonus = [1200, 900, 680, 480, 320, 200][Math.max(0, Math.min(5, kt.rank - 1))];
-        const timeBonus = Math.max(0, Math.round((75 - kt.timeSec) * 14));
-        score = Math.round((score + placeBonus + timeBonus) * DIFF_MULT[diff]);
-        kt.finishedRank = kt.rank;
-        const ordEs = ['1.er LUGAR ♛', '2.º LUGAR 🥈', '3.er LUGAR 🥉', '4.º LUGAR', '5.º LUGAR', '6.º LUGAR'];
-        const ordEn = ['1st PLACE ♛', '2nd PLACE 🥈', '3rd PLACE 🥉', '4th PLACE', '5th PLACE', '6th PLACE'];
-        const kicker = (lang === 'es' ? '¡META! ' + ordEs[kt.rank - 1] : 'FINISH! ' + ordEn[kt.rank - 1]) + ` · ${formatKartTime(kt.timeSec)}`;
-        showGameOver(kicker);
+    function updateOrbital(dt) {
+      if (orb.sucking) {
+        orb.suckT += dt / 0.95;
+        if (orb.suckT >= 1) { orb.sucking = false; showGameOver(); }
         return;
       }
 
-      kt.rivals.forEach(rv => {
-        if (rv.spin > 0) {
-          rv.spin = Math.max(0, rv.spin - dt);
-          rv.spd = Math.max(70, rv.spd - 220 * dt);
-        } else {
-          const gap = rv.s - kt.s;
-          let targetSpd = rv.baseSpd;
-          if (gap > 250) targetSpd *= 0.84;
-          else if (gap < -210) targetSpd *= 1.12;
-          rv.spd += (targetSpd - rv.spd) * Math.min(1, dt * 2.5);
+      const startSpd = diff === 'easy' ? 0.92 : (diff === 'hard' ? 1.42 : 1.16);
+      const ramp = diff === 'easy' ? 0.00055 : (diff === 'hard' ? 0.00125 : 0.00088);
+      orb.speed = Math.min(2.65, startSpd + score * ramp) * (tigerTimer > 0 ? 1.14 : 1);
+      orb.ang += orb.speed * dt;
+      orb.dist += orb.speed * 110 * dt;
+      score += dt * 16 * (loteriaTimer > 0 ? 2 : 1) * DIFF_MULT[diff];
+
+      if (orb.lowGrav > 0) {
+        orb.lowGrav = Math.max(0, orb.lowGrav - dt);
+        hudGravity.classList.remove('is-hidden');
+        hudGravity.textContent = lang === 'es' ? '✦ BAJA GRAVEDAD' : '✦ LOW GRAVITY';
+      } else {
+        hudGravity.classList.add('is-hidden');
+        orb.nextGrav -= dt;
+        if (orb.nextGrav <= 0) {
+          orb.lowGrav = 4.6 + Math.random() * 1.5;
+          orb.nextGrav = 8.5 + Math.random() * 4.5;
+          addToast(lang === 'es' ? '✦ ¡BAJA GRAVEDAD!' : '✦ LOW GRAVITY!', stageW * 0.5, stageH * 0.20, '#62e6f0');
+          ArcadeSound.sfx('item');
         }
-        rv.s += rv.spd * dt;
-        rv.aiCd -= dt;
-        if (rv.aiCd <= 0) {
-          rv.aiCd = 1.6 + Math.random() * 2.0;
-          rv.targetX = KART_LANES[Math.floor(Math.random() * 3)];
-        }
-        rv.x += (rv.targetX - rv.x) * Math.min(1, dt * 4.2);
-
-        // Rivals also get bumped by baches/topes occasionally so the race feels real & fair!
-        kt.obs.forEach(o => {
-          if (rv.spin <= 0 && Math.abs(rv.s - o.s) < 14 && Math.abs(rv.x - o.x) < 0.22) {
-            rv.spin = 0.55;
-          }
-        });
-
-        kt.puddles.forEach(pd => {
-          if (rv.spin <= 0 && Math.abs(rv.s - pd.s) < 24 && Math.abs(rv.x - pd.x) < 0.34) {
-            rv.spin = 1.7; score += 65;
-            addToast(`🌶️ ${rv.label} +65!`, stageW * 0.5, stageH * 0.42, '#4ade80');
-            ArcadeSound.sfx('salsa');
-          }
-        });
-      });
-
-      let ahead = 0;
-      kt.rivals.forEach(rv => { if (rv.s > kt.s) ahead++; });
-      kt.rank = ahead + 1;
-
-      const playerScreen = projectKart(24, kt.x);
-
-      for (let i = kt.huaraches.length - 1; i >= 0; i--) {
-        const hu = kt.huaraches[i];
-        hu.s += (kt.speed + 380) * dt; hu.rot += dt * 18;
-        let hit = false;
-        kt.rivals.forEach(rv => {
-          if (!hit && Math.abs(rv.s - hu.s) < 34 && Math.abs(rv.x - hu.x) < 0.38) {
-            rv.spin = 2.0; hit = true; score += 85;
-            addToast(`🩴 BONK ${rv.label} +85!`, stageW * 0.5, stageH * 0.38, '#f59e0b');
-            ArcadeSound.sfx('bonk');
-          }
-        });
-        if (hit || hu.s > kt.s + 520) kt.huaraches.splice(i, 1);
       }
 
-      for (let i = kt.puddles.length - 1; i >= 0; i--) {
-        kt.puddles[i].life -= dt;
-        if (kt.puddles[i].life <= 0) kt.puddles.splice(i, 1);
+      const grav = duckHeld && orb.h > 2 ? 3400 : (orb.lowGrav > 0 ? 960 : 1960);
+      orb.vh -= grav * dt; orb.h += orb.vh * dt;
+      if (orb.h <= 0) { orb.h = 0; orb.vh = 0; }
+
+      const targetCount = diff === 'easy' ? 5 : (diff === 'hard' ? 7 : 6);
+      if (orb.obs.length < targetCount) {
+        const lastA = orb.obs.length ? Math.max(...orb.obs.map(o => o.a)) : orb.ang + 1.05;
+        const baseGap = diff === 'easy' ? 1.24 : (diff === 'hard' ? 0.80 : 0.98);
+        const gap = baseGap + Math.random() * 0.30;
+        const kind = ORB_POOL[Math.floor(Math.random() * ORB_POOL.length)];
+        orb.obs.push({ a: Math.max(orb.ang + 1.15, lastA + gap), kind, hit: false });
       }
 
-      kt.obs.forEach(o => {
-        if (o.hitCd > 0) { o.hitCd -= dt; return; }
-        if (Math.abs(o.s - (kt.s + 24)) < 18 && Math.abs(o.x - kt.x) < 0.25) {
-          o.hitCd = 1.6;
-          if (tigerTimer > 0 || baleroTimer > 0 || axolotlTimer > 0) {
-            score += 45; ArcadeSound.sfx('bonk');
-            addToast('+45 ★', playerScreen.x, stageH * 0.68, '#fb923c');
-          } else if (shield) {
-            shield = false; hudShield.classList.add('is-hidden');
-            ArcadeSound.sfx('shield');
-            addToast(lang === 'es' ? '🥚 ¡Escudo salvó el golpe!' : '🥚 Shield saved it!', playerScreen.x, stageH * 0.68, '#5eead4');
-          } else {
-            kt.slowTimer = 0.60;
-            if (o.kind !== 'bache' && o.kind !== 'tope') kt.spin = 0.35;
-            kt.speed *= 0.72;
-            ArcadeSound.sfx('hit');
-            addToast(o.kind === 'bache' ? (lang === 'es' ? '💥 ¡BACHE!' : '💥 POTHOLE!') : (o.kind === 'tope' ? '💥 ¡TOPE!' : (lang === 'es' ? '💥 ¡FRENÓN!' : '💥 SLOWED!')), playerScreen.x, stageH * 0.68, '#fb7185');
-          }
-        }
-      });
+      orb.nextStar -= dt;
+      if (orb.nextStar <= 0) {
+        orb.items.push({ a: orb.ang + Math.PI * 0.65 + Math.random() * 0.45, hOff: 54 + Math.random() * 44, pinata: Math.random() < 0.28 });
+        orb.nextStar = 0.90 + Math.random() * 0.55;
+      }
 
-      kt.pickups.forEach(pk => {
-        if (pk.taken) return;
-        const reach = (selectedDino === 'biblio' || axolotlTimer > 0) ? 0.56 : 0.38;
-        if (Math.abs(pk.s - (kt.s + 24)) < 28 && Math.abs(pk.x - kt.x) < reach) {
-          pk.taken = true;
-          if (pk.pinata) {
-            grantRandomMexItem(playerScreen.x, stageH * 0.72);
+      for (let i = orb.obs.length - 1; i >= 0; i--) {
+        const o = orb.obs[i];
+        const da = o.a - orb.ang;
+        if (da < -0.75) { orb.obs.splice(i, 1); continue; }
+        if (!o.hit && Math.abs(da) < 0.082 && orb.h < 30) {
+          o.hit = true;
+          if (tigerTimer > 0) {
+            score += 60; ArcadeSound.sfx('bonk'); orb.obs.splice(i, 1);
+            addToast('+60 🐯', stageW * 0.5, stageH * 0.28, '#fb923c');
           } else {
-            starsCount++; score += 30;
-            addToast('+30 ★', playerScreen.x, stageH * 0.68, '#ffd87a');
-            ArcadeSound.sfx('star');
+            orb.sucking = true; orb.suckT = 0;
+            ArcadeSound.sfx('gameover');
+            addToast(lang === 'es' ? '☠ ¡AL ABISMO!' : '☠ INTO THE ABYSS!', stageW * 0.5, stageH * 0.28, '#fb7185');
+            return;
           }
         }
-      });
+      }
+
+      for (let i = orb.items.length - 1; i >= 0; i--) {
+        const it = orb.items[i];
+        const da = it.a - orb.ang;
+        if (da < -0.75) { orb.items.splice(i, 1); continue; }
+        if (Math.abs(da) < 0.16 && Math.abs(orb.h - it.hOff) < 46) {
+          if (it.pinata) grantRandomMexItem(stageW * 0.5, stageH * 0.30);
+          else { starsCount++; score += 35; ArcadeSound.sfx('star'); }
+          orb.items.splice(i, 1);
+        }
+      }
     }
 
-    function formatKartTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      const cs = Math.floor((sec * 100) % 100);
-      return `${String(m).padStart(2, '0')}'${String(s).padStart(2, '0')}"${String(cs).padStart(2, '0')}`;
+    function drawOrbitalScene(time) {
+      ART.drawOrbitalCosmicBackdrop(ctx, stageW, stageH, time);
+      const isMobile = stageW < 640;
+      const px = stageW * 0.5, py = stageH * 0.50;
+      const R  = Math.min(stageW * (isMobile ? 0.24 : 0.23), stageH * (isMobile ? 0.24 : 0.29), 136);
+
+      ctx.save(); ctx.translate(px, py); ctx.rotate(-0.24);
+      ctx.strokeStyle = 'rgba(255, 216, 122, 0.36)'; ctx.lineWidth = isMobile ? 4 : 6;
+      ctx.beginPath(); ctx.ellipse(0, 0, R * 1.98, R * 0.56, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(98, 230, 240, 0.30)'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(0, 0, R * 2.24, R * 0.66, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      const voidR = R * 0.64;
+      const aura = ctx.createRadialGradient(px, py, voidR * 0.45, px, py, R * 1.38);
+      aura.addColorStop(0, '#000000');
+      aura.addColorStop(0.55, orb.lowGrav > 0 ? 'rgba(56, 189, 248, 0.52)' : 'rgba(139, 92, 246, 0.44)');
+      aura.addColorStop(0.84, 'rgba(255, 216, 122, 0.32)');
+      aura.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(px, py, R * 1.38, 0, Math.PI * 2); ctx.fill();
+
+      const pg = ctx.createRadialGradient(px, py, voidR * 0.45, px, py, R);
+      pg.addColorStop(0, '#000000'); pg.addColorStop(0.65, '#02040a'); pg.addColorStop(0.88, '#1e1b4b'); pg.addColorStop(1, '#312e81');
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, R, 0, Math.PI * 2); ctx.fill();
+
+      for (let k = 0; k < 4; k++) {
+        const rr = voidR * (0.30 + k * 0.21);
+        ctx.strokeStyle = k % 2 === 0 ? 'rgba(255,216,122,0.32)' : 'rgba(167,139,250,0.30)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(px, py, rr, time * (1.5 + k * 0.45), time * (1.5 + k * 0.45) + Math.PI * 1.45); ctx.stroke();
+      }
+      ctx.strokeStyle = orb.lowGrav > 0 ? '#62e6f0' : 'rgba(255, 216, 122, 0.90)'; ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.arc(px, py, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      ctx.save(); ctx.translate(px, py); ctx.rotate(-0.24);
+      ctx.strokeStyle = 'rgba(255, 216, 122, 0.28)'; ctx.lineWidth = isMobile ? 3.5 : 5;
+      ctx.beginPath(); ctx.ellipse(0, 0, R * 1.98, R * 0.56, 0, 0, Math.PI); ctx.stroke();
+      ctx.restore();
+
+      const activeObs = phase === 'idle'
+        ? [
+            { a: 0.0,  kind: 'pambazo' },
+            { a: 1.05, kind: 'gordita' },
+            { a: 2.10, kind: 'calaverita' },
+            { a: 3.15, kind: 'chileatole' },
+            { a: 4.20, kind: 'garnacha' },
+            { a: 5.25, kind: 'palacio_hierro' }
+          ]
+        : orb.obs;
+
+      const obsScale = isMobile ? 0.68 : 0.84;
+      activeObs.forEach(o => {
+        ctx.save();
+        ctx.translate(px + Math.cos(o.a) * R, py + Math.sin(o.a) * R);
+        ctx.rotate(o.a + Math.PI * 0.5);
+        ART.drawOrizabaVector(ctx, o.kind, 0, 0, time, { scale: obsScale, dangerBase: true });
+        ctx.restore();
+      });
+
+      if (phase !== 'idle') {
+        orb.items.forEach(it => {
+          const r = R + it.hOff;
+          if (it.pinata) ART.drawPinata(ctx, px + Math.cos(it.a) * r, py + Math.sin(it.a) * r, time, isMobile ? 0.74 : 0.85);
+          else ART.drawStar(ctx, px + Math.cos(it.a) * r, py + Math.sin(it.a) * r, time, isMobile ? 0.74 : 0.85);
+        });
+      }
+
+      const dAng = phase === 'idle' ? -Math.PI * 0.5 + time * 1.05 : orb.ang;
+      const dH   = phase === 'idle' ? Math.abs(Math.sin(time * 3.0)) * 34 : orb.h;
+      const uSuck = orb.sucking ? Math.min(1, orb.suckT) : 0;
+      const dinoR = orb.sucking ? (R + dH) * (1 - uSuck * 0.95) : (R + dH);
+      ctx.save();
+      ctx.translate(px + Math.cos(dAng) * dinoR, py + Math.sin(dAng) * dinoR);
+      ctx.rotate(dAng + Math.PI * 0.5 + uSuck * 10.5);
+      const sc = orb.sucking ? (1.0 - uSuck * 0.88) : (isMobile ? 0.82 : 0.98);
+      ART.drawDino(ctx, selectedDino, 0, 0, {
+        scale: sc, legPhase: (phase === 'idle' ? time * 13 : orb.dist * 0.09),
+        hasShield: false, tigerAura: tigerTimer > 0, alpha: 1 - uSuck
+      });
+      ctx.restore();
     }
 
     /* ---------------------------------------------------------------------
-       DRAWING: STRAIGHT 3-LANE MEXICAN BARRIO AVENUE + MARIO KART 64 HUD!
+       MODE 04: ROMPE LA PIÑATA (Orizaba Plaza, 3 Layers, Estirón, Fastest Time!)
        --------------------------------------------------------------------- */
-    function projectKart(relS, roadX) {
-      const horizonY = stageH * 0.36;
-      const drawDist = 560;
-      const t = Math.max(0.0, Math.min(1, relS / drawDist));
-      const inv = 1 - t;
-      const zCurve = Math.pow(inv, 1.30);
-      const y = horizonY + zCurve * (stageH - horizonY);
-      const halfW = (stageW * 0.085) + zCurve * (stageW * 0.37);
-      const centerX = stageW * 0.5;
-      const x = centerX + roadX * halfW;
-      const sc = 0.26 + zCurve * 0.86;
-      return { x, y, sc, halfW, centerX };
+    function getPinataPos() {
+      const anchorX = stageW * 0.50;
+      const anchorY = 26;
+      const ropeLen = Math.min(stageH * 0.44, 195) - pi.pullLift * 108;
+      const angle = Math.sin(pi.swingPhase) * pi.swingAmp;
+      return {
+        anchorX, anchorY, angle,
+        px: anchorX + Math.sin(angle) * ropeLen,
+        py: anchorY + Math.cos(angle) * ropeLen
+      };
     }
 
-    function drawStraightMexicoRoad(time) {
-      const horizonY = stageH * 0.36;
-      ART.drawMexicoSkyAndHills(ctx, stageW, stageH, horizonY, 0, time, kt.s);
+    function swingPinata() {
+      if (phase !== 'playing' || pi.won || pi.swingCd > 0) return;
+      pi.swingAnim = 1.0;
+      pi.swingCd = 0.24;
 
-      const slices = 44;
-      const drawDist = 560;
-      for (let i = slices - 1; i >= 0; i--) {
-        const sFar  = ((i + 1) / slices) * drawDist;
-        const sNear = (i / slices) * drawDist;
-        const pF = projectKart(sFar, 0);
-        const pN = projectKart(sNear, 0);
-        const worldSeg = Math.floor((kt.s + sNear) / 26);
-        const alt = worldSeg % 2 === 0;
+      const { px, py, angle } = getPinataPos();
 
-        const modLap = ((kt.s + sNear) % LAP_LEN + LAP_LEN) % LAP_LEN;
-        const isFinishStrip = modLap < 24;
+      if (pi.pullLift > 0.45) {
+        ArcadeSound.sfx('whiff');
+        pi.swingCd = 0.48;
+        addToast(lang === 'es' ? '💨 ¡AIRE! (Estirón)' : '💨 WHIFF! (Pulled up)', stageW * 0.5, stageH * 0.54, '#94a3b8');
+        return;
+      }
 
-        // Mexican adobe/ochre curb & dusty shoulder
-        ctx.fillStyle = alt ? '#b45309' : '#92400e';
-        ctx.beginPath();
-        ctx.moveTo(pF.centerX - pF.halfW * 1.12, pF.y);
-        ctx.lineTo(pF.centerX + pF.halfW * 1.12, pF.y);
-        ctx.lineTo(pN.centerX + pN.halfW * 1.12, pN.y);
-        ctx.lineTo(pN.centerX - pN.halfW * 1.12, pN.y);
-        ctx.closePath(); ctx.fill();
+      const centered = Math.abs(angle) < 0.22;
+      const dmg = centered ? 11 : 6.5;
+      const prevLayer = pi.hp > pi.maxHp * 0.66 ? 3 : (pi.hp > pi.maxHp * 0.33 ? 2 : 1);
+      pi.hp = Math.max(0, pi.hp - dmg);
+      const nextLayer = pi.hp > pi.maxHp * 0.66 ? 3 : (pi.hp > pi.maxHp * 0.33 ? 2 : 1);
 
-        // Clean warm barrio street surface
-        ctx.fillStyle = alt ? '#473c38' : '#3d3330';
-        ctx.beginPath();
-        ctx.moveTo(pF.centerX - pF.halfW, pF.y);
-        ctx.lineTo(pF.centerX + pF.halfW, pF.y);
-        ctx.lineTo(pN.centerX + pN.halfW, pN.y);
-        ctx.lineTo(pN.centerX - pN.halfW, pN.y);
-        ctx.closePath(); ctx.fill();
+      pi.hitFlash = 1.0;
+      pi.cheerPulse = 1.0;
+      screenShake = centered ? 7 : 3.5;
 
-        if (isFinishStrip) {
-          const cols = 9;
-          for (let k = 0; k < cols; k++) {
-            const f0 = -1 + (2 * k) / cols, f1 = -1 + (2 * (k + 1)) / cols;
-            ctx.fillStyle = (k + worldSeg) % 2 === 0 ? '#ffffff' : '#0f172a';
-            ctx.beginPath();
-            ctx.moveTo(pF.centerX + f0 * pF.halfW, pF.y);
-            ctx.lineTo(pF.centerX + f1 * pF.halfW, pF.y);
-            ctx.lineTo(pN.centerX + f1 * pN.halfW, pN.y);
-            ctx.lineTo(pN.centerX + f0 * pN.halfW, pN.y);
-            ctx.closePath(); ctx.fill();
-          }
-        } else if (alt) {
-          // Two crystal-clear dashed golden lane dividers separating Left / Center / Right lanes!
-          ctx.fillStyle = 'rgba(253, 224, 71, 0.72)';
-          [-0.333, 0.333].forEach(div => {
-            ctx.beginPath();
-            ctx.moveTo(pF.centerX + (div - 0.016) * pF.halfW, pF.y);
-            ctx.lineTo(pF.centerX + (div + 0.016) * pF.halfW, pF.y);
-            ctx.lineTo(pN.centerX + (div + 0.016) * pN.halfW, pN.y);
-            ctx.lineTo(pN.centerX + (div - 0.016) * pN.halfW, pN.y);
-            ctx.closePath(); ctx.fill();
+      const cols = ['#ec4899', '#06b6d4', '#facc15', '#10b981', '#a855f7', '#ffd87a'];
+      for (let i = 0; i < (centered ? 16 : 9); i++) addBurst(px, py, cols[i % cols.length], 1);
+
+      if (centered) {
+        ArcadeSound.sfx('crit');
+        addToast(lang === 'es' ? '★ ¡GOLPE CRÍTICO!' : '★ CRITICAL HIT!', px, py - 34, '#ffd87a');
+      } else {
+        ArcadeSound.sfx('whack');
+        addToast(lang === 'es' ? '¡DALE!' : 'HIT!', px, py - 28, '#f9a8d4');
+      }
+
+      if (nextLayer < prevLayer && pi.hp > 0) {
+        ArcadeSound.sfx('pinata');
+        const msg = nextLayer === 2
+          ? (lang === 'es' ? '✦ ¡CAPA DE CARTÓN!' : '✦ CARDBOARD LAYER!')
+          : (lang === 'es' ? '🔥 ¡OLLA DE BARRO!' : '🔥 CLAY POT EXPOSED!');
+        addToast(msg, stageW * 0.5, stageH * 0.30, '#fde047');
+      }
+
+      if (pi.hp <= 0) {
+        pi.won = true; pi.winT = 0;
+        lastPinataTime = Math.round(pi.elapsed * 10) / 10;
+        score = Math.round(Math.max(250, 3800 - pi.elapsed * 85) * DIFF_MULT[diff]);
+        ArcadeSound.sfx('overtake');
+        screenShake = 12;
+        const treats = ['pambazo', 'gordita', 'garnacha', 'chileatole', 'jinicuil', 'coctel', 'concha', 'calaverita', 'puerquito'];
+        for (let k = 0; k < 24; k++) {
+          const a = -Math.PI * 0.9 + Math.random() * Math.PI * 0.8;
+          const sp = 140 + Math.random() * 240;
+          pi.candies.push({
+            x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80,
+            rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 6,
+            kind: k % 2 === 0 ? treats[k % treats.length] : 'star'
           });
         }
+        addToast(lang === 'es' ? `🪅 ¡ROTA EN ${lastPinataTime}s!` : `🪅 BROKEN IN ${lastPinataTime}s!`, stageW * 0.5, stageH * 0.34, '#ffd87a');
+      }
+    }
 
-        // Roadside Mexican barrio houses & nopales scrolling smoothly on both sides!
-        if (worldSeg % 4 === 0 && i % 3 === 0) {
-          const propKind = worldSeg % 8 === 0 ? `house${worldSeg % 4}` : 'nopal';
-          ART.drawRoadsideProp(ctx, propKind, pN.centerX - pN.halfW * 1.42, pN.y, pN.sc * 0.92);
-          ART.drawRoadsideProp(ctx, propKind === 'nopal' ? `house${(worldSeg + 1) % 4}` : 'nopal', pN.centerX + pN.halfW * 1.42, pN.y, pN.sc * 0.92);
+    function updatePinata(dt) {
+      if (pi.swingAnim > 0) pi.swingAnim = Math.max(0, pi.swingAnim - dt * 5.2);
+      if (pi.swingCd > 0) pi.swingCd = Math.max(0, pi.swingCd - dt);
+      if (pi.hitFlash > 0) pi.hitFlash = Math.max(0, pi.hitFlash - dt * 5.5);
+      if (pi.cheerPulse > 0) pi.cheerPulse = Math.max(0, pi.cheerPulse - dt * 2.4);
+
+      if (pi.won) {
+        pi.winT += dt;
+        pi.candies.forEach(cd => {
+          cd.vy += 420 * dt; cd.x += cd.vx * dt; cd.y += cd.vy * dt; cd.rot += cd.vr * dt;
+        });
+        if (pi.winT >= 1.65) {
+          const kicker = lang === 'es' ? `🪅 ¡Piñata rota en ${lastPinataTime}s!` : `🪅 Piñata shattered in ${lastPinataTime}s!`;
+          showGameOver(kicker);
+        }
+        return;
+      }
+
+      pi.elapsed += dt;
+      const layerBoost = pi.hp < pi.maxHp * 0.33 ? 1.32 : (pi.hp < pi.maxHp * 0.66 ? 1.15 : 1.0);
+      pi.swingPhase += dt * pi.swingSpeed * layerBoost;
+
+      pi.pullTimer -= dt;
+      if (pi.pullState === 'idle' && pi.pullTimer <= 0) {
+        pi.pullState = 'warn'; pi.pullTimer = 0.62;
+        addToast(lang === 'es' ? '⬆ ¡ESTIRÓN!' : '⬆ ROPE PULL!', stageW * 0.5, stageH * 0.22, '#fb7185');
+        ArcadeSound.sfx('select');
+      } else if (pi.pullState === 'warn' && pi.pullTimer <= 0) {
+        pi.pullState = 'up'; pi.pullTimer = diff === 'hard' ? 0.92 : 0.76;
+      } else if (pi.pullState === 'up' && pi.pullTimer <= 0) {
+        pi.pullState = 'idle'; pi.pullTimer = (diff === 'easy' ? 3.8 : (diff === 'hard' ? 2.1 : 2.9)) + Math.random() * 1.4;
+      }
+
+      const targetLift = pi.pullState === 'up' ? 1 : 0;
+      pi.pullLift += (targetLift - pi.pullLift) * Math.min(1, dt * 11);
+      hudScore.textContent = `${pi.elapsed.toFixed(1)}s`;
+    }
+
+    function drawPinataScene(time) {
+      ART.drawPinataPlazaBackdrop(ctx, stageW, stageH, time, selectedDino, pi.cheerPulse, lang);
+      const isIdle = phase === 'idle';
+      const anchorX = stageW * 0.50, anchorY = 26;
+      const demoAng = Math.sin(time * 2.1) * 0.58;
+      const pos = isIdle
+        ? { anchorX, anchorY, angle: demoAng, px: anchorX + Math.sin(demoAng) * Math.min(stageH * 0.40, 170), py: anchorY + Math.cos(demoAng) * Math.min(stageH * 0.40, 170) }
+        : getPinataPos();
+
+      if (!isIdle && !pi.won) {
+        const sweetY = anchorY + Math.min(stageH * 0.44, 195);
+        ctx.save();
+        ctx.strokeStyle = pi.pullState === 'warn' ? 'rgba(251, 113, 133, 0.75)' : 'rgba(255, 216, 122, 0.34)';
+        ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.arc(anchorX, sweetY, 34, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      if (!pi.won) {
+        const layer = isIdle ? 3 : (pi.hp > pi.maxHp * 0.66 ? 3 : (pi.hp > pi.maxHp * 0.33 ? 2 : 1));
+        ART.drawBreakablePinata(ctx, pos.anchorX, pos.anchorY, pos.px, pos.py, pos.angle, layer, pi.hitFlash, time, stageW < 540 ? 0.85 : 1.0);
+      }
+
+      pi.candies.forEach(cd => {
+        ctx.save(); ctx.translate(cd.x, cd.y); ctx.rotate(cd.rot);
+        if (cd.kind === 'star') ART.drawStar(ctx, 0, 0, time, 0.9);
+        else ART.drawOrizabaVector(ctx, cd.kind, 0, 12, time, { scale: 0.68 });
+        ctx.restore();
+      });
+
+      const playerX = stageW * 0.50 - 38, playerY = stageH * 0.86;
+      ART.drawDino(ctx, selectedDino, playerX, playerY, { scale: 1.08, legPhase: pi.swingAnim * 8 });
+
+      ctx.save();
+      ctx.translate(playerX + 18, playerY - 26);
+      const stickRot = isIdle
+        ? (-0.75 + Math.sin(time * 4) * 0.25)
+        : (-0.85 + Math.sin(pi.swingAnim * Math.PI) * 1.45);
+      ctx.rotate(stickRot);
+      const stickCols = ['#ec4899', '#facc15', '#06b6d4', '#10b981', '#a855f7'];
+      for (let s = 0; s < 5; s++) { ctx.fillStyle = stickCols[s]; ctx.fillRect(s * 14, -4, 14, 8); }
+      ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 1.4; ctx.strokeRect(0, -4, 70, 8);
+      ctx.restore();
+
+      if (!isIdle && !pi.won) {
+        const bw = Math.min(250, stageW * 0.55), bx = stageW * 0.5 - bw * 0.5, by = 52;
+        const frac = Math.max(0, pi.hp / pi.maxHp);
+        const layerLabel = pi.hp > pi.maxHp * 0.66
+          ? (lang === 'es' ? 'CAPA 1/3 · PAPEL CREPÉ' : 'LAYER 1/3 · CREPE PAPER')
+          : (pi.hp > pi.maxHp * 0.33
+            ? (lang === 'es' ? 'CAPA 2/3 · CARTÓN' : 'LAYER 2/3 · CARDBOARD')
+            : (lang === 'es' ? 'CAPA 3/3 · OLLA DE BARRO' : 'LAYER 3/3 · CLAY POT'));
+        ctx.fillStyle = 'rgba(4, 10, 24, 0.78)'; ctx.strokeStyle = '#ffd87a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, 14, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = frac > 0.66 ? '#ec4899' : (frac > 0.33 ? '#f59e0b' : '#fde047');
+        ctx.beginPath(); ctx.roundRect(bx + 2, by + 2, Math.max(0, (bw - 4) * frac), 10, 5); ctx.fill();
+        ctx.fillStyle = '#fff8eb'; ctx.font = '700 10px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(layerLabel, stageW * 0.5, by + 26);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       MODE 05: EXAMEN RELÁMPAGO DE LA MAESTRA (Ajolote Profe + Arrow Memory!)
+       --------------------------------------------------------------------- */
+    function startExamRound(generateNew = true) {
+      if (generateNew) {
+        const baseLen = diff === 'easy' ? 3 : (diff === 'hard' ? 5 : 4);
+        const seqLen = Math.min(9, baseLen + Math.floor((ex.round - 1) * 0.8));
+        ex.seq = [];
+        for (let i = 0; i < seqLen; i++) ex.seq.push(DIRS[Math.floor(Math.random() * 4)]);
+        ex.roundHadMistake = false;
+      }
+      ex.state = 'watch'; ex.showIdx = -1; ex.showTimer = 0.65;
+      ex.inputIdx = 0; ex.activeDir = null; ex.marks = ex.seq.map(() => 'pending'); ex.mood = 'teach';
+    }
+
+    function handleExamInput(dir) {
+      if (phase !== 'playing' || mode !== 'exam' || ex.state !== 'input') return;
+      const expected = ex.seq[ex.inputIdx];
+      if (dir === expected) {
+        ex.marks[ex.inputIdx] = 'ok'; ex.inputIdx++; ex.dinoHop = 1.0; ex.mood = 'happy';
+        score += Math.round((25 + ex.round * 5) * DIFF_MULT[diff]);
+        ArcadeSound.sfx(`dir_${dir}`);
+        addBurst(stageW * 0.46, stageH * 0.36, '#ffd87a', 8);
+
+        if (ex.inputIdx >= ex.seq.length) {
+          const bonus = Math.round((95 + ex.round * 30) * DIFF_MULT[diff]);
+          score += bonus; ex.state = 'roundclear'; ex.showTimer = 1.25;
+          ex.feedbackTxt = lang === 'es' ? `★ ¡10 / A+! +${bonus} PTS` : `★ 10 / A+! +${bonus} PTS`;
+          ex.feedbackCol = '#ffd87a'; ex.feedbackTimer = 1.25;
+          if (!ex.roundHadMistake) {
+            ex.perfectStreak++;
+            if (ex.perfectStreak % 3 === 0 && ex.hp < 3) {
+              ex.hp++; syncHeartsHud();
+              addToast('♥ +1 CORAZÓN', stageW * 0.5, stageH * 0.28, '#fb7185');
+            }
+          } else ex.perfectStreak = 0;
+          ArcadeSound.sfx('overtake');
+          addBurst(stageW * 0.46, stageH * 0.34, '#34d399', 18);
+        }
+      } else {
+        ex.marks[ex.inputIdx] = 'wrong'; ex.hp--; ex.roundHadMistake = true; ex.perfectStreak = 0;
+        syncHeartsHud(); ex.mood = 'gentle';
+        ex.feedbackTxt = lang === 'es' ? '✕ ¡Casi! Inténtalo otra vez' : '✕ Almost! Try again';
+        ex.feedbackCol = '#f9a8d4'; ex.feedbackTimer = 1.15;
+        ArcadeSound.sfx('gentleNo');
+        addBurst(stageW * 0.46, stageH * 0.38, '#f8fafc', 12);
+        if (ex.hp <= 0) { ex.state = 'done'; ex.showTimer = 0.85; }
+        else { ex.state = 'retry'; ex.showTimer = 1.15; }
+      }
+    }
+
+    function updateExam(dt) {
+      if (ex.dinoHop > 0) ex.dinoHop = Math.max(0, ex.dinoHop - dt * 4.5);
+      if (ex.feedbackTimer > 0) ex.feedbackTimer = Math.max(0, ex.feedbackTimer - dt);
+
+      if (ex.state === 'watch') {
+        ex.showTimer -= dt;
+        if (ex.showTimer <= 0) {
+          ex.showIdx++;
+          if (ex.showIdx < ex.seq.length) {
+            ex.activeDir = ex.seq[ex.showIdx];
+            ArcadeSound.sfx(`dir_${ex.activeDir}`);
+            const baseStep = diff === 'easy' ? 0.78 : (diff === 'hard' ? 0.48 : 0.62);
+            ex.showTimer = Math.max(0.32, baseStep - (ex.round - 1) * 0.035);
+          } else {
+            ex.activeDir = null; ex.state = 'input';
+            ex.feedbackTxt = lang === 'es' ? '✦ ¡TU TURNO!' : '✦ YOUR TURN!';
+            ex.feedbackCol = '#62e6f0'; ex.feedbackTimer = 0.9;
+          }
+        }
+      } else if (ex.state === 'roundclear') {
+        ex.showTimer -= dt;
+        if (ex.showTimer <= 0) { ex.round++; startExamRound(true); }
+      } else if (ex.state === 'retry') {
+        ex.showTimer -= dt;
+        if (ex.showTimer <= 0) startExamRound(false);
+      } else if (ex.state === 'done') {
+        ex.showTimer -= dt;
+        if (ex.showTimer <= 0) showGameOver();
+      }
+    }
+
+    function drawExamScene(time) {
+      const board = ART.drawExamClassroomBackdrop(ctx, stageW, stageH, time);
+      const isIdle = phase === 'idle';
+      const seq = isIdle ? ['up', 'right', 'down', 'left'] : ex.seq;
+      const demoIdx = Math.floor(time * 1.8) % 4;
+
+      ctx.save();
+      ctx.fillStyle = '#ebd08c'; ctx.font = '700 11px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+      const headerTxt = isIdle
+        ? (lang === 'es' ? 'EXAMEN RELÁMPAGO · OBSERVA Y REPITE' : 'POP QUIZ · WATCH & REPEAT')
+        : (ex.state === 'watch'
+          ? (lang === 'es' ? `RONDA ${ex.round} · ¡OBSERVA AL AJOLOTE!` : `ROUND ${ex.round} · WATCH THE AXOLOTL!`)
+          : (lang === 'es' ? `RONDA ${ex.round} · ¡TU TURNO! (${ex.inputIdx}/${seq.length})` : `ROUND ${ex.round} · YOUR TURN! (${ex.inputIdx}/${seq.length})`));
+      ctx.fillText(headerTxt, board.bx + board.bw * 0.5, board.by + 24);
+
+      const n = Math.max(1, seq.length);
+      const maxSlotW = Math.min(54, (board.bw - 36) / n);
+      const totalW = n * maxSlotW;
+      const startX = board.bx + (board.bw - totalW) * 0.5 + maxSlotW * 0.5;
+      const slotY = board.by + board.bh * 0.54;
+      let pointTargetX = null, pointTargetY = null;
+
+      seq.forEach((dir, idx) => {
+        const sx = startX + idx * maxSlotW;
+        const isLitWatch = isIdle ? (idx === demoIdx) : (ex.state === 'watch' && idx === ex.showIdx);
+        const mark = isIdle ? 'pending' : (ex.marks[idx] || 'pending');
+        const isCurrentInput = !isIdle && ex.state === 'input' && idx === ex.inputIdx;
+        if (isLitWatch) { pointTargetX = sx; pointTargetY = slotY; }
+
+        const boxR = Math.min(20, maxSlotW * 0.42);
+        ctx.save(); ctx.translate(sx, slotY);
+        if (isLitWatch) {
+          ctx.fillStyle = 'rgba(235, 208, 140, 0.30)'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.6;
+          ctx.shadowColor = '#ffd87a'; ctx.shadowBlur = 14;
+        } else if (mark === 'ok') {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.24)'; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.0;
+        } else if (mark === 'wrong') {
+          ctx.fillStyle = 'rgba(244, 114, 182, 0.24)'; ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.0;
+        } else if (isCurrentInput) {
+          ctx.fillStyle = 'rgba(98, 230, 240, 0.14)'; ctx.strokeStyle = '#62e6f0'; ctx.lineWidth = 2.0;
+        } else {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.05)'; ctx.strokeStyle = 'rgba(255, 248, 235, 0.28)'; ctx.lineWidth = 1.4;
+        }
+        ctx.beginPath(); ctx.roundRect(-boxR, -boxR, boxR * 2, boxR * 2, 8); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        const reveal = isIdle || ex.state === 'watch' || ex.state === 'roundclear' || ex.state === 'retry' || mark === 'ok' || mark === 'wrong';
+        ctx.fillStyle = isLitWatch ? '#ffffff' : (mark === 'ok' ? '#a7f3d0' : (mark === 'wrong' ? '#fbcfe8' : 'rgba(248, 250, 252, 0.72)'));
+        ctx.font = `800 ${Math.round(boxR * 1.15)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(reveal ? DIR_SYM[dir] : '?', 0, 1);
+
+        if (mark === 'ok' || mark === 'wrong') {
+          ctx.font = '800 12px sans-serif';
+          ctx.fillStyle = mark === 'ok' ? '#34d399' : '#f472b6';
+          ctx.fillText(mark === 'ok' ? '✓' : '✕', 0, boxR + 13);
+        }
+        ctx.restore();
+      });
+
+      if (ex.feedbackTimer > 0 && ex.feedbackTxt) {
+        ctx.fillStyle = ex.feedbackCol; ctx.font = '800 15px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(ex.feedbackTxt, board.bx + board.bw * 0.5, board.by + board.bh - 18);
+      }
+      ctx.restore();
+
+      const axoX = Math.min(stageW - 44, board.bx + board.bw + 46);
+      const axoY = board.by + board.bh * 0.64;
+      ART.drawAxolotlTeacher(ctx, axoX, axoY, time, {
+        mood: isIdle ? 'teach' : ex.mood, pointX: pointTargetX, pointY: pointTargetY,
+        scale: stageW < 540 ? 0.92 : 1.12
+      });
+
+      const hopY = Math.sin(ex.dinoHop * Math.PI) * 18;
+      ART.drawDino(ctx, selectedDino, stageW * 0.42, stageH * 0.88 - hopY, { scale: 1.05, legPhase: time * 4 });
+    }
+
+    /* ---------------------------------------------------------------------
+       MODE 06: ESCUDO DE OBSIDIANA (Dino vs. Meteors · Pico de Orizaba!)
+       --------------------------------------------------------------------- */
+    function queueObsidianWave() {
+      const dinoX = stageW * 0.5;
+      const spdBase = (diff === 'easy' ? 275 : (diff === 'hard' ? 405 : 335)) + Math.min(180, ob.wave * 15);
+      const roll = Math.random();
+
+      if (ob.wave >= 3 && roll < 0.34) {
+        const gap = diff === 'hard' ? 0.42 : 0.52;
+        for (let k = 0; k < 3; k++) ob.pendingQueue.push({ delay: k * gap, kind: 'normal', x: dinoX + (k - 1) * 8, r: 20, vy: spdBase * 1.05 });
+        addToast(lang === 'es' ? '☄️ ¡RÁFAGA ×3!' : '☄️ TRIPLE BURST!', dinoX, stageH * 0.24, '#fb923c');
+      } else if (ob.wave >= 2 && roll < 0.66) {
+        const gap = diff === 'hard' ? 0.44 : 0.55;
+        for (let k = 0; k < 2; k++) ob.pendingQueue.push({ delay: k * gap, kind: 'normal', x: dinoX + (k === 0 ? -6 : 6), r: 21, vy: spdBase });
+      } else if (ob.wave >= 2 && roll < 0.84) {
+        ob.pendingQueue.push({ delay: 0, kind: 'heavy', x: dinoX, r: 30, vy: spdBase * 0.78 });
+      } else if (diff !== 'easy' && ob.wave >= 2) {
+        ob.pendingQueue.push({ delay: 0, kind: 'feint', x: dinoX, r: 22, vy: spdBase * 1.08, feintStopY: stageH * 0.44, feintHold: 0.46 });
+      } else {
+        ob.pendingQueue.push({ delay: 0, kind: 'normal', x: dinoX, r: 21, vy: spdBase });
+      }
+    }
+
+    function updateObsidian(dt) {
+      const nowSec = performance.now() * 0.001;
+      const groundY = stageH * 0.83, hitY = groundY - 36, dinoX = stageW * 0.5;
+
+      ob.elapsed += dt;
+      ob.wave = 1 + Math.floor(ob.elapsed / 9.5);
+      ob.intensity = Math.min(1, 0.25 + ob.elapsed * 0.015);
+      if (ob.parryFlash > 0) ob.parryFlash = Math.max(0, ob.parryFlash - dt * 3.2);
+      if (ob.hurtFlash > 0) ob.hurtFlash = Math.max(0, ob.hurtFlash - dt * 3.8);
+      if (ob.flash > 0) ob.flash = Math.max(0, ob.flash - dt * 3.5);
+      else if (Math.random() < dt * 0.22) ob.flash = 0.85;
+
+      score += dt * 14 * Math.min(5, combo) * DIFF_MULT[diff];
+
+      if (ob.shielding) {
+        const drainRate = diff === 'easy' ? 8.5 : (diff === 'hard' ? 13.0 : 10.5);
+        ob.hp = Math.max(0, ob.hp - drainRate * dt);
+        if (ob.hp <= 0) {
+          ob.shielding = false;
+          showGameOver(lang === 'es' ? '¡Te agotaste sosteniendo la coraza!' : 'Drained out holding the shell!');
+          return;
+        }
+      }
+
+      for (let i = ob.pendingQueue.length - 1; i >= 0; i--) {
+        const q = ob.pendingQueue[i]; q.delay -= dt;
+        if (q.delay <= 0) {
+          ob.meteors.push({ x: q.x, y: -36, vy: q.vy, r: q.r, kind: q.kind, rot: 0, feintStopY: q.feintStopY || 0, feintHold: q.feintHold || 0, feinted: false });
+          ob.pendingQueue.splice(i, 1);
+        }
+      }
+
+      if (ob.pendingQueue.length === 0) {
+        ob.spawnCd -= dt;
+        if (ob.spawnCd <= 0) {
+          queueObsidianWave();
+          const baseCd = diff === 'easy' ? 1.85 : (diff === 'hard' ? 1.18 : 1.48);
+          ob.spawnCd = Math.max(0.75, baseCd - ob.wave * 0.06) + Math.random() * 0.35;
+        }
+      }
+
+      for (let i = ob.meteors.length - 1; i >= 0; i--) {
+        const m = ob.meteors[i]; m.rot += dt * 4.5;
+        if (m.kind === 'feint' && !m.feinted && m.y >= m.feintStopY) {
+          m.feintHold -= dt;
+          if (m.feintHold <= 0) { m.feinted = true; m.vy *= 1.38; }
+          continue;
+        }
+        m.y += m.vy * dt;
+        if (m.y + m.r >= hitY) {
+          if (ob.shielding) {
+            const heldDur = nowSec - ob.shieldStart;
+            const parryWin = diff === 'easy' ? 0.28 : (diff === 'hard' ? 0.20 : 0.24);
+            ob.blocks++;
+            if (heldDur <= parryWin) {
+              ob.parryCount++; combo = Math.min(6, combo + 1); ob.parryFlash = 1.0;
+              ob.hp = Math.min(ob.maxHp, ob.hp + 4.5);
+              const pts = Math.round((m.kind === 'heavy' ? 110 : 65) * combo * DIFF_MULT[diff]);
+              score += pts; screenShake = 6; ArcadeSound.sfx('parry', combo);
+              addBurst(dinoX, hitY - 12, '#ffd87a', 20);
+              addToast(lang === 'es' ? `✦ ¡PARRY PERFECTO! +${pts}` : `✦ PERFECT PARRY! +${pts}`, dinoX, hitY - 46, '#fef08a');
+            } else {
+              const pts = Math.round((m.kind === 'heavy' ? 40 : 22) * DIFF_MULT[diff]);
+              score += pts; ArcadeSound.sfx('shield');
+              addBurst(dinoX, hitY - 10, '#a855f7', 10);
+              addToast(lang === 'es' ? `🛡️ BLOQUEO +${pts}` : `🛡️ BLOCK +${pts}`, dinoX, hitY - 38, '#c4b5fd');
+            }
+          } else {
+            const dmg = m.kind === 'heavy' ? 36 : 22;
+            ob.hp = Math.max(0, ob.hp - dmg); ob.hurtFlash = 1.0; combo = 1;
+            screenShake = m.kind === 'heavy' ? 14 : 9; ArcadeSound.sfx('hit');
+            addBurst(dinoX, hitY, '#ef4444', 18);
+            addToast(`-${dmg} HP!`, dinoX, hitY - 40, '#fb7185');
+            if (ob.hp <= 0) { ob.meteors.splice(i, 1); showGameOver(); return; }
+          }
+          ob.meteors.splice(i, 1);
         }
       }
     }
 
-    function drawMarioKartHud() {
-      // Exact Mario Kart 64 HUD layout from user's reference screenshot!
-      const isEs = lang === 'es';
-      const ordEn = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
-      const ordEs = ['1.º', '2.º', '3.º', '4.º', '5.º', '6.º'];
-      const rankTxt = isEs ? ordEs[kt.rank - 1] : ordEn[kt.rank - 1];
-      const rankCol = kt.rank === 1 ? '#facc15' : (kt.rank <= 3 ? '#fb923c' : '#ef4444');
+    function drawObsidianScene(time) {
+      const groundY = ART.drawObsidianVolcanoBackdrop(ctx, stageW, stageH, time, ob.intensity, ob.flash);
+      const isIdle = phase === 'idle', dinoX = stageW * 0.5;
 
-      // 1. BIG RETRO POSITION (Bottom-Left!)
       ctx.save();
-      ctx.font = 'italic 800 50px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-      ctx.lineWidth = 6; ctx.strokeStyle = '#0f172a';
-      ctx.strokeText(rankTxt, 18, stageH - 12);
-      ctx.fillStyle = rankCol;
-      ctx.fillText(rankTxt, 18, stageH - 12);
+      ctx.strokeStyle = ob.shielding ? 'rgba(235, 208, 140, 0.72)' : 'rgba(251, 146, 60, 0.25)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(dinoX, groundY + 2, 44, 10, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
-      // 2. TIME 00'00"00 (Top-Right, cleanly left of fullscreen button)
-      ctx.save();
-      ctx.font = '800 16px monospace';
-      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-      ctx.lineWidth = 4; ctx.strokeStyle = '#0f172a';
-      const tLbl = `TIME ${formatKartTime(kt.timeSec)}`;
-      ctx.strokeText(tLbl, stageW - 56, 16);
-      ctx.fillStyle = '#fde047';
-      ctx.fillText(tLbl, stageW - 56, 16);
+      if (isIdle) {
+        const demoY = ((time * 210) % (groundY - 40)) - 20;
+        ART.drawMeteor(ctx, { x: dinoX, y: demoY, r: 22, kind: 'normal', rot: time * 4 }, time);
+        ART.drawDino(ctx, selectedDino, dinoX, groundY, { scale: 1.18, legPhase: time * 5 });
+        if (demoY > groundY - 125) ART.drawObsidianShell(ctx, dinoX, groundY, time, 0.4, 1.15);
+      } else {
+        ob.meteors.forEach(m => ART.drawMeteor(ctx, m, time));
+        ART.drawDino(ctx, selectedDino, dinoX, groundY, {
+          scale: 1.18, legPhase: ob.shielding ? 0 : time * 6,
+          blink: ob.hurtFlash > 0 && Math.floor(time * 22) % 2 === 0
+        });
+        if (ob.shielding || ob.parryFlash > 0.2) ART.drawObsidianShell(ctx, dinoX, groundY, time, ob.parryFlash, 1.18);
 
-      // 3. Mini Race Progress Bar showing all 6 racers!
-      const barW = 165, barX = stageW - 56 - barW, barY = 40;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-      ctx.strokeStyle = 'rgba(255,216,122,0.55)'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.roundRect(barX, barY, barW, 10, 5); ctx.fill(); ctx.stroke();
-      kt.rivals.forEach(rv => {
-        const u = Math.max(0, Math.min(1, rv.s / RACE_LEN));
-        ctx.fillStyle = rv.kind === 'hana' ? '#f472b6' : (rv.kind === 'matilda' ? '#2dd4bf' : '#94a3b8');
-        ctx.beginPath(); ctx.arc(barX + u * barW, barY + 5, 3.6, 0, Math.PI * 2); ctx.fill();
-      });
-      const pu = Math.max(0, Math.min(1, kt.s / RACE_LEN));
-      ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(barX + pu * barW, barY + 5, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // 4. LAP 1/3 + Speedometer KM/H (Bottom-Right!)
-      const lapTxt = `${isEs ? 'VUELTA' : 'LAP'} ${kt.lap}/${TOTAL_LAPS}`;
-      ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-      ctx.lineWidth = 5; ctx.strokeStyle = '#0f172a';
-      ctx.strokeText(lapTxt, stageW - 18, stageH - 26);
-      ctx.fillStyle = '#e879f9';
-      ctx.fillText(lapTxt, stageW - 18, stageH - 26);
-
-      const kmh = Math.round(kt.speed * 0.42);
-      ctx.font = '700 12px monospace';
-      ctx.strokeText(`${kmh} KM/H`, stageW - 18, stageH - 10);
-      ctx.fillStyle = turboTimer > 0 ? '#fb923c' : '#9fd9e0';
-      ctx.fillText(`${kmh} KM/H`, stageW - 18, stageH - 10);
-      ctx.restore();
+        const bw = Math.min(260, stageW * 0.58), bx = dinoX - bw * 0.5, by = groundY + 22;
+        const frac = Math.max(0, ob.hp / ob.maxHp);
+        ctx.fillStyle = 'rgba(4, 8, 20, 0.86)'; ctx.strokeStyle = ob.shielding ? '#ebd08c' : 'rgba(251, 146, 60, 0.65)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, 16, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = frac > 0.5 ? '#34d399' : (frac > 0.25 ? '#facc15' : '#fb7185');
+        ctx.beginPath(); ctx.roundRect(bx + 2, by + 2, Math.max(0, (bw - 4) * frac), 12, 6); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = '800 10px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`HP ${Math.ceil(ob.hp)} / ${ob.maxHp}  ·  ${lang === 'es' ? 'OLEADA' : 'WAVE'} ${ob.wave}`, dinoX, by + 8);
+      }
     }
 
     function drawCallout(text, x, y, strokeCol) {
       ctx.save();
-      ctx.font = '600 9.5px "Plus Jakarta Sans", sans-serif';
-      const tw = ctx.measureText(text).width + 14;
-      const rx = Math.max(8, Math.min(stageW - tw - 8, x - tw * 0.5));
-      const ry = y - 10;
-      ctx.fillStyle = 'rgba(4, 10, 24, 0.84)';
-      ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.roundRect(rx, ry, tw, 19, 9.5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff8eb'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text, rx + tw * 0.5, ry + 9.5);
+      ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+      const tw = ctx.measureText(text).width + 16;
+      const cx = Math.max(tw * 0.5 + 8, Math.min(stageW - tw * 0.5 - 8, x));
+      ctx.fillStyle = 'rgba(4, 10, 24, 0.85)'; ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(cx - tw * 0.5, y - 12, tw, 22, 11); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, y - 1);
       ctx.restore();
     }
 
@@ -1826,23 +2361,6 @@
           ctx.fillStyle = '#67e8f9'; ctx.fillRect(dx - 10, by, 3, 12); ctx.fillRect(dx + 7, by, 3, 12);
         }
         ART.drawDinoShip(ctx, selectedDino, dx, py, time, { hasShield: selectedDino === 'glosa' });
-      } else {
-        // Live Mode 03 Straight 3-Lane Mexican Barrio Obstacle Preview!
-        kt.s = (time * 185) % LAP_LEN;
-        drawStraightMexicoRoad(time);
-        const pH = projectKart(190, KART_LANES[0]);
-        ART.drawKartRacer(ctx, pH.x, pH.y, pH.sc * 0.96, { kind: 'hana', img: hanaImg, imgLoaded: hanaLoaded, label: 'Hana', wheelPhase: time });
-        const pM = projectKart(155, KART_LANES[2]);
-        ART.drawKartRacer(ctx, pM.x, pM.y, pM.sc * 0.96, { kind: 'matilda', img: matildaImg, imgLoaded: matildaLoaded, label: 'Matilda', wheelPhase: time });
-        const pB = projectKart(115, KART_LANES[0]);
-        ART.drawObstacle(ctx, 'bache', pB.x, pB.y, time, { scale: pB.sc * 1.08, lang });
-        const pT = projectKart(82, KART_LANES[2]);
-        ART.drawObstacle(ctx, 'tope', pT.x, pT.y, time, { scale: pT.sc * 1.04, lang });
-        const pPi = projectKart(135, KART_LANES[1]);
-        ART.drawPinata(ctx, pPi.x, pPi.y - 22 * pPi.sc, time, pPi.sc * 1.05);
-        const demoLaneX = KART_LANES[Math.floor(time * 0.7) % 3];
-        const pPlayer = projectKart(34, demoLaneX);
-        ART.drawKartRacer(ctx, pPlayer.x, stageH * 0.72, 1.02, { kind: 'dino', dinoId: selectedDino, wheelPhase: time, turbo: true });
       }
     }
 
@@ -1862,8 +2380,8 @@
       if (turboTimer > 0) turboTimer = Math.max(0, turboTimer - dt);
       if (axolotlTimer > 0) axolotlTimer = Math.max(0, axolotlTimer - dt);
       if (bhPulse > 0) bhPulse = Math.max(0, bhPulse - dt * 1.6);
+      if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
 
-      // Animate Mario-Kart Item Box roulette!
       if (rouletteTimer > 0) {
         rouletteTimer = Math.max(0, rouletteTimer - dt);
         const keys = Object.keys(MEX_ITEMS);
@@ -1874,7 +2392,10 @@
       if (phase === 'playing') {
         if (mode === 'horizon') updateHorizon(dt);
         else if (mode === 'shooter') updateShooter(dt);
-        else updateKart(dt);
+        else if (mode === 'orbital') updateOrbital(dt);
+        else if (mode === 'pinata') updatePinata(dt);
+        else if (mode === 'exam') updateExam(dt);
+        else updateObsidian(dt);
 
         if (score >= 99999) {
           score = 99999;
@@ -1889,7 +2410,7 @@
             addToast(`✦ ${hudWorld.textContent}`, stageW * 0.5, stageH * 0.28, '#ffd87a');
           }
         }
-        hudScore.textContent = String(Math.floor(score)).padStart(4, '0');
+        if (mode !== 'pinata') hudScore.textContent = String(Math.floor(score)).padStart(4, '0');
         hudFever.classList.toggle('is-hidden', tigerTimer <= 0);
         hudAxolotl.classList.toggle('is-hidden', axolotlTimer <= 0);
         hudCombo.classList.toggle('is-hidden', combo <= 1 && loteriaTimer <= 0);
@@ -1900,7 +2421,11 @@
         if (suckAnim >= 1) showGameOver();
       }
 
-      // Draw Mode-Specific Dedicated World Backdrop!
+      ctx.save();
+      if (screenShake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+      }
+
       if (mode === 'horizon') {
         const th = ART.drawHorizonBackdrop(ctx, stageW, stageH, themeIdx, time, hz.dist);
         if (phase === 'idle') {
@@ -1951,20 +2476,19 @@
         } else {
           const py = stageH * 0.87;
           for (const pk of sh.pickups) {
-            if (pk.pinata) ART.drawPinata(ctx, pk.x, pk.y, time, 0.95);
+            if (pk.heart) {
+              ctx.save(); ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#fb7185'; ctx.shadowColor = '#fb7185'; ctx.shadowBlur = 12;
+              ctx.fillText('♥', pk.x, pk.y); ctx.restore();
+            } else if (pk.pinata) ART.drawPinata(ctx, pk.x, pk.y, time, 0.95);
             else ART.drawStar(ctx, pk.x, pk.y, time, 0.9);
           }
-          for (const en of sh.enemies) {
-            ART.drawObstacle(ctx, en.kind, en.x, en.y, time, { lang, hostile: true, charging: en.shootCd < 0.55 });
-          }
-
-          // Boss! (Clean uncropped TuMaestra cutout with golden halo — zero awkward circle crop!)
+          for (const en of sh.enemies) ART.drawObstacle(ctx, en.kind, en.x, en.y, time, { lang, hostile: true, charging: en.shootCd < 0.55 });
           if (sh.boss) {
             const b = sh.boss;
             ctx.save();
-            if (b.which === 0) {
-              ART.drawObstacle(ctx, 'exam5', b.x, b.y + 26, time, { scale: 1.75, lang, hostile: true, charging: b.fireCd < 0.45 });
-            } else if (b.which === 1 && maestraLoaded) {
+            if (b.which === 0) ART.drawObstacle(ctx, 'exam5', b.x, b.y + 26, time, { scale: 1.75, lang, hostile: true, charging: b.fireCd < 0.45 });
+            else if (b.which === 1 && maestraLoaded) {
               const gh = ctx.createRadialGradient(b.x, b.y + 4, 12, b.x, b.y + 4, 58);
               gh.addColorStop(0, 'rgba(255, 216, 122, 0.42)'); gh.addColorStop(1, 'rgba(255, 216, 122, 0)');
               ctx.fillStyle = gh; ctx.beginPath(); ctx.arc(b.x, b.y + 4, 58, 0, Math.PI * 2); ctx.fill();
@@ -1984,8 +2508,6 @@
             ctx.fillRect(b.x - bw * 0.5 + 1, b.y - 53, Math.max(0, (bw - 2) * (b.hp / b.maxHp)), 8);
             drawCallout(`${b.name} · "${b.quote}"`, b.x, b.y - 66, '#ffd87a');
           }
-
-          // Player Spaceship Bolts
           for (const bl of sh.bullets) {
             if (bl.kind === 'huarache') ART.drawMexItem(ctx, 'huarache', bl.x, bl.y, 1.15, bl.rot);
             else if (bl.kind === 'axo') {
@@ -1996,11 +2518,8 @@
               ctx.beginPath(); ctx.roundRect(bl.x - 2, bl.y - 8, 4, 15, 2); ctx.fill(); ctx.shadowBlur = 0;
             }
           }
-
-          // Hostile Enemy Projectiles (Clearly bright RED/LIME hazardous projectiles!)
           for (const eb of sh.eBullets) {
             if (eb.kind === 'megaball') {
-              // Giant bouncing/exploding tennis ball from Hana & Matilda!
               ctx.save(); ctx.translate(eb.x, eb.y);
               ctx.shadowColor = '#a3e635'; ctx.shadowBlur = 14;
               ctx.fillStyle = '#bef264'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
@@ -2011,97 +2530,32 @@
             } else if (eb.kind === 'books' || eb.kind === 'exam5') {
               ART.drawObstacle(ctx, eb.kind, eb.x, eb.y + 14, time, { scale: 0.62, lang, hostile: true });
             } else {
-              ctx.save();
-              ctx.shadowColor = '#ff2a55'; ctx.shadowBlur = 12;
+              ctx.save(); ctx.shadowColor = '#ff2a55'; ctx.shadowBlur = 12;
               ctx.fillStyle = '#ff2a55'; ctx.beginPath(); ctx.arc(eb.x, eb.y, 6.5, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(eb.x, eb.y, 2.8, 0, Math.PI * 2); ctx.fill();
               ctx.restore();
             }
           }
-
           if (baleroTimer > 0) {
             const bx = sh.x + Math.cos(now * 0.008) * 48, by = py - 12 + Math.sin(now * 0.008) * 34;
             ART.drawMexItem(ctx, 'balero', bx, by, 0.9, now * 0.01);
           }
           if (axolotlTimer > 0) ART.drawAxolotl(ctx, sh.x + 48, py - 10, time, 0.85);
-
           ART.drawDinoShip(ctx, selectedDino, sh.x, py, time, {
             blink: invuln > 0 && Math.floor(time * 16) % 2 === 0,
             hasShield: shield, tigerAura: tigerTimer > 0, tilt: sh.vx * 0.00055
           });
         }
+      } else if (mode === 'orbital') {
+        drawOrbitalScene(time);
+      } else if (mode === 'pinata') {
+        drawPinataScene(time);
+      } else if (mode === 'exam') {
+        drawExamScene(time);
       } else {
-        // MODE 03: COPA TUMAESTRA (STRAIGHT 3-LANE MEXICAN BARRIO OBSTACLE RACE!)
-        if (phase === 'idle') {
-          drawLivePreview(time);
-        } else {
-          drawStraightMexicoRoad(time);
-
-          // Depth-sort all track entities ahead of player (far -> near) with crisp visible icons!
-          const drawables = [];
-          kt.puddles.forEach(pd => {
-            const rel = pd.s - kt.s;
-            if (rel > 4 && rel < 545) drawables.push({ rel, fn: () => {
-              const p = projectKart(rel, pd.x);
-              ctx.fillStyle = 'rgba(34, 197, 94, 0.85)';
-              ctx.strokeStyle = '#86efac'; ctx.lineWidth = 1.5;
-              ctx.beginPath(); ctx.ellipse(p.x, p.y, 30 * p.sc, 10 * p.sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            }});
-          });
-          kt.obs.forEach(o => {
-            const rel = o.s - kt.s;
-            if (rel > 8 && rel < 545) drawables.push({ rel, fn: () => {
-              const p = projectKart(rel, o.x);
-              ART.drawObstacle(ctx, o.kind, p.x, p.y, time, { scale: Math.max(0.32, p.sc * 1.12), lang, dangerBase: o.kind !== 'bache' && o.kind !== 'tope' });
-            }});
-          });
-          kt.pickups.forEach(pk => {
-            if (pk.taken) return;
-            const rel = pk.s - kt.s;
-            if (rel > 8 && rel < 545) drawables.push({ rel, fn: () => {
-              const p = projectKart(rel, pk.x);
-              if (pk.pinata) ART.drawPinata(ctx, p.x, p.y - 22 * p.sc, time, Math.max(0.36, p.sc * 1.12));
-              else ART.drawStar(ctx, p.x, p.y - 18 * p.sc, time, Math.max(0.34, p.sc * 1.08));
-            }});
-          });
-          kt.rivals.forEach(rv => {
-            const rel = rv.s - kt.s;
-            if (rel > 10 && rel < 548) drawables.push({ rel, fn: () => {
-              const p = projectKart(rel, rv.x);
-              ART.drawKartRacer(ctx, p.x, p.y, p.sc * 0.98, {
-                kind: rv.kind, dinoId: rv.dino, ghost: rv.ghost,
-                img: rv.kind === 'hana' ? hanaImg : matildaImg,
-                imgLoaded: rv.kind === 'hana' ? hanaLoaded : matildaLoaded,
-                label: rv.label, spin: rv.spin, wheelPhase: rv.s * 0.03
-              });
-            }});
-          });
-          kt.huaraches.forEach(hu => {
-            const rel = hu.s - kt.s;
-            if (rel > 8 && rel < 545) drawables.push({ rel, fn: () => {
-              const p = projectKart(rel, hu.x);
-              ART.drawMexItem(ctx, 'huarache', p.x, p.y - 16 * p.sc, p.sc * 1.25, hu.rot);
-            }});
-          });
-          drawables.sort((a, b) => b.rel - a.rel);
-          drawables.forEach(d => d.fn());
-
-          // Player Dino Kart gliding smoothly across the 3 lanes!
-          const pMe = projectKart(24, kt.x);
-          if (axolotlTimer > 0) ART.drawAxolotl(ctx, pMe.x + 54, stageH * 0.79, time, 0.88);
-          ART.drawKartRacer(ctx, pMe.x, stageH * 0.84, 1.06, {
-            kind: 'dino', dinoId: selectedDino,
-            spin: kt.spin, turbo: turboTimer > 0, tigerAura: tigerTimer > 0,
-            hasShield: shield, wheelPhase: kt.s * 0.04,
-            steer: kt.steer
-          });
-
-          // Mario Kart 64 HUD overlay (Big Rank, TIME, Progress Bar, LAP 1/3, KM/H!)
-          drawMarioKartHud();
-        }
+        drawObsidianScene(time);
       }
 
-      // Shared Particles & Toasts
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt * 1.45;
         if (pt.life <= 0) { particles.splice(i, 1); continue; }
@@ -2119,6 +2573,7 @@
         ctx.shadowBlur = 0;
       }
       ctx.globalAlpha = 1;
+      ctx.restore();
 
       requestAnimationFrame(loop);
     }

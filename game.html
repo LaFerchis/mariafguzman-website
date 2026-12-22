@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Academic Rex Arcade — María F. Guzmán</title>
-  <meta name="description" content="Academic Rex Arcade — 3 playable modes with dedicated soundtracks: Event Horizon Escape, Save the Semester Space Shooter, and Copa TuMaestra Kart Racing." />
+  <meta name="description" content="Academic Rex Arcade — 6 playable modes with original soundtracks & Orizaba art: Event Horizon Escape, Save the Semester, Corredor Orbital, Rompe la Piñata, Examen Relámpago & Escudo de Obsidiana." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=62" />
-  <link rel="stylesheet" href="css/research.css?v=62" />
-  <link rel="stylesheet" href="css/game.css?v=62" />
+  <link rel="stylesheet" href="css/styles.css?v=66" />
+  <link rel="stylesheet" href="css/research.css?v=66" />
+  <link rel="stylesheet" href="css/game.css?v=66" />
 </head>
 <body data-sky="game">
   <div class="sky-backdrop" aria-hidden="true"></div>
@@ -82,7 +82,7 @@
 
   <main class="game-shell">
     <section class="game-header">
-      <p class="game-eyebrow" data-gcopy="eyebrow">Interactive Universe · 3 Modes · Original Soundtracks</p>
+      <p class="game-eyebrow" data-gcopy="eyebrow">Interactive Universe · 6 Modes · Original Soundtracks</p>
       <h1 class="game-title" data-gcopy="title">Academic Rex Arcade</h1>
 
       <div class="mode-tabs" role="tablist" aria-label="Game modes">
@@ -100,11 +100,32 @@
             <small data-gcopy="modeShooterSub">Space Shooter · Dino Spaceships</small>
           </span>
         </button>
-        <button type="button" class="mode-tab" id="tab-kart" data-mode="kart" role="tab" aria-selected="false">
+        <button type="button" class="mode-tab" id="tab-orbital" data-mode="orbital" role="tab" aria-selected="false">
           <span class="mode-num">03</span>
           <span class="mode-copy">
-            <strong data-gcopy="modeKartTitle">Copa TuMaestra</strong>
-            <small data-gcopy="modeKartSub">3-Lane Obstacle Race · 3 Laps</small>
+            <strong data-gcopy="modeOrbitalTitle">Corredor Orbital</strong>
+            <small data-gcopy="modeOrbitalSub">360° Black Hole · Orizaba Vectors</small>
+          </span>
+        </button>
+        <button type="button" class="mode-tab" id="tab-pinata" data-mode="pinata" role="tab" aria-selected="false">
+          <span class="mode-num">04</span>
+          <span class="mode-copy">
+            <strong data-gcopy="modePinataTitle">Rompe la Piñata</strong>
+            <small data-gcopy="modePinataSub">Orizaba Plaza · 3 Layers · Fastest Time</small>
+          </span>
+        </button>
+        <button type="button" class="mode-tab" id="tab-exam" data-mode="exam" role="tab" aria-selected="false">
+          <span class="mode-num">05</span>
+          <span class="mode-copy">
+            <strong data-gcopy="modeExamTitle">Examen Relámpago</strong>
+            <small data-gcopy="modeExamSub">Axolotl Prof · Arrow Memory · 3 ♥</small>
+          </span>
+        </button>
+        <button type="button" class="mode-tab" id="tab-obsidian" data-mode="obsidian" role="tab" aria-selected="false">
+          <span class="mode-num">06</span>
+          <span class="mode-copy">
+            <strong data-gcopy="modeObsidianTitle">Escudo de Obsidiana</strong>
+            <small data-gcopy="modeObsidianSub">Dino vs. Meteors · Parry &amp; Survive</small>
           </span>
         </button>
       </div>
@@ -128,15 +149,13 @@
           <!-- Live In-Game HUD -->
           <div class="game-hud" id="game-hud">
             <div class="hud-left-group">
-              <!-- Mario-Kart-64-Style Large Item Box on Top-Left (Shows crisp icon drawing!) -->
-              <button type="button" class="mk-item-box is-hidden" id="mk-item-box" title="Use Mexican Item (Space / E / Click)">
+              <button type="button" class="mk-item-box is-hidden" id="mk-item-box" title="Use Orizaba/Mexican Item (Space / E / Click)">
                 <canvas id="item-box-canvas" width="54" height="54"></canvas>
                 <span class="mk-item-caption" id="mk-item-caption">ESPACIO</span>
               </button>
 
               <div class="hud-left">
                 <span class="hud-world" id="hud-world">Orizaba Sunset</span>
-                <!-- Always-visible Shooter Life Hearts -->
                 <div class="hud-hearts is-hidden" id="hud-hearts" aria-label="Lives">♥♥♥</div>
                 <span class="hud-rival" id="hud-rival"></span>
                 <span class="hud-track" id="hud-track">♪ The Perfect Run</span>
@@ -146,13 +165,14 @@
             <div class="hud-right">
               <span class="hud-badge hud-fever is-hidden" id="hud-fever">★ COBIJA</span>
               <span class="hud-badge hud-axolotl is-hidden" id="hud-axolotl">✦ AJOLOTE</span>
-              <span class="hud-badge hud-gravity is-hidden" id="hud-gravity">×3 RIM</span>
+              <span class="hud-badge hud-gravity is-hidden" id="hud-gravity">✦ GRAVEDAD</span>
               <span class="hud-badge hud-shield is-hidden" id="hud-shield">✦ ESCUDO</span>
               <span class="hud-badge hud-combo is-hidden" id="hud-combo">×2</span>
               <div class="hud-score-wrap" id="hud-score-wrap">
                 <span class="hud-best" id="hud-best">HI 0000</span>
                 <span class="hud-score" id="hud-score">0000</span>
               </div>
+              <button type="button" class="hud-fs-btn hud-pause-btn is-hidden" id="btn-pause" title="Pause / Resume (P)" aria-label="Pause game">⏸</button>
               <button type="button" class="hud-fs-btn" id="btn-fullscreen" title="Expand / Fullscreen" aria-label="Expand game screen">⛶</button>
             </div>
           </div>
@@ -184,6 +204,20 @@
               </div>
             </div>
           </div>
+
+          <!-- Pause Overlay -->
+          <div class="arena-overlay pause-overlay" id="pause-overlay" aria-hidden="true">
+            <p class="ov-kicker" data-gcopy="pauseKicker">Paused</p>
+            <h2 class="pause-title" data-gcopy="pauseTitle">Take a breath</h2>
+            <p class="pause-sub" id="pause-hint" data-gcopy="pauseSub">Press P or click Resume to keep playing</p>
+            <div class="go-actions">
+              <button type="button" class="ov-play-btn" id="btn-resume" data-gcopy="resumeBtn">Resume ▸</button>
+              <button type="button" class="ov-alt-btn" id="btn-pause-restart" data-gcopy="restartBtn">Restart ↻</button>
+            </div>
+          </div>
+
+          <!-- Always-visible Live Controls Cheat Sheet (Desktop mini keycaps!) -->
+          <div class="controls-cheat" id="controls-cheat" aria-live="off"></div>
 
           <!-- Game Over / Finish Line + Bonus Trivia + Leaderboard Overlay -->
           <div class="arena-overlay" id="gameover-overlay" aria-hidden="true">
@@ -223,13 +257,22 @@
           </div>
         </div>
 
-        <!-- Adaptive Mobile / Touch Controls (supports Steer, Drift, Brake & Item!) -->
+        <!-- Adaptive Mobile / Touch Controls (clean, roomy, zero overlap!) -->
         <div class="touch-controls" id="touch-controls">
           <button type="button" class="touch-btn touch-left" id="touch-left">↓ Drop</button>
-          <button type="button" class="touch-btn touch-aux is-hidden" id="touch-drift">DRIFT</button>
           <button type="button" class="touch-btn touch-item is-hidden" id="touch-item">✦ Ítem</button>
-          <button type="button" class="touch-btn touch-aux is-hidden" id="touch-brake">FRENO</button>
           <button type="button" class="touch-btn touch-right" id="touch-right">↑ Jump</button>
+          <button type="button" class="touch-btn touch-action is-hidden" id="touch-action">🪅 ¡DALE!</button>
+        </div>
+
+        <!-- Dedicated D-Pad for Examen Relámpago (Mobile + clickable on Desktop!) -->
+        <div class="touch-dpad is-hidden" id="touch-dpad" aria-label="Examen directional pad">
+          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Up">↑</button>
+          <div class="dpad-mid-row">
+            <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Left">←</button>
+            <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Down">↓</button>
+            <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Right">→</button>
+          </div>
         </div>
       </div>
 
@@ -261,9 +304,9 @@
   </footer>
 
   <!-- NO js/audio.js here: site ambient audio never plays inside the arcade! -->
-  <script src="js/sky.js?v=62"></script>
-  <script src="js/supermenu.js?v=62"></script>
-  <script src="js/arcade-art.js?v=62"></script>
-  <script src="js/game.js?v=62"></script>
+  <script src="js/sky.js?v=66"></script>
+  <script src="js/supermenu.js?v=66"></script>
+  <script src="js/arcade-art.js?v=66"></script>
+  <script src="js/game.js?v=66"></script>
 </body>
 </html>

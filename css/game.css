@@ -791,3 +791,379 @@ body.is-playing-arcade .game-header:hover {
 @media (max-width: 760px), (pointer: coarse) {
   .touch-controls { display: flex; }
 }
+
+
+/* =========================================================================
+   v63 UPGRADE — 4 Mode Tabs, Mini Keycap Controls Cheat Sheet, Pause Overlay
+                 & Scroll/Click Reachability Fix
+   ========================================================================= */
+.mode-tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  max-width: 1120px !important;
+}
+@media (max-width: 980px) {
+  .mode-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 560px) {
+  .mode-tabs { grid-template-columns: 1fr !important; }
+}
+
+/* Fix: allow clicking and playing arena smoothly even when scrolled down */
+.arena-frame {
+  scroll-margin-top: 76px;
+  position: relative;
+  z-index: 8;
+}
+.site-header {
+  z-index: 120;
+}
+.arena-overlay:not(.is-visible) {
+  display: none !important;
+  pointer-events: none !important;
+}
+.game-hud {
+  z-index: 10;
+}
+.hud-pause-btn.is-hidden { display: none !important; }
+
+/* Pause overlay */
+.pause-overlay {
+  z-index: 14 !important;
+  background: rgba(3, 7, 18, 0.80) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.pause-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-weight: 400;
+  color: var(--ivory);
+  margin-bottom: 6px;
+}
+.pause-sub {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  color: var(--silver);
+  margin-bottom: 18px;
+}
+
+/* Crisp mini keycap icons for instructions & cheat sheet */
+.kc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  margin: 0 2px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 216, 122, 0.72);
+  border-bottom-width: 2.5px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+  color: #fff8eb;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  vertical-align: middle;
+}
+.kc.kc-wide { min-width: 48px; }
+.kc.kc-accent {
+  border-color: #62e6f0;
+  color: #e0f2fe;
+}
+.ov-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 10px;
+  font-size: 0.62rem !important;
+}
+.ctrl-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+/* Always-visible subtle Live Controls Cheat Sheet while playing */
+.controls-cheat {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  max-width: calc(100% - 20px);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 140, 0.34);
+  background: rgba(4, 10, 24, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: var(--font-ui);
+  font-size: 0.54rem;
+  letter-spacing: 0.06em;
+  color: rgba(244, 239, 230, 0.90);
+  pointer-events: none;
+}
+.arena-frame.is-playing .controls-cheat {
+  display: inline-flex;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .controls-cheat { display: none !important; }
+}
+
+/* v65 Mobile-first dynamic arcade polish */
+@media (max-width: 760px), (pointer: coarse) {
+  .touch-controls {
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .touch-btn {
+    padding: 16px 8px;
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    touch-action: manipulation;
+  }
+  .hud-pause-btn {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 1rem !important;
+  }
+  .arena-frame {
+    min-height: 390px;
+  }
+}
+
+
+/* =========================================================================
+   v66 UPGRADE — 6-Mode Compact Grid, Bulletproof Clickability, Clean Mobile
+                 Instructions & Dedicated Exam D-Pad / Piñata / Obsidian Pads
+   ========================================================================= */
+body[data-sky="game"] #sky,
+body[data-sky="game"] .sky-backdrop {
+  pointer-events: none !important;
+}
+body[data-sky="game"] .super-menu:not(.open) {
+  pointer-events: none !important;
+}
+.game-header {
+  position: relative;
+  z-index: 20 !important;
+  pointer-events: auto !important;
+}
+.mode-tabs {
+  display: inline-grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+  max-width: 1120px !important;
+  width: 100%;
+  position: relative;
+  z-index: 22;
+  pointer-events: auto !important;
+}
+.mode-tab {
+  position: relative;
+  z-index: 22;
+  padding: 9px 14px;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dino-card,
+.diff-pill,
+.ov-play-btn,
+.ov-alt-btn,
+.mp-sq-btn,
+.hud-fs-btn,
+.touch-btn,
+.dpad-btn {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Strict Z-index & Pointer-Events Safety — prevents any invisible layer blocking clicks! */
+.arena-frame {
+  z-index: 10;
+  isolation: isolate;
+}
+#game-canvas {
+  position: relative;
+  z-index: 1;
+}
+.arena-overlay.is-visible {
+  z-index: 12 !important;
+  pointer-events: auto !important;
+}
+.arena-overlay:not(.is-visible) {
+  display: none !important;
+  pointer-events: none !important;
+}
+.pause-overlay.is-visible {
+  z-index: 16 !important;
+}
+.game-hud {
+  z-index: 14 !important;
+  pointer-events: none !important;
+}
+.game-hud button,
+.game-hud .mk-item-box,
+.game-hud .hud-fs-btn {
+  pointer-events: auto !important;
+}
+.arena-overlay.is-preview-dock {
+  padding: 58px 16px 16px !important;
+  gap: 10px;
+}
+
+/* Single big action button for Rompe la Piñata & Escudo de Obsidiana */
+.touch-btn.touch-action {
+  flex: 1 1 100%;
+  padding: 18px 16px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  border-width: 1.8px;
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(235, 208, 140, 0.28) 0%, rgba(16, 32, 68, 0.85) 100%);
+  color: #fff8eb;
+  box-shadow: 0 0 20px rgba(235, 208, 140, 0.28);
+}
+.touch-btn.touch-action:active,
+.touch-btn.touch-action.is-held {
+  transform: scale(0.98);
+  background: linear-gradient(135deg, rgba(235, 208, 140, 0.46) 0%, rgba(139, 92, 246, 0.55) 100%);
+  box-shadow: 0 0 28px rgba(235, 208, 140, 0.55);
+}
+.touch-btn.is-hidden,
+.touch-controls.is-hidden {
+  display: none !important;
+}
+
+/* Crisp 4-Direction D-Pad for Examen Relámpago (playable on mobile & clickable on desktop!) */
+.touch-dpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  position: relative;
+  z-index: 12;
+}
+.touch-dpad.is-hidden {
+  display: none !important;
+}
+.dpad-mid-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.dpad-btn {
+  width: 66px;
+  height: 54px;
+  border-radius: 14px;
+  border: 1.6px solid rgba(235, 208, 140, 0.58);
+  background: linear-gradient(180deg, rgba(16, 32, 64, 0.90) 0%, rgba(6, 13, 28, 0.96) 100%);
+  color: #fff8eb;
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.dpad-btn:hover {
+  border-color: var(--gold);
+  background: rgba(235, 208, 140, 0.22);
+}
+.dpad-btn:active,
+.dpad-btn.is-flash {
+  transform: scale(0.92);
+  border-color: #fef08a;
+  background: rgba(235, 208, 140, 0.42);
+  color: #ffffff;
+}
+
+/* Tablet & Mobile Responsive Polish — zero crowded instructions! */
+@media (max-width: 980px) {
+  .mode-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .mode-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .mode-tab {
+    border-radius: 14px !important;
+    padding: 8px 10px !important;
+    gap: 7px !important;
+  }
+  .mode-num { font-size: 1.05rem !important; }
+  .mode-copy strong { font-size: 0.92rem !important; }
+  .mode-copy small { font-size: 0.50rem !important; }
+  .arena-frame {
+    aspect-ratio: auto !important;
+    min-height: 440px !important;
+    max-height: 540px !important;
+  }
+  .arena-overlay.is-preview-dock {
+    padding: 64px 10px 12px !important;
+    justify-content: space-between;
+  }
+  .mp-top-row { gap: 6px !important; }
+  .mp-preview-pill {
+    font-size: 0.48rem !important;
+    padding: 4px 10px !important;
+    letter-spacing: 0.11em !important;
+  }
+  .mp-sq-btn { padding: 4px 8px !important; font-size: 0.48rem !important; }
+  .mp-bottom-dock { gap: 8px !important; }
+  .mp-rules-strip {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    border-radius: 14px !important;
+    padding: 8px 12px !important;
+    gap: 4px !important;
+    width: 100%;
+    max-width: 360px;
+  }
+  .mp-rule {
+    font-size: 0.80rem !important;
+    line-height: 1.25 !important;
+    align-items: flex-start !important;
+  }
+  .ov-play-btn {
+    padding: 10px 28px !important;
+    font-size: 0.72rem !important;
+  }
+  .hud-world { font-size: 0.50rem !important; }
+  .hud-rival { font-size: 0.78rem !important; }
+  .hud-track { font-size: 0.46rem !important; }
+  .hud-score { font-size: 1.08rem !important; }
+  .dpad-btn { width: 72px; height: 58px; font-size: 1.45rem; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .ov-controls { display: none !important; }
+  .controls-cheat { display: none !important; }
+}
