@@ -39,7 +39,7 @@
     SPRITES[key] = { img, loaded: false };
     img.onload = () => { SPRITES[key].loaded = true; };
   }
-  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=68');
+  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=69');
 
   // Reusable animated volcanic fumarola plume (for Pico de Orizaba & Popocatépetl!)
   function drawFumarola(c, x, y, time, opts = {}) {
@@ -2354,65 +2354,481 @@
     c.restore();
   }
 
+  // Helper: Draw a classic round ticking school wall clock
+  function drawSchoolClock(c, x, y, r, time) {
+    c.save();
+    c.translate(x, y);
+    // Drop shadow
+    c.fillStyle = 'rgba(0, 0, 0, 0.30)';
+    c.beginPath(); c.arc(1.5, 2.5, r + 1.5, 0, Math.PI * 2); c.fill();
+    // Wooden/brass bezel
+    c.fillStyle = '#5c381b'; c.strokeStyle = '#d4af6a'; c.lineWidth = 2.0;
+    c.beginPath(); c.arc(0, 0, r + 2, 0, Math.PI * 2); c.fill(); c.stroke();
+    // Crisp ivory clock face
+    c.fillStyle = '#f8f3e6';
+    c.beginPath(); c.arc(0, 0, r - 0.5, 0, Math.PI * 2); c.fill();
+    // 12 subtle hour ticks
+    c.strokeStyle = '#334155';
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI * 0.5;
+      const major = i % 3 === 0;
+      c.lineWidth = major ? 1.8 : 0.9;
+      c.beginPath();
+      c.moveTo(Math.cos(a) * (r - (major ? 5.5 : 3.5)), Math.sin(a) * (r - (major ? 5.5 : 3.5)));
+      c.lineTo(Math.cos(a) * (r - 1.8), Math.sin(a) * (r - 1.8));
+      c.stroke();
+    }
+    // Hour & minute hands (calm classic ~9:10 academic pose + gentle ticking second hand!)
+    c.lineCap = 'round';
+    c.strokeStyle = '#1e293b'; c.lineWidth = 2.0;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(-2.65) * r * 0.48, Math.sin(-2.65) * r * 0.48); c.stroke();
+    c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(-0.98) * r * 0.68, Math.sin(-0.98) * r * 0.68); c.stroke();
+    const secA = (Math.floor(time) / 60) * Math.PI * 2 - Math.PI * 0.5;
+    c.strokeStyle = '#dc2626'; c.lineWidth = 0.9;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(secA) * r * 0.74, Math.sin(secA) * r * 0.74); c.stroke();
+    c.fillStyle = '#d4af6a'; c.beginPath(); c.arc(0, 0, 1.8, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  // Helper: Draw a small polished cork bulletin board with academic notices
+  function drawBulletinBoard(c, x, y, w, h) {
+    c.save();
+    c.fillStyle = 'rgba(0,0,0,0.28)';
+    c.beginPath(); c.roundRect(x + 2, y + 3, w, h, 4); c.fill();
+    c.fillStyle = '#6b4226'; c.strokeStyle = '#d4af6a'; c.lineWidth = 1.6;
+    c.beginPath(); c.roundRect(x - 4, y - 4, w + 8, h + 8, 5); c.fill(); c.stroke();
+    const cg = c.createLinearGradient(x, y, x, y + h);
+    cg.addColorStop(0, '#9c6b3d'); cg.addColorStop(1, '#7c5129');
+    c.fillStyle = cg; c.fillRect(x, y, w, h);
+    // Subtle cork texture specks
+    c.fillStyle = 'rgba(58, 32, 12, 0.22)';
+    for (let i = 0; i < 14; i++) {
+      c.fillRect(x + 4 + ((i * 19) % Math.max(8, w - 8)), y + 4 + ((i * 13) % Math.max(8, h - 8)), 2, 1.5);
+    }
+    // Pinned paper cards
+    const notes = [
+      { nx: 0.08, ny: 0.12, nw: 0.38, nh: 0.36, col: '#fef3c7', pin: '#dc2626' },
+      { nx: 0.52, ny: 0.10, nw: 0.40, nh: 0.44, col: '#e0f2fe', pin: '#2563eb' },
+      { nx: 0.14, ny: 0.56, nw: 0.44, nh: 0.34, col: '#fce7f3', pin: '#f59e0b' },
+      { nx: 0.64, ny: 0.62, nw: 0.26, nh: 0.26, col: '#dcfce7', pin: '#ec4899' }
+    ];
+    notes.forEach(n => {
+      const px = x + n.nx * w, py = y + n.ny * h, pw = n.nw * w, ph = n.nh * h;
+      c.fillStyle = n.col; c.fillRect(px, py, pw, ph);
+      c.strokeStyle = 'rgba(30,41,59,0.22)'; c.lineWidth = 0.8;
+      for (let ly = py + 5; ly < py + ph - 3; ly += 4) {
+        c.beginPath(); c.moveTo(px + 3, ly); c.lineTo(px + pw - 3, ly); c.stroke();
+      }
+      c.fillStyle = n.pin; c.beginPath(); c.arc(px + pw * 0.5, py + 2.5, 1.8, 0, Math.PI * 2); c.fill();
+    });
+    c.restore();
+  }
+
+  // Helper: Draw a neat miniature bookshelf with academic books & globe
+  function drawClassroomBookshelf(c, x, y, w, h) {
+    c.save();
+    c.fillStyle = '#4a2b14'; c.strokeStyle = '#9c6b3b'; c.lineWidth = 1.4;
+    c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h);
+    const shelves = 2;
+    const rowH = h / shelves;
+    const bookCols = ['#b91c1c', '#1d4ed8', '#15803d', '#b45309', '#6d28d9', '#0f766e', '#be185d'];
+    for (let s = 0; s < shelves; s++) {
+      const sy = y + (s + 1) * rowH;
+      c.fillStyle = '#6e4220'; c.fillRect(x, sy - 4, w, 4);
+      let bx = x + 4;
+      let bi = s * 3;
+      while (bx < x + w - 9) {
+        const bw = 5 + (bi % 3) * 1.6;
+        const bh = rowH * (0.58 + (bi % 4) * 0.08);
+        c.fillStyle = bookCols[bi % bookCols.length];
+        c.fillRect(bx, sy - 4 - bh, bw, bh);
+        c.fillStyle = 'rgba(255,248,220,0.35)';
+        c.fillRect(bx + 1, sy - bh + 2, bw - 2, 1.6);
+        bx += bw + 1.4;
+        bi++;
+      }
+    }
+    // Tiny classic terrestrial globe sitting on top of the bookshelf!
+    const gx = x + w * 0.5, gy = y - 12;
+    c.strokeStyle = '#d4af6a'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(gx, y); c.lineTo(gx, y - 5); c.stroke();
+    c.beginPath(); c.arc(gx, gy, 10, -Math.PI * 0.35, Math.PI * 0.85); c.stroke();
+    c.fillStyle = '#0284c7'; c.strokeStyle = '#e0f2fe'; c.lineWidth = 0.8;
+    c.beginPath(); c.arc(gx, gy, 8.2, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#22c55e';
+    c.beginPath(); c.ellipse(gx - 2, gy - 1, 3.2, 4.2, 0.4, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(gx + 4, gy + 2, 2.2, 2.6, -0.3, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  // Helper: Draw a subtle warm school ceiling pendant lamp casting a soft golden cone
+  function drawPendantLamp(c, x, topY, dropLen, W, H) {
+    c.save();
+    // Suspension cord
+    c.strokeStyle = '#1e293b'; c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(x, topY); c.lineTo(x, topY + dropLen); c.stroke();
+    // Warm downward light cone
+    const coneG = c.createLinearGradient(x, topY + dropLen, x, H * 0.68);
+    coneG.addColorStop(0, 'rgba(255, 232, 168, 0.22)');
+    coneG.addColorStop(0.55, 'rgba(255, 224, 150, 0.08)');
+    coneG.addColorStop(1, 'rgba(255, 224, 150, 0)');
+    c.fillStyle = coneG;
+    c.beginPath();
+    c.moveTo(x - 16, topY + dropLen + 4);
+    c.lineTo(x - Math.min(145, W * 0.18), H * 0.68);
+    c.lineTo(x + Math.min(145, W * 0.18), H * 0.68);
+    c.lineTo(x + 16, topY + dropLen + 4);
+    c.closePath(); c.fill();
+    // Frosted brass-rimmed school dome shade
+    c.fillStyle = '#334155'; c.strokeStyle = '#ebd08c'; c.lineWidth = 1.3;
+    c.beginPath(); c.arc(x, topY + dropLen + 5, 16, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#fff3c4';
+    c.beginPath(); c.ellipse(x, topY + dropLen + 5, 13, 3.6, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
   function drawExamClassroomBackdrop(c, W, H, time) {
-    const wg = c.createLinearGradient(0, 0, 0, H);
-    wg.addColorStop(0, '#131830'); wg.addColorStop(0.65, '#1e2240'); wg.addColorStop(1, '#2c1d18');
-    c.fillStyle = wg; c.fillRect(0, 0, W, H);
+    const isMob = W < 540;
+    const wallBot = H * 0.61;
+    const wainscotTop = H * 0.44;
+    const ceilH = Math.max(20, H * 0.065);
 
-    c.fillStyle = '#3b2316'; c.fillRect(0, H * 0.72, W, H * 0.28);
-    c.strokeStyle = 'rgba(235, 208, 140, 0.28)'; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(0, H * 0.72); c.lineTo(W, H * 0.72); c.stroke();
+    // 1. Acoustic School Ceiling & Crown Molding
+    const ceilG = c.createLinearGradient(0, 0, 0, ceilH);
+    ceilG.addColorStop(0, '#131f27'); ceilG.addColorStop(1, '#1e3038');
+    c.fillStyle = ceilG; c.fillRect(0, 0, W, ceilH);
+    c.fillStyle = '#d9ccb2'; c.fillRect(0, ceilH - 2, W, 3);
+    c.fillStyle = '#9e8b6a'; c.fillRect(0, ceilH + 1, W, 1.5);
 
-    const winX = W * 0.04, winY = H * 0.16, winW = Math.min(110, W * 0.14), winH = H * 0.42;
-    if (W > 460) {
+    // 2. Classic Prestigious Colegio Wall (deep muted sage-teal plaster — crisp contrast for chalk!)
+    const wg = c.createLinearGradient(0, ceilH, 0, wainscotTop);
+    wg.addColorStop(0, '#1f393e'); wg.addColorStop(0.55, '#28474c'); wg.addColorStop(1, '#203b40');
+    c.fillStyle = wg; c.fillRect(0, ceilH, W, wainscotTop - ceilH);
+
+    // Subtle vertical architectural wall panels
+    c.strokeStyle = 'rgba(235, 222, 194, 0.06)'; c.lineWidth = 1;
+    for (let px = W * 0.125; px < W; px += W * 0.125) {
+      c.beginPath(); c.moveTo(px, ceilH + 2); c.lineTo(px, wainscotTop); c.stroke();
+    }
+
+    // 3. Rich Honey-Oak Wood Wainscoting (lower wall paneling) + Chair Rail & Baseboard
+    const oakG = c.createLinearGradient(0, wainscotTop, 0, wallBot);
+    oakG.addColorStop(0, '#6e4524'); oakG.addColorStop(0.5, '#59361b'); oakG.addColorStop(1, '#432712');
+    c.fillStyle = oakG; c.fillRect(0, wainscotTop, W, wallBot - wainscotTop);
+    // Vertical oak wainscoting beadboard grooves
+    c.strokeStyle = 'rgba(28, 14, 5, 0.34)'; c.lineWidth = 1;
+    for (let gx = 10; gx < W; gx += 18) {
+      c.beginPath(); c.moveTo(gx, wainscotTop + 5); c.lineTo(gx, wallBot - 6); c.stroke();
+    }
+    // Crisp chair rail trim
+    c.fillStyle = '#9a6838'; c.fillRect(0, wainscotTop - 3, W, 6);
+    c.fillStyle = 'rgba(235, 208, 140, 0.45)'; c.fillRect(0, wainscotTop - 3, W, 1.5);
+    // Floor baseboard molding (zoclo)
+    c.fillStyle = '#331d0d'; c.fillRect(0, wallBot - 8, W, 8);
+    c.fillStyle = '#8b5e34'; c.fillRect(0, wallBot - 9, W, 2);
+
+    // 4. Polished Hardwood Classroom Floor with 3D Perspective Planks!
+    const flG = c.createLinearGradient(0, wallBot, 0, H);
+    flG.addColorStop(0, '#784c2b');
+    flG.addColorStop(0.35, '#8c5a34');
+    flG.addColorStop(0.75, '#663f22');
+    flG.addColorStop(1, '#452814');
+    c.fillStyle = flG; c.fillRect(0, wallBot, W, H - wallBot);
+
+    // Perspective converging floorboards toward vanishing point near chalkboard center
+    c.strokeStyle = 'rgba(42, 22, 8, 0.32)'; c.lineWidth = 1.0;
+    const vpX = W * 0.46;
+    for (let k = -9; k <= 9; k++) {
+      const topX = vpX + k * (W * 0.068);
+      const botX = vpX + k * (W * 0.132);
+      c.beginPath(); c.moveTo(topX, wallBot); c.lineTo(botX, H); c.stroke();
+    }
+    // Horizontal board plank seams
+    [0.10, 0.24, 0.42, 0.64, 0.86].forEach(rf => {
+      const ry = wallBot + (H - wallBot) * rf;
+      c.strokeStyle = 'rgba(42, 22, 8, 0.22)';
+      c.beginPath(); c.moveTo(0, ry); c.lineTo(W, ry); c.stroke();
+    });
+
+    // Subtle front-of-class wool runner carpet (marks the stage area where YOUR dino stands!)
+    const rugY = wallBot + (H - wallBot) * 0.08;
+    const rugH = (H - wallBot) * 0.22;
+    const rugX = W * 0.19, rugW = W * 0.56;
+    c.fillStyle = 'rgba(136, 36, 52, 0.45)';
+    c.strokeStyle = 'rgba(235, 208, 140, 0.42)'; c.lineWidth = 1.2;
+    c.beginPath(); c.roundRect(rugX, rugY, rugW, rugH, 4); c.fill(); c.stroke();
+
+    // 5. Left Wall: Arched Colonial School Window overlooking Pico de Orizaba + Fumarola!
+    if (W > 500) {
+      const winX = W * 0.032, winY = H * 0.16, winW = Math.min(92, W * 0.108), winH = H * 0.34;
       c.save();
-      c.fillStyle = '#09122b'; c.strokeStyle = '#b88a44'; c.lineWidth = 3;
-      c.beginPath(); c.roundRect(winX, winY, winW, winH, 6); c.fill(); c.stroke();
-      c.beginPath(); c.rect(winX + 2, winY + 2, winW - 4, winH - 4); c.clip();
-      const sg = c.createLinearGradient(0, winY, 0, winY + winH);
-      sg.addColorStop(0, '#090e26'); sg.addColorStop(0.7, '#312e81'); sg.addColorStop(1, '#4c1d95');
-      c.fillStyle = sg; c.fillRect(winX, winY, winW, winH);
+      // Soft window moonlight/twilight sill bounce on wall
+      const wGlow = c.createRadialGradient(winX + winW * 0.5, winY + winH * 0.5, 10, winX + winW * 0.5, winY + winH * 0.5, winW * 1.35);
+      wGlow.addColorStop(0, 'rgba(147, 197, 253, 0.18)'); wGlow.addColorStop(1, 'rgba(147, 197, 253, 0)');
+      c.fillStyle = wGlow; c.fillRect(winX - 30, winY - 20, winW + 60, winH + 60);
+
+      // Window opening clipped
+      c.fillStyle = '#09122b'; c.strokeStyle = '#d4b483'; c.lineWidth = 3.2;
+      c.beginPath(); c.roundRect(winX, winY, winW, winH, [winW * 0.42, winW * 0.42, 4, 4]); c.fill(); c.stroke();
+      c.save();
+      c.beginPath(); c.roundRect(winX + 2, winY + 2, winW - 4, winH - 4, [winW * 0.40, winW * 0.40, 2, 2]); c.clip();
+      const skyG = c.createLinearGradient(0, winY, 0, winY + winH);
+      skyG.addColorStop(0, '#0c1636'); skyG.addColorStop(0.55, '#3b2e7e'); skyG.addColorStop(1, '#c96f6b');
+      c.fillStyle = skyG; c.fillRect(winX, winY, winW, winH);
+      // Distant Pico de Orizaba snow cone + gentle live fumarola!
       c.fillStyle = '#334155';
-      c.beginPath(); c.moveTo(winX, winY + winH); c.lineTo(winX + winW * 0.5, winY + winH * 0.36); c.lineTo(winX + winW, winY + winH); c.closePath(); c.fill();
-      c.fillStyle = '#f8fafc';
-      c.beginPath(); c.moveTo(winX + winW * 0.5, winY + winH * 0.36); c.lineTo(winX + winW * 0.34, winY + winH * 0.55); c.lineTo(winX + winW * 0.66, winY + winH * 0.55); c.closePath(); c.fill();
-      // Gentle fumarola from Pico de Orizaba outside the classroom window!
-      drawFumarola(c, winX + winW * 0.5, winY + winH * 0.36, time, { scale: 0.36, driftX: 22, riseY: 36, count: 5, speed: 0.25 });
+      c.beginPath(); c.moveTo(winX - 6, winY + winH); c.lineTo(winX + winW * 0.52, winY + winH * 0.36); c.lineTo(winX + winW + 6, winY + winH); c.closePath(); c.fill();
+      c.fillStyle = '#fff7ed';
+      c.beginPath(); c.moveTo(winX + winW * 0.52, winY + winH * 0.36); c.lineTo(winX + winW * 0.32, winY + winH * 0.58); c.lineTo(winX + winW * 0.72, winY + winH * 0.58); c.closePath(); c.fill();
+      drawFumarola(c, winX + winW * 0.52, winY + winH * 0.36, time, { scale: 0.34, driftX: 20, riseY: 32, count: 5, speed: 0.24 });
+      // Twinkling stars
       for (let f = 0; f < 5; f++) {
-        const fx = winX + 14 + ((f * 23 + Math.sin(time * 1.6 + f) * 10) % Math.max(20, winW - 24));
-        const fy = winY + 24 + ((f * 29 + Math.cos(time * 1.4 + f) * 12) % Math.max(20, winH - 34));
-        c.fillStyle = '#ffd87a'; c.globalAlpha = 0.5 + 0.5 * Math.sin(time * 4 + f);
-        c.beginPath(); c.arc(fx, fy, 1.8, 0, Math.PI * 2); c.fill();
+        const fx = winX + 12 + ((f * 19 + Math.sin(time * 1.4 + f) * 5) % Math.max(16, winW - 22));
+        const fy = winY + 20 + ((f * 23) % Math.max(18, winH * 0.38));
+        c.fillStyle = '#fef3c7'; c.globalAlpha = 0.45 + 0.55 * Math.sin(time * 3.5 + f);
+        c.beginPath(); c.arc(fx, fy, 1.5, 0, Math.PI * 2); c.fill();
       }
       c.globalAlpha = 1;
-      c.strokeStyle = '#92672d'; c.lineWidth = 2;
+      // Wood window muntins
+      c.strokeStyle = '#c49d64'; c.lineWidth = 2.0;
       c.beginPath(); c.moveTo(winX + winW * 0.5, winY); c.lineTo(winX + winW * 0.5, winY + winH);
-      c.moveTo(winX, winY + winH * 0.5); c.lineTo(winX + winW, winY + winH * 0.5); c.stroke();
+      c.moveTo(winX, winY + winH * 0.55); c.lineTo(winX + winW, winY + winH * 0.55); c.stroke();
+      c.restore();
+      // Deep wooden window sill
+      c.fillStyle = '#8b5e34'; c.strokeStyle = '#4a2b14'; c.lineWidth = 1.2;
+      c.beginPath(); c.roundRect(winX - 6, winY + winH - 2, winW + 12, 8, 2); c.fill(); c.stroke();
       c.restore();
     }
 
-    const bw = Math.min(W * 0.66, 540), bh = Math.min(H * 0.46, 215);
-    const bx = W * 0.46 - bw * 0.5, by = H * 0.14;
+    // 6. Prominent Center-Left Professional Chalkboard!
+    const bw = Math.min(isMob ? W * 0.72 : W * 0.55, 480);
+    const bh = Math.min(H * 0.37, 186);
+    const bx = isMob ? (W * 0.42 - bw * 0.5) : (W * 0.455 - bw * 0.5);
+    const by = Math.max(ceilH + 22, H * 0.135);
+
+    // Classic ABC / Vocales / Numbers educational strip mounted right above the chalkboard!
+    if (!isMob) {
+      const stripY = by - 22;
+      c.fillStyle = '#f5eedc'; c.strokeStyle = '#8b5e34'; c.lineWidth = 1.2;
+      c.fillRect(bx + 12, stripY, bw - 24, 14); c.strokeRect(bx + 12, stripY, bw - 24, 14);
+      c.fillStyle = '#1e293b'; c.font = '700 8px "Plus Jakarta Sans", sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('A · E · I · O · U   ·   1 · 2 · 3 · 4 · 5   ·   ★ ESCUELA · CLASE ★   ·   α · β · γ', bx + bw * 0.5, stripY + 7);
+    }
+
     c.save();
-    c.fillStyle = '#784821'; c.strokeStyle = '#ebd08c'; c.lineWidth = 2.2;
-    c.beginPath(); c.roundRect(bx - 8, by - 8, bw + 16, bh + 16, 10); c.fill(); c.stroke();
+    // Board shadow
+    c.fillStyle = 'rgba(0, 0, 0, 0.34)';
+    c.beginPath(); c.roundRect(bx - 6, by - 5, bw + 20, bh + 18, 9); c.fill();
+    // Carved oak outer frame
+    const frG = c.createLinearGradient(bx - 10, by - 10, bx + bw + 10, by + bh + 10);
+    frG.addColorStop(0, '#9a6838'); frG.addColorStop(0.5, '#704521'); frG.addColorStop(1, '#4f2f15');
+    c.fillStyle = frG; c.strokeStyle = '#ebd08c'; c.lineWidth = 1.8;
+    c.beginPath(); c.roundRect(bx - 9, by - 9, bw + 18, bh + 18, 9); c.fill(); c.stroke();
+    // Matte dark forest-green chalkboard slate
     const bg = c.createLinearGradient(bx, by, bx, by + bh);
-    bg.addColorStop(0, '#0f2c25'); bg.addColorStop(1, '#091f1a');
+    bg.addColorStop(0, '#13382e'); bg.addColorStop(0.5, '#0e2b23'); bg.addColorStop(1, '#091f19');
     c.fillStyle = bg; c.fillRect(bx, by, bw, bh);
-    c.fillStyle = 'rgba(255, 255, 255, 0.03)';
-    c.beginPath(); c.ellipse(bx + bw * 0.35, by + bh * 0.45, bw * 0.25, bh * 0.22, 0.2, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#925b2d'; c.fillRect(bx - 6, by + bh + 4, bw + 12, 8);
-    c.fillStyle = '#f8fafc'; c.fillRect(bx + 24, by + bh + 2, 18, 4);
-    c.fillStyle = '#fde68a'; c.fillRect(bx + 48, by + bh + 2, 14, 4);
+    // Faint horizontal notebook chalk lines & subtle eraser smudges
+    c.strokeStyle = 'rgba(255, 255, 255, 0.045)'; c.lineWidth = 0.8;
+    for (let ly = by + 32; ly < by + bh - 12; ly += 26) {
+      c.beginPath(); c.moveTo(bx + 12, ly); c.lineTo(bx + bw - 12, ly); c.stroke();
+    }
+    c.fillStyle = 'rgba(255, 255, 255, 0.028)';
+    c.beginPath(); c.ellipse(bx + bw * 0.30, by + bh * 0.45, bw * 0.22, bh * 0.20, 0.15, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(bx + bw * 0.72, by + bh * 0.62, bw * 0.18, bh * 0.16, -0.2, 0, Math.PI * 2); c.fill();
+    // Tiny subtle decorative chalk note in bottom-left corner of slate
+    c.fillStyle = 'rgba(248, 250, 252, 0.22)'; c.font = 'italic 600 9px "Cormorant Garamond", serif';
+    c.textAlign = 'left'; c.fillText('Clase: Hoy', bx + 10, by + bh - 9);
+    c.textAlign = 'right'; c.fillText('A+', bx + bw - 10, by + bh - 9);
+    // Wooden chalk tray with colored chalk sticks + felt eraser
+    c.fillStyle = '#8b5a2f'; c.strokeStyle = '#3b210e'; c.lineWidth = 1.0;
+    c.fillRect(bx - 7, by + bh + 4, bw + 14, 9); c.strokeRect(bx - 7, by + bh + 4, bw + 14, 9);
+    c.fillStyle = '#f8fafc'; c.fillRect(bx + 22, by + bh + 1, 18, 4);
+    c.fillStyle = '#fde68a'; c.fillRect(bx + 46, by + bh + 1, 14, 4);
+    c.fillStyle = '#f9a8d4'; c.fillRect(bx + 66, by + bh + 1, 12, 4);
+    // Felt eraser on right side of tray
+    c.fillStyle = '#1e293b'; c.fillRect(bx + bw - 44, by + bh - 1, 24, 6);
+    c.fillStyle = '#9ca3af'; c.fillRect(bx + bw - 44, by + bh + 3, 24, 2.5);
     c.restore();
 
-    const deskY = H * 0.84;
-    c.fillStyle = '#5c331c'; c.strokeStyle = '#b88a44'; c.lineWidth = 1.5;
-    c.beginPath(); c.roundRect(W * 0.66, deskY, W * 0.28, H - deskY + 8, 8); c.fill(); c.stroke();
-    drawOrizabaVector(c, 'cafe_montana', W * 0.74, deskY + 4, time, { scale: 0.86 });
-    drawOrizabaVector(c, 'pambazo', W * 0.86, deskY + 5, time, { scale: 0.74 });
+    // 7. Right-Side School Decor: Round Ticking Clock, Cork Bulletin Board & Bookshelf with Globe!
+    if (W > 580) {
+      drawSchoolClock(c, bx + bw + 44, by + 18, 17, time);
+      const rightStart = bx + bw + 76;
+      const availW = W - rightStart - 16;
+      if (availW >= 62) {
+        drawBulletinBoard(c, rightStart, by + 14, Math.min(82, availW), 60);
+        drawClassroomBookshelf(c, rightStart, wainscotTop + 14, Math.min(82, availW), wallBot - wainscotTop - 22);
+      } else {
+        drawBulletinBoard(c, W - 70, by + 44, 56, 52);
+      }
+    }
 
-    return { bx, by, bw, bh };
+    // 8. Two Warm Brass & Glass Ceiling Pendant Lamps illuminating the room!
+    drawPendantLamp(c, bx + bw * 0.28, ceilH - 2, isMob ? 12 : 16, W, H);
+    drawPendantLamp(c, bx + bw * 0.78, ceilH - 2, isMob ? 12 : 16, W, H);
+
+    // 9. Teacher's Classic Oak Desk (right front corner beside Ajolote Profe!)
+    const deskW = Math.min(isMob ? 98 : 138, W * 0.20);
+    const deskH = Math.min(48, H * 0.105);
+    const deskX = W - deskW - (isMob ? 8 : 20);
+    const deskY = wallBot - 6;
+    c.save();
+    // Soft floor shadow
+    c.fillStyle = 'rgba(0,0,0,0.28)';
+    c.beginPath(); c.ellipse(deskX + deskW * 0.5, deskY + deskH + 2, deskW * 0.54, 7, 0, 0, Math.PI * 2); c.fill();
+    // Front wooden desk body + drawers
+    c.fillStyle = '#5c331c'; c.strokeStyle = '#d4af6a'; c.lineWidth = 1.4;
+    c.beginPath(); c.roundRect(deskX, deskY + 6, deskW, deskH - 6, 3); c.fill(); c.stroke();
+    // Top beveled desktop overhang
+    c.fillStyle = '#8b5a2f'; c.strokeStyle = '#ebd08c'; c.lineWidth = 1.2;
+    c.beginPath(); c.roundRect(deskX - 5, deskY, deskW + 10, 9, 2); c.fill(); c.stroke();
+    // Subtle drawer fronts & brass knobs
+    c.strokeStyle = 'rgba(235, 208, 140, 0.35)'; c.lineWidth = 1;
+    c.strokeRect(deskX + deskW - 34, deskY + 13, 26, 12);
+    c.strokeRect(deskX + deskW - 34, deskY + 28, 26, 12);
+    c.fillStyle = '#ffd87a';
+    c.beginPath(); c.arc(deskX + deskW - 21, deskY + 19, 1.6, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(deskX + deskW - 21, deskY + 34, 1.6, 0, Math.PI * 2); c.fill();
+    // Stacked textbooks + red apple + steaming Café de las Altas Montañas!
+    c.fillStyle = '#1d4ed8'; c.fillRect(deskX + 6, deskY - 6, 26, 6);
+    c.fillStyle = '#dc2626'; c.fillRect(deskX + 8, deskY - 11, 22, 5);
+    c.fillStyle = '#ef4444'; c.beginPath(); c.arc(deskX + 19, deskY - 16, 5.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#16a34a'; c.beginPath(); c.ellipse(deskX + 22, deskY - 21, 3.2, 1.6, -0.5, 0, Math.PI * 2); c.fill();
+    drawOrizabaVector(c, 'cafe_montana', deskX + deskW * 0.52, deskY + 2, time, { scale: isMob ? 0.56 : 0.72 });
+    if (!isMob) drawOrizabaVector(c, 'pambazo', deskX + deskW * 0.80, deskY + 3, time, { scale: 0.56 });
+    c.restore();
+
+    return { bx, by, bw, bh, wallBot, rugY, rugH, deskX, deskY };
+  }
+
+  // Helper: Draw 4 Seated Classmate Dinos in authentic School Desks ("bancas escolares") actively learning!
+  function drawExamClassroomDesks(c, W, H, time, selectedDino, examState = 'watch', lang = 'es') {
+    const isMob = W < 540;
+    const classmates = DINO_IDS.filter(id => id !== selectedDino);
+    // 4 neat desks framing a clear central aisle leading straight up to the standing player dino!
+    const slots = [
+      { x: W * (isMob ? 0.13 : 0.14), y: H * 0.90, face: 1,  pack: '#ec4899' },
+      { x: W * (isMob ? 0.34 : 0.32), y: H * 0.93, face: 1,  pack: '#06b6d4' },
+      { x: W * (isMob ? 0.66 : 0.68), y: H * 0.93, face: -1, pack: '#f59e0b' },
+      { x: W * (isMob ? 0.87 : 0.86), y: H * 0.90, face: -1, pack: '#8b5cf6' }
+    ];
+
+    const deskW = isMob ? 64 : 88;
+    const deskTopH = 10;
+    const deskLegH = isMob ? 26 : 31;
+    const seatH = isMob ? 19 : 23;
+    const dScale = isMob ? 0.62 : 0.78;
+
+    // Gentle synchronized classroom study bubbles
+    const studyIdx = Math.floor(time * 0.85) % 4;
+    const noteBubbles = lang === 'es'
+      ? ['Apuntes...', '¡Interesante!', 'Mmm... ↓', '¡Listos!']
+      : ['Notes...', 'Got it!', 'Hmm... ↓', 'Ready!'];
+    const cheerBubbles = lang === 'es'
+      ? ['¡10! ★', '¡Bien!', '¡Genial!', '¡Bravo!']
+      : ['A+! ★', 'Nice!', 'Woohoo!', 'Smart!'];
+    const encBubbles = lang === 'es'
+      ? ['¡Tú puedes!', '¡Casi!', 'Ánimo', 'Otra vez']
+      : ['You got it!', 'Almost!', 'Keep going', 'Try again'];
+
+    classmates.forEach((dinoId, i) => {
+      const s = slots[i];
+      const dx = s.x;
+      const floorY = s.y;
+      const deskTopY = floorY - deskLegH;
+      const isCheering = examState === 'roundclear';
+      const isGentle = examState === 'retry';
+      const bob = isCheering
+        ? Math.abs(Math.sin(time * 10 + i)) * 9
+        : Math.sin(time * 3.2 + i * 1.6) * 2.0;
+
+      c.save();
+      // 1. Ground contact shadow under banca
+      c.fillStyle = 'rgba(12, 6, 4, 0.34)';
+      c.beginPath(); c.ellipse(dx, floorY + 2, deskW * 0.56, 6.5, 0, 0, Math.PI * 2); c.fill();
+
+      // 2. Tubular steel chair legs & wooden backrest (behind dino)
+      const chBackX = dx - s.face * (deskW * 0.28);
+      c.strokeStyle = '#64748b'; c.lineWidth = 2.4;
+      c.beginPath();
+      c.moveTo(chBackX, floorY); c.lineTo(chBackX, floorY - seatH - 18);
+      c.moveTo(dx - s.face * (deskW * 0.08), floorY); c.lineTo(dx - s.face * (deskW * 0.08), floorY - seatH);
+      c.stroke();
+      c.fillStyle = '#9a6838'; c.strokeStyle = '#4a2b14'; c.lineWidth = 1.0;
+      c.beginPath(); c.roundRect(chBackX - 5, floorY - seatH - 22, 10, 14, 3); c.fill(); c.stroke();
+      // Hanging colorful school backpack behind the chair!
+      c.fillStyle = s.pack; c.strokeStyle = '#1e293b'; c.lineWidth = 1.1;
+      c.beginPath(); c.roundRect(chBackX - s.face * 10 - 6, floorY - seatH - 8, 12, 16, 4); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.28)';
+      c.fillRect(chBackX - s.face * 10 - 3, floorY - seatH - 2, 6, 4);
+      // Wooden chair seat cushion
+      c.fillStyle = '#7c4e26';
+      c.beginPath(); c.roundRect(dx - s.face * 10 - 15, floorY - seatH, 30, 6, 2); c.fill(); c.stroke();
+
+      // 3. Classmate Dino seated on chair (leaning slightly forward toward desk & board!)
+      c.save();
+      c.translate(dx - s.face * 8, floorY - seatH + 5 - bob);
+      drawDino(c, dinoId, 0, 0, {
+        scale: dScale,
+        facing: s.face,
+        legPhase: isCheering ? time * 12 + i : (examState === 'watch' ? Math.sin(time * 2 + i) * 0.4 : 0)
+      });
+      c.restore();
+
+      // 4. School Desk Front Frame & Steel Legs (drawn IN FRONT of waist so dino looks seated!)
+      const dFrontX = dx + s.face * (deskW * 0.08);
+      const dLeft = dFrontX - deskW * 0.46;
+      const dRight = dFrontX + deskW * 0.46;
+      // Front steel legs
+      c.strokeStyle = '#94a3b8'; c.lineWidth = 2.6;
+      c.beginPath();
+      c.moveTo(dLeft + 8, deskTopY + deskTopH - 2); c.lineTo(dLeft + 6, floorY);
+      c.moveTo(dRight - 8, deskTopY + deskTopH - 2); c.lineTo(dRight - 6, floorY);
+      c.stroke();
+      // Under-desk metal book basket tray
+      c.fillStyle = 'rgba(30, 41, 59, 0.72)'; c.strokeStyle = '#64748b'; c.lineWidth = 1.0;
+      c.fillRect(dLeft + 7, deskTopY + deskTopH, deskW - 22, 8);
+      c.strokeRect(dLeft + 7, deskTopY + deskTopH, deskW - 22, 8);
+      // Honey-oak desktop slab
+      const dtG = c.createLinearGradient(dLeft, deskTopY, dLeft, deskTopY + deskTopH);
+      dtG.addColorStop(0, '#d8a66c'); dtG.addColorStop(0.55, '#b88248'); dtG.addColorStop(1, '#855628');
+      c.fillStyle = dtG; c.strokeStyle = '#4a2b14'; c.lineWidth = 1.2;
+      c.beginPath(); c.roundRect(dLeft, deskTopY, deskW - 8, deskTopH, 3); c.fill(); c.stroke();
+
+      // 5. Open Spiral Notebook + tiny Yellow Pencil sitting on top of each desk!
+      const nbX = dLeft + (deskW - 8) * 0.5;
+      const nbY = deskTopY + 1;
+      c.fillStyle = '#fffdf7'; c.strokeStyle = '#cbd5e1'; c.lineWidth = 0.8;
+      c.beginPath(); c.moveTo(nbX - 16, nbY - 4); c.lineTo(nbX + 16, nbY - 4); c.lineTo(nbX + 19, nbY + 3); c.lineTo(nbX - 19, nbY + 3); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = '#64748b'; c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(nbX, nbY - 4); c.lineTo(nbX, nbY + 3); c.stroke();
+      // Tiny animated writing pencil during "watch" phase!
+      const scribble = examState === 'watch' ? Math.sin(time * 9 + i * 2) * 3 : 0;
+      c.strokeStyle = '#facc15'; c.lineWidth = 2.0;
+      c.beginPath(); c.moveTo(nbX + s.face * 5 + scribble, nbY - 2); c.lineTo(nbX + s.face * 13 + scribble, nbY - 9); c.stroke();
+      c.fillStyle = '#f43f5e'; c.beginPath(); c.arc(nbX + s.face * 13 + scribble, nbY - 9, 1.3, 0, Math.PI * 2); c.fill();
+
+      // 6. Contextual subtle speech/reaction bubble above ONE classmate at a time (never cluttered!)
+      const showBubble = isCheering ? (i === 0 || i === 3) : (isGentle ? (i === 1) : (i === studyIdx));
+      if (showBubble) {
+        const txt = isCheering ? cheerBubbles[i] : (isGentle ? encBubbles[i] : noteBubbles[i]);
+        c.font = `700 ${isMob ? 8 : 9.5}px "Plus Jakarta Sans", sans-serif`;
+        const tw = c.measureText(txt).width + 12;
+        const bx = Math.max(tw * 0.5 + 6, Math.min(W - tw * 0.5 - 6, dx - s.face * 6));
+        const by = floorY - seatH - (isMob ? 40 : 48) - bob * 0.4;
+        c.fillStyle = isCheering ? 'rgba(6, 78, 59, 0.88)' : (isGentle ? 'rgba(131, 24, 67, 0.86)' : 'rgba(15, 23, 42, 0.84)');
+        c.strokeStyle = isCheering ? '#34d399' : (isGentle ? '#f9a8d4' : '#ebd08c');
+        c.lineWidth = 1.1;
+        c.beginPath(); c.roundRect(bx - tw * 0.5, by - 9, tw, 18, 9); c.fill(); c.stroke();
+        c.fillStyle = '#fff8eb'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(txt, bx, by);
+      }
+
+      c.restore();
+    });
   }
 
   /* -----------------------------------------------------------------------
@@ -2606,6 +3022,7 @@
     drawBreakablePinata,
     drawAxolotlTeacher,
     drawExamClassroomBackdrop,
+    drawExamClassroomDesks,
     drawObsidianVolcanoBackdrop,
     drawObsidianShell,
     drawMeteor

@@ -2466,15 +2466,31 @@
       }
       ctx.restore();
 
-      const axoX = Math.min(stageW - 44, board.bx + board.bw + 46);
-      const axoY = board.by + board.bh * 0.64;
+      // Ajolote Profe standing at the teacher's station right beside the chalkboard!
+      const isMob = stageW < 540;
+      const axoX = Math.min(stageW - (isMob ? 34 : 58), board.bx + board.bw + (isMob ? 30 : 48));
+      const axoY = (board.deskY || (stageH * 0.60)) - (isMob ? 4 : 8);
       ART.drawAxolotlTeacher(ctx, axoX, axoY, time, {
         mood: isIdle ? 'teach' : ex.mood, pointX: pointTargetX, pointY: pointTargetY,
-        scale: stageW < 540 ? 0.92 : 1.12
+        scale: isMob ? 0.86 : 1.08
       });
 
+      // YOUR selected Dino standing UP FRONT on the classroom stage rug in front of the chalkboard!
+      const standX = board.bx + board.bw * 0.50;
+      const standFloorY = (board.rugY || stageH * 0.65) + (board.rugH || 34) * 0.72;
       const hopY = Math.sin(ex.dinoHop * Math.PI) * 18;
-      ART.drawDino(ctx, selectedDino, stageW * 0.42, stageH * 0.88 - hopY, { scale: 1.05, legPhase: time * 4 });
+      // Soft floor shadow right beneath the standing student dino
+      const shSc = Math.max(0.55, 1 - hopY / 75);
+      ctx.fillStyle = `rgba(20, 10, 4, ${(0.34 * shSc).toFixed(2)})`;
+      ctx.beginPath(); ctx.ellipse(standX, standFloorY + 2, 22 * shSc, 5.5 * shSc, 0, 0, Math.PI * 2); ctx.fill();
+      ART.drawDino(ctx, selectedDino, standX, standFloorY - hopY, {
+        scale: isMob ? 0.82 : 0.98,
+        facing: 1,
+        legPhase: ex.state === 'roundclear' ? time * 12 : time * 3.5
+      });
+
+      // Foreground Row: 4 Classmate Dinos seated in wooden school desks ("bancas escolares") actively learning!
+      ART.drawExamClassroomDesks(ctx, stageW, stageH, time, selectedDino, isIdle ? 'watch' : ex.state, lang);
     }
 
     /* ---------------------------------------------------------------------
