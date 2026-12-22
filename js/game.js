@@ -121,8 +121,8 @@
           },
           pinata: {
             avoid: 'Watch the Axolotl pulling the rope — don’t swing on ¡JALÓN!',
-            collect: 'Chase the piñata (← →) & smash 3 tough layers (Crepe → Clay)!',
-            trick: 'Get close & hit dead-center for CRITICAL hits!'
+            collect: 'Chase (← →), JUMP (↑) to reach higher & smash 3 tough layers!',
+            trick: 'Mid-air hits deal BONUS damage (+6) · Space/Click to swing!'
           },
           exam: {
             avoid: '3 Hearts! Watch the Axolotl Prof point at arrows on the board',
@@ -257,8 +257,8 @@
           },
           pinata: {
             avoid: '¡Ojo con el Ajolote jalando la cuerda! No pegues cuando la sube',
-            collect: 'Persigue la piñata (← →) y rompe sus 3 capas (Crepé → Barro)',
-            trick: '¡Acércate bien y pega justo al centro para GOLPE CRÍTICO!'
+            collect: 'Persigue (← →), ¡BRINCA (↑) para alcanzarla y rompe 3 capas!',
+            trick: '¡Pegar en el aire da daño EXTRA (+6)! · Espacio/Clic pega'
           },
           exam: {
             avoid: '¡3 Corazones! Observa al Ajolote Profe señalar las flechas',
@@ -594,6 +594,7 @@
     const gameoverOverlay = document.getElementById('gameover-overlay');
     const touchControls = document.getElementById('touch-controls');
     const touchLeft = document.getElementById('touch-left');
+    const touchJump = document.getElementById('touch-jump');
     const touchItem = document.getElementById('touch-item');
     const touchRight = document.getElementById('touch-right');
     const touchAction = document.getElementById('touch-action');
@@ -720,7 +721,8 @@
              + `<span class="ctrl-pair">★ ${isEs ? 'Ítems Auto' : 'Auto Items'}</span>`
              + `<span class="ctrl-pair"><kbd class="kc kc-accent">P</kbd> ${isEs ? 'Pausa' : 'Pause'}</span>`;
       } else if (mode === 'pinata') {
-        html = `<span class="ctrl-pair"><kbd class="kc">←</kbd><kbd class="kc">→</kbd> ${isEs ? 'Perseguir' : 'Chase'}</span>`
+        html = `<span class="ctrl-pair"><kbd class="kc">←</kbd><kbd class="kc">→</kbd> ${isEs ? 'Mover' : 'Move'}</span>`
+             + `<span class="ctrl-pair"><kbd class="kc">↑</kbd> ${isEs ? 'Saltar' : 'Jump'}</span>`
              + `<span class="ctrl-pair"><kbd class="kc kc-wide">${isEs ? 'ESP' : 'SPC'}</kbd>/<kbd class="kc">CLIC</kbd> ${isEs ? '¡Pegar!' : 'Swing!'}</span>`
              + `<span class="ctrl-pair"><kbd class="kc kc-accent">P</kbd> ${isEs ? 'Pausa' : 'Pause'}</span>`;
       } else if (mode === 'exam') {
@@ -799,7 +801,7 @@
           ],
           avoid: [
             { label: isEs ? '¡Jalón!' : 'Rope Pull!', draw: (c) => ART.drawAxolotl(c, 44, 38, 0, 1.2) },
-            { label: isEs ? '← → Mover' : '← → Move', draw: (c) => { c.font = '800 22px sans-serif'; c.fillStyle = '#ffd87a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('← →', 44, 38); } },
+            { label: isEs ? '←↑→ Brinca' : '←↑→ Jump', draw: (c) => { c.font = '800 18px sans-serif'; c.fillStyle = '#62e6f0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('← ↑ →', 44, 38); } },
             { label: isEs ? 'Crítico ★' : 'Crit ★', draw: (c) => ART.drawStar(c, 44, 36, 0, 1.55) }
           ]
         },
@@ -932,7 +934,7 @@
     const ORB_POOL = ['pambazo', 'gordita', 'garnacha', 'picadita', 'chileatole', 'jinicuil', 'coctel', 'concha', 'puerquito', 'pan_muerto', 'calaverita', 'palacio_hierro', 'casa_abuelo', 'bici_tamalera', 'puesto_chileatole', 'tren_chipi'];
     const orb = { ang: 0, h: 0, vh: 0, speed: 1.05, obs: [], items: [], nextStar: 0.9, dist: 0, lowGrav: 0, nextGrav: 8.5, sucking: false, suckT: 0 };
     // Mode 04: Rompe la Piñata (Orizaba Plaza, 3 Layers, Estirón, Fastest Time!)
-    const pi = { hp: 140, maxHp: 140, elapsed: 0, swingPhase: 0, driftPhase: 0, swingAmp: 0.78, swingSpeed: 2.35, pullState: 'idle', pullTimer: 2.8, pullLift: 0, swingAnim: 0, swingCd: 0, hitFlash: 0, cheerPulse: 0, candies: [], won: false, winT: 0, playerX: 430, facing: 1, left: false, right: false, dragX: null, hitTargetX: 430, hitTargetY: 220, didConnect: false, streakHits: 0 };
+    const pi = { hp: 140, maxHp: 140, elapsed: 0, swingPhase: 0, driftPhase: 0, swingAmp: 0.78, swingSpeed: 2.35, pullState: 'idle', pullTimer: 2.8, pullLift: 0, swingAnim: 0, swingCd: 0, hitFlash: 0, cheerPulse: 0, candies: [], won: false, winT: 0, playerX: 430, facing: 1, left: false, right: false, dragX: null, hitTargetX: 430, hitTargetY: 220, didConnect: false, streakHits: 0, jumpH: 0, jumpVy: 0 };
     // Mode 05: Examen Relámpago de la Maestra (Ajolote Profe + Arrow-by-Arrow Memory!)
     const DIRS = ['up', 'right', 'down', 'left'];
     const DIR_SYM = { up: '↑', right: '→', down: '↓', left: '←' };
@@ -1089,7 +1091,7 @@
       orb.obs = []; orb.items = []; orb.nextStar = 0.95; orb.dist = 0; orb.lowGrav = 0; orb.nextGrav = 8.5; orb.sucking = false; orb.suckT = 0;
 
       // Mode 04 reset (harder Medium & Hard + active chasing & dodging!)
-      const pMax = diff === 'easy' ? 140 : (diff === 'hard' ? 330 : 235);
+      const pMax = diff === 'easy' ? 145 : (diff === 'hard' ? 345 : 245);
       pi.hp = pMax; pi.maxHp = pMax; pi.elapsed = 0; pi.swingPhase = 0; pi.driftPhase = 0;
       pi.swingAmp = diff === 'easy' ? 0.62 : (diff === 'hard' ? 1.00 : 0.84);
       pi.swingSpeed = diff === 'easy' ? 2.05 : (diff === 'hard' ? 3.15 : 2.60);
@@ -1097,7 +1099,7 @@
       pi.pullLift = 0; pi.swingAnim = 0; pi.swingCd = 0; pi.hitFlash = 0; pi.cheerPulse = 0;
       pi.candies = []; pi.won = false; pi.winT = 0;
       pi.playerX = stageW * 0.50; pi.facing = 1; pi.left = false; pi.right = false; pi.dragX = null;
-      pi.hitTargetX = stageW * 0.50; pi.hitTargetY = stageH * 0.45; pi.didConnect = false; pi.streakHits = 0;
+      pi.hitTargetX = stageW * 0.50; pi.hitTargetY = stageH * 0.45; pi.didConnect = false; pi.streakHits = 0; pi.jumpH = 0; pi.jumpVy = 0;
 
       // Mode 05 reset
       ex.hp = 3; ex.round = 1; ex.seq = []; ex.state = 'watch'; ex.showIdx = 0; ex.showTimer = 0;
@@ -1169,7 +1171,19 @@
       const isPinata = (mode === 'pinata');
       if (touchLeft) touchLeft.classList.toggle('is-hidden', isObsidian);
       if (touchRight) touchRight.classList.toggle('is-hidden', isObsidian);
-      if (touchAction) {
+      if (touchJump) {
+        touchJump.classList.toggle('is-hidden', !isPinata);
+        touchJump.textContent = isEs ? '↑ Saltar' : '↑ Jump';
+      }
+      if (touchJump) {
+      touchJump.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (phase !== 'playing' || mode !== 'pinata') return;
+        startPinataJump();
+      });
+    }
+
+    if (touchAction) {
         touchAction.classList.toggle('is-hidden', !isObsidian && !isPinata);
         if (isPinata) touchAction.textContent = isEs ? '🪅 ¡DALE!' : '🪅 SWING!';
         else if (isObsidian) touchAction.textContent = isEs ? '🛡️ ESCUDO (MANTENER)' : '🛡️ SHIELD (HOLD)';
@@ -1345,7 +1359,7 @@
         if (!e.repeat) {
           if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
           else if (mode === 'orbital') { startOrbitalJump(); }
-          else if (mode === 'pinata') { swingPinata(); }
+          else if (mode === 'pinata') { startPinataJump(); }
           else if (mode === 'obsidian') { setObsidianShield(true); }
         }
       } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
@@ -1431,13 +1445,15 @@
       else if (mode === 'orbital') { startOrbitalJump(); }
       else if (mode === 'shooter') { sh.dragX = e.clientX; }
       else if (mode === 'pinata') {
-        // Clicking/tapping canvas in Piñata also steps slightly toward tap & swings!
+        // Clicking/tapping canvas moves slightly toward tap, jumps if tapped high, & swings!
         const rect = canvas.getBoundingClientRect();
         const tx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * stageW;
+        const ty = ((e.clientY - rect.top) / Math.max(1, rect.height)) * stageH;
         pi.dragX = e.clientX;
-        if (Math.abs(tx - pi.playerX) > 36) {
-          pi.playerX = Math.max(stageW * 0.16, Math.min(stageW * 0.78, pi.playerX + Math.sign(tx - pi.playerX) * 44));
+        if (Math.abs(tx - pi.playerX) > 32) {
+          pi.playerX = Math.max(stageW * 0.14, Math.min(stageW * 0.78, pi.playerX + Math.sign(tx - pi.playerX) * 44));
         }
+        if (ty < stageH * 0.62) startPinataJump();
         swingPinata();
       }
       else if (mode === 'obsidian') { setObsidianShield(true); }
@@ -2006,21 +2022,31 @@
     }
 
     /* ---------------------------------------------------------------------
-       MODE 04: ROMPE LA PIÑATA (v67: Cholula + Popo, Axolotl Rope Pull,
-                Chasing Dino, Real Stick Contact & Tougher Medium/Hard!)
+       MODE 04: ROMPE LA PIÑATA (v68: Pure Vector Cholula + Popo, CRI-KRÍ
+                Statue, Dino Jumping + Air Smash, Axolotl Rope Pull!)
        --------------------------------------------------------------------- */
+    function startPinataJump() {
+      if (phase !== 'playing' || pi.won) return;
+      if (pi.jumpH <= 4) {
+        pi.jumpVy = selectedDino === 'narraptor' ? 760 : 715;
+        pi.jumpH = 4;
+        ArcadeSound.sfx('jump');
+        addBurst(pi.playerX, stageH * 0.89, '#fde68a', 6);
+      }
+    }
+
     function getPinataPos() {
       const driftAmp = stageW * (diff === 'easy' ? 0.12 : (diff === 'hard' ? 0.22 : 0.18));
       const anchorX = stageW * 0.48 + Math.sin(pi.driftPhase) * driftAmp;
       const anchorY = 22;
-      // Hang low enough so the dino's stick physically SMASHES straight into the piñata!
-      const baseRope = Math.min(stageH * 0.57, stageH - 165);
-      const liftDist = Math.min(132, baseRope * 0.54);
-      const ropeLen = Math.max(72, baseRope - pi.pullLift * liftDist);
+      // Hang slightly higher on Medium/Hard so JUMPING lets the dino reach & smash mid-air!
+      const baseRope = Math.min(stageH * (diff === 'easy' ? 0.56 : 0.50), stageH - (diff === 'easy' ? 168 : 196));
+      const liftDist = Math.min(138, baseRope * 0.56);
+      const ropeLen = Math.max(70, baseRope - pi.pullLift * liftDist);
       const angle = Math.sin(pi.swingPhase) * pi.swingAmp;
       return {
         anchorX, anchorY, angle,
-        px: Math.max(stageW * 0.14, Math.min(stageW * 0.78, anchorX + Math.sin(angle) * ropeLen * 0.92)),
+        px: Math.max(stageW * 0.15, Math.min(stageW * 0.77, anchorX + Math.sin(angle) * ropeLen * 0.92)),
         py: anchorY + Math.cos(angle) * ropeLen
       };
     }
@@ -2028,44 +2054,53 @@
     function swingPinata() {
       if (phase !== 'playing' || pi.won || pi.swingCd > 0) return;
       pi.swingAnim = 1.0;
-      pi.swingCd = diff === 'hard' ? 0.30 : 0.25;
+      pi.swingCd = diff === 'hard' ? 0.29 : 0.24;
       pi.didConnect = false;
 
       const { px, py } = getPinataPos();
-      const playerY = stageH * 0.89;
+      const playerY = stageH * 0.89 - pi.jumpH;
       const dx = px - pi.playerX;
-      const distX = Math.abs(dx);
       if (Math.abs(dx) > 6) pi.facing = dx >= 0 ? 1 : -1;
 
-      // 1) Axolotl pulled the piñata high out of reach -> WHIFF!
-      if (pi.pullLift > 0.38 || py < playerY - 178) {
+      const handX = pi.playerX + pi.facing * 14;
+      const handY = playerY - 28;
+      const distX = Math.abs(px - handX);
+      const dist2D = Math.hypot(px - handX, py - handY);
+      const reach2D = stageW < 540 ? 118 : 134;
+
+      // 1) Axolotl pulled way up out of even jump range -> WHIFF!
+      if (pi.pullLift > 0.76 && dist2D > reach2D) {
         ArcadeSound.sfx('whiff');
-        pi.swingCd = 0.50;
+        pi.swingCd = 0.46;
         pi.streakHits = 0;
-        addToast(lang === 'es' ? '💨 ¡AIRE! El Ajolote la jaló' : '💨 WHIFF! Axolotl yanked it!', pi.playerX, playerY - 82, '#94a3b8');
+        addToast(lang === 'es' ? '💨 ¡AIRE! El Ajolote la jaló alto' : '💨 WHIFF! Pulled too high!', pi.playerX, playerY - 76, '#94a3b8');
         return;
       }
 
-      // 2) Dino is too far horizontally -> MUST chase the piñata with ← →!
-      const reachX = stageW < 540 ? 86 : 102;
-      if (distX > reachX) {
+      // 2) Out of real 2D stick reach -> prompt to chase OR jump!
+      if (dist2D > reach2D) {
         ArcadeSound.sfx('whiff');
-        pi.swingCd = 0.38;
+        pi.swingCd = 0.34;
         pi.streakHits = 0;
-        addToast(lang === 'es' ? '← → ¡ACÉRCATE MÁS!' : '← → CHASE IT CLOSER!', pi.playerX, playerY - 82, '#fde047');
+        if (handY - py > 92) {
+          addToast(lang === 'es' ? '↑ ¡BRINCA PARA ALCANZARLA!' : '↑ JUMP TO REACH IT!', pi.playerX, playerY - 76, '#62e6f0');
+        } else {
+          addToast(lang === 'es' ? '← → ¡ACÉRCATE MÁS!' : '← → CHASE IT CLOSER!', pi.playerX, playerY - 76, '#fde047');
+        }
         return;
       }
 
-      // 3) SOLID PHYSICAL CONTACT! Stick hits the exact piñata coordinates (px, py)!
+      // 3) SOLID PHYSICAL CONTACT! Stick hits the exact piñata center (px, py)!
       pi.didConnect = true;
       pi.hitTargetX = px;
       pi.hitTargetY = py;
       pi.streakHits++;
 
-      const critZone = diff === 'easy' ? 32 : (diff === 'hard' ? 18 : 24);
+      const airborne = pi.jumpH > 22;
+      const critZone = diff === 'easy' ? 36 : (diff === 'hard' ? 22 : 28);
       const isCrit = distX <= critZone;
-      const isSolid = distX <= reachX * 0.58;
-      const dmg = isCrit ? 21 : (isSolid ? 13 : 8);
+      const isSolid = dist2D <= reach2D * 0.68;
+      const dmg = (isCrit ? 20 : (isSolid ? 13 : 8)) + (airborne ? 6 : 0);
 
       const prevLayer = pi.hp > pi.maxHp * 0.66 ? 3 : (pi.hp > pi.maxHp * 0.33 ? 2 : 1);
       pi.hp = Math.max(0, pi.hp - dmg);
@@ -2073,10 +2108,10 @@
 
       pi.hitFlash = 1.0;
       pi.cheerPulse = 1.0;
-      screenShake = isCrit ? 9 : 4.5;
+      screenShake = (isCrit || airborne) ? 9.5 : 4.5;
 
-      // Give the piñata a lively reactive kick when smashed!
-      pi.swingPhase += (dx >= 0 ? 0.42 : -0.42);
+      // Reactive kick on the swinging piñata
+      pi.swingPhase += (dx >= 0 ? 0.44 : -0.44);
 
       // Sneaky Axolotl counter-pull on Medium/Hard after consecutive hits!
       if (diff !== 'easy' && pi.streakHits >= (diff === 'hard' ? 2 : 3) && pi.pullState === 'idle') {
@@ -2087,9 +2122,12 @@
       }
 
       const cols = ['#ec4899', '#06b6d4', '#facc15', '#10b981', '#a855f7', '#ffd87a'];
-      for (let i = 0; i < (isCrit ? 18 : 10); i++) addBurst(px, py, cols[i % cols.length], 1);
+      for (let i = 0; i < (isCrit || airborne ? 18 : 10); i++) addBurst(px, py, cols[i % cols.length], 1);
 
-      if (isCrit) {
+      if (airborne) {
+        ArcadeSound.sfx('crit');
+        addToast(lang === 'es' ? `★ ¡GOLPE AÉREO! +${dmg}` : `★ AIR SMASH! +${dmg}`, px, py - 38, '#62e6f0');
+      } else if (isCrit) {
         ArcadeSound.sfx('crit');
         addToast(lang === 'es' ? '★ ¡GOLPE CRÍTICO!' : '★ CRITICAL HIT!', px, py - 34, '#ffd87a');
       } else if (isSolid) {
@@ -2134,6 +2172,13 @@
       if (pi.hitFlash > 0) pi.hitFlash = Math.max(0, pi.hitFlash - dt * 5.5);
       if (pi.cheerPulse > 0) pi.cheerPulse = Math.max(0, pi.cheerPulse - dt * 2.4);
 
+      // Jump gravity physics!
+      if (pi.jumpH > 0 || pi.jumpVy > 0) {
+        pi.jumpVy -= 1960 * dt;
+        pi.jumpH += pi.jumpVy * dt;
+        if (pi.jumpH <= 0) { pi.jumpH = 0; pi.jumpVy = 0; }
+      }
+
       if (pi.won) {
         pi.winT += dt;
         pi.candies.forEach(cd => {
@@ -2147,7 +2192,7 @@
       }
 
       // Move Player Dino left/right to chase the evasive piñata!
-      const moveSpd = (selectedDino === 'narraptor' || selectedDino === 'ptero') ? 390 : 335;
+      const moveSpd = (selectedDino === 'narraptor' || selectedDino === 'ptero') ? 395 : 340;
       if (pi.left) { pi.playerX -= moveSpd * dt; pi.facing = -1; }
       if (pi.right) { pi.playerX += moveSpd * dt; pi.facing = 1; }
       pi.playerX = Math.max(stageW * 0.14, Math.min(stageW * 0.78, pi.playerX));
@@ -2181,18 +2226,16 @@
 
       const demoAnchorX = stageW * 0.48 + Math.sin(time * 0.9) * (stageW * 0.12);
       const demoAng = Math.sin(time * 2.2) * 0.65;
-      const demoRope = Math.min(stageH * 0.54, stageH - 165) - demoPull * 70;
+      const demoRope = Math.min(stageH * 0.52, stageH - 180) - demoPull * 66;
       const pos = isIdle
         ? { anchorX: demoAnchorX, anchorY: pulleyInfo.beamY, angle: demoAng, px: demoAnchorX + Math.sin(demoAng) * demoRope * 0.88, py: pulleyInfo.beamY + Math.cos(demoAng) * demoRope }
         : getPinataPos();
 
-      // Draw Piñata hanging from pulley rope pulled by the Axolotl!
       if (!pi.won) {
         const layer = isIdle ? 3 : (pi.hp > pi.maxHp * 0.66 ? 3 : (pi.hp > pi.maxHp * 0.33 ? 2 : 1));
         ART.drawBreakablePinata(ctx, pos.anchorX, pos.anchorY, pos.px, pos.py, pos.angle, layer, pi.hitFlash, time, stageW < 540 ? 0.86 : 1.02, pulleyInfo);
       }
 
-      // Flying Orizaba treats & stars when shattered!
       pi.candies.forEach(cd => {
         ctx.save(); ctx.translate(cd.x, cd.y); ctx.rotate(cd.rot);
         if (cd.kind === 'star') ART.drawStar(ctx, 0, 0, time, 0.9);
@@ -2200,33 +2243,38 @@
         ctx.restore();
       });
 
-      // Player's selected Dino chasing left/right on the patio!
       const playerX = isIdle ? (stageW * 0.46 + Math.sin(time * 1.2) * 55) : pi.playerX;
-      const playerY = stageH * 0.89;
+      const groundY = stageH * 0.89;
+      const jumpOff = isIdle ? Math.abs(Math.sin(time * 2.6)) * 38 : pi.jumpH;
+      const playerY = groundY - jumpOff;
       const faceDir = isIdle ? (pos.px >= playerX ? 1 : -1) : (Math.abs(pos.px - playerX) > 10 ? (pos.px >= playerX ? 1 : -1) : pi.facing);
+
+      // Soft ground contact shadow that shrinks as the dino jumps higher!
+      const shScale = Math.max(0.45, 1 - jumpOff / 190);
+      ctx.fillStyle = `rgba(12, 6, 4, ${(0.34 * shScale).toFixed(2)})`;
+      ctx.beginPath(); ctx.ellipse(playerX, groundY + 2, 24 * shScale, 6 * shScale, 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.save();
       ctx.translate(playerX, playerY);
       if (faceDir < 0) ctx.scale(-1, 1);
       ART.drawDino(ctx, selectedDino, 0, 0, {
         scale: stageW < 540 ? 0.96 : 1.12,
-        legPhase: (pi.left || pi.right || isIdle) ? time * 14 : pi.swingAnim * 10
+        legPhase: (pi.left || pi.right || isIdle) && jumpOff < 4 ? time * 14 : pi.swingAnim * 10
       });
       ctx.restore();
 
-      // REAL PHYSICAL CONTACT STICK: swings from dino's hand directly INTO the piñata body!
+      // REAL PHYSICAL CONTACT STICK from dino's (possibly airborne!) hand straight into the piñata!
       const handX = playerX + faceDir * 14;
       const handY = playerY - 28;
       let tipX, tipY;
       if (!isIdle && pi.swingAnim > 0) {
-        const arc = Math.sin(pi.swingAnim * Math.PI); // 0 -> 1 (impact!) -> 0
+        const arc = Math.sin(pi.swingAnim * Math.PI);
         const tgtX = pi.didConnect ? pi.hitTargetX : (handX + faceDir * 82);
-        const tgtY = pi.didConnect ? pi.hitTargetY : (handY - 74);
+        const tgtY = pi.didConnect ? pi.hitTargetY : (handY - 76);
         const restX = handX - faceDir * 24, restY = handY - 62;
         tipX = restX + (tgtX - restX) * arc;
         tipY = restY + (tgtY - restY) * arc;
       } else {
-        // Ready stance poised toward the piñata
         const aimAng = Math.atan2(pos.py - handY, pos.px - handX);
         const readyLen = 68;
         const wobble = Math.sin(time * 4.5) * 0.10;
@@ -2234,7 +2282,6 @@
         tipY = handY + Math.sin(aimAng - faceDir * 0.55 + wobble) * readyLen;
       }
 
-      // Draw colorful striped piñata stick from (handX, handY) -> (tipX, tipY)
       const stickLen = Math.hypot(tipX - handX, tipY - handY);
       const stickAng = Math.atan2(tipY - handY, tipX - handX);
       ctx.save();
@@ -2248,14 +2295,12 @@
       }
       ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 1.4;
       ctx.strokeRect(0, -4.2, stickLen, 8.4);
-      // Bright impact flash star right at stick tip when hitting the piñata!
       if (!isIdle && pi.didConnect && pi.swingAnim > 0.45) {
         ctx.fillStyle = '#fef08a'; ctx.shadowColor = '#ffd87a'; ctx.shadowBlur = 16;
         ctx.beginPath(); ctx.arc(stickLen, 0, 11 * pi.swingAnim, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
 
-      // Layer & HP progress bar cleanly positioned at top-center
       if (!isIdle && !pi.won) {
         const bw = Math.min(250, stageW * 0.55), bx = stageW * 0.5 - bw * 0.5, by = 52;
         const frac = Math.max(0, pi.hp / pi.maxHp);

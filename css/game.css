@@ -1293,3 +1293,41 @@ body.is-playing-arcade .legend-panel {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+
+/* =========================================================================
+   v68 UPGRADE — Pinata Jump Button (4-Control Mobile Bar)
+   ========================================================================= */
+.touch-btn.touch-jump {
+  border-color: rgba(98, 230, 240, 0.72);
+  color: #e0f2fe;
+  background: rgba(14, 116, 144, 0.42);
+}
+.touch-btn.touch-jump:active {
+  transform: scale(0.96);
+  background: rgba(56, 189, 248, 0.56);
+}
+.touch-controls.is-pinata-bar .touch-left,
+.touch-controls.is-pinata-bar .touch-right {
+  flex: 0.75;
+  padding: 14px 6px;
+}
+.touch-controls.is-pinata-bar .touch-jump {
+  flex: 0.95;
+  padding: 14px 6px;
+}
+.touch-controls.is-pinata-bar .touch-action {
+  flex: 1.25;
+  padding: 14px 8px;
+  font-size: 0.72rem;
+}
+@media (max-width: 480px) {
+  .touch-controls.is-pinata-bar {
+    gap: 5px;
+  }
+  .touch-controls.is-pinata-bar .touch-btn {
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+    padding: 14px 4px;
+  }
+}

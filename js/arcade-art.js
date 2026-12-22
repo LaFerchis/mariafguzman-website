@@ -39,10 +39,7 @@
     SPRITES[key] = { img, loaded: false };
     img.onload = () => { SPRITES[key].loaded = true; };
   }
-  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=67');
-  loadSprite('grillito', 'assets/arcade/grillito-jarocho.png?v=67');
-  loadSprite('bailarina', 'assets/arcade/bailarina-jarocha.png?v=67');
-  loadSprite('bgCholula', 'assets/arcade/bg-cholula-popo.jpg?v=67');
+  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=68');
 
   // Reusable animated volcanic fumarola plume (for Pico de Orizaba & Popocatépetl!)
   function drawFumarola(c, x, y, time, opts = {}) {
@@ -1575,28 +1572,9 @@
       c.fillStyle = '#16a34a'; c.fillRect(-18, -12, 36, 5);
       c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.8;
       [-12, 12].forEach(wx => { c.beginPath(); c.arc(wx, -5, 4.5, 0, Math.PI * 2); c.stroke(); });
-    } else if (kind === 'cri_kri' || kind === 'grillito') {
-      // EL GRILLITO JAROCHO (100% original sprite — sin copyright!)
-      const sp = SPRITES.grillito;
-      const bob = Math.abs(Math.sin(time * 4.5)) * 4;
-      if (sp && sp.loaded) {
-        const h = 68, w = h * (sp.img.naturalWidth / Math.max(1, sp.img.naturalHeight));
-        c.drawImage(sp.img, -w * 0.5, -h - bob, w, h);
-      } else {
-        c.fillStyle = '#22c55e'; c.beginPath(); c.arc(0, -18 - bob, 12, 0, Math.PI * 2); c.fill();
-      }
-      c.fillStyle = '#ffd87a'; c.font = '700 12px sans-serif';
-      c.fillText('♪', 22, -48 - Math.abs(Math.sin(time * 3.6)) * 8);
-      c.fillText('♫', -28, -54 - Math.abs(Math.cos(time * 3.6)) * 8);
-    } else if (kind === 'traje_jarocho' || kind === 'bailarina') {
-      // BAILARINA VERACRUZANA (sprite proporcionado y limpio!)
-      const sp = SPRITES.bailarina;
-      const sway = Math.sin(time * 3.2) * 0.045;
-      c.rotate(sway);
-      if (sp && sp.loaded) {
-        const h = 84, w = h * (sp.img.naturalWidth / Math.max(1, sp.img.naturalHeight));
-        c.drawImage(sp.img, -w * 0.5, -h, w, h);
-      }
+    } else if (kind === 'cri_kri' || kind === 'estatua_cri_kri') {
+      // ESTATUA DE CRI-KRÍ (monumento estático en bronce/piedra — sin animación ni música)
+      drawCriKriStatue(c, 0, 0, 0.92);
     } else {
       c.strokeStyle = 'rgba(255,248,235,0.65)'; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(-4, -27); c.quadraticCurveTo(-7, -33, -3, -38); c.moveTo(3, -27); c.quadraticCurveTo(6, -33, 2, -38); c.stroke();
@@ -1765,59 +1743,426 @@
     return { handX: x - 14 * scale + pullAmt * 5, handY: y + (-20 + pullAmt * 10) * scale };
   }
 
-  function drawPinataPlazaBackdrop(c, W, H, time, selectedDino, cheerPulse = 0, lang = 'es', pullLift = 0) {
-    const spBg = SPRITES.bgCholula;
-    let craterX = W * 0.62, craterY = H * 0.26;
+  // Pure Canvas 2D Monument Statue: "CRI-KRÍ" (static, respectful bronze plaza sculpture)
+  function drawCriKriStatue(c, x, y, scale = 1) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
 
-    if (spBg && spBg.loaded) {
-      // Cover-fit background preserving exact proportions!
-      const iw = spBg.img.naturalWidth, ih = spBg.img.naturalHeight;
-      const sc = Math.max(W / iw, H / ih);
-      const dw = iw * sc, dh = ih * sc;
-      const dx = (W - dw) * 0.5, dy = (H - dh) * 0.5;
-      c.drawImage(spBg.img, dx, dy, dw, dh);
-      craterX = dx + 0.619 * dw;
-      craterY = dy + 0.257 * dh;
-    } else {
-      const g = c.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#4f46e5'); g.addColorStop(0.55, '#f59e0b'); g.addColorStop(1, '#7c3f24');
-      c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // Soft ground contact shadow
+    c.fillStyle = 'rgba(15, 8, 6, 0.36)';
+    c.beginPath(); c.ellipse(0, 1, 24, 5.5, 0, 0, Math.PI * 2); c.fill();
+
+    // Carved stone stepped pedestal (limestone/cantera with warm sunset highlight)
+    c.fillStyle = '#57534e'; c.strokeStyle = '#d6d3d1'; c.lineWidth = 1.0;
+    c.beginPath(); c.roundRect(-22, -7, 44, 7, 2); c.fill(); c.stroke();
+
+    const pedG = c.createLinearGradient(-17, -34, 17, -7);
+    pedG.addColorStop(0, '#a8a29e'); pedG.addColorStop(0.55, '#78716c'); pedG.addColorStop(1, '#44403c');
+    c.fillStyle = pedG; c.strokeStyle = 'rgba(235, 208, 140, 0.55)'; c.lineWidth = 1.1;
+    c.fillRect(-16, -33, 32, 26); c.strokeRect(-16, -33, 32, 26);
+
+    // Top cornice slab
+    c.fillStyle = '#d6d3d1'; c.strokeStyle = '#57534e'; c.lineWidth = 1.0;
+    c.beginPath(); c.roundRect(-20, -37, 40, 5.5, 1.5); c.fill(); c.stroke();
+
+    // Brass monument plaque engraved "CRI-KRÍ"
+    c.fillStyle = '#3f2e17'; c.strokeStyle = '#ebd08c'; c.lineWidth = 1.1;
+    c.beginPath(); c.roundRect(-14, -27, 28, 13, 2); c.fill(); c.stroke();
+    c.fillStyle = '#fef3c7';
+    c.font = '700 5.6px "Plus Jakarta Sans", sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('CRI-KRÍ', 0, -20.5);
+
+    // Bronze / verdigris patina sculpture — static stylized cricket silhouette on a small base
+    const bDark = '#3e3529', bMid = '#6b573b', bPat = '#5c7566', bHi = '#c7a46c';
+    c.fillStyle = bDark;
+    c.beginPath(); c.ellipse(0, -39, 13, 3.2, 0, 0, Math.PI * 2); c.fill();
+
+    // Sculpted curved legs & tail wing resting still
+    c.strokeStyle = bDark; c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(-4, -46); c.lineTo(-9, -40); c.lineTo(-12, -39); c.stroke();
+    c.beginPath(); c.moveTo(4, -46);  c.lineTo(8, -40);  c.lineTo(12, -39); c.stroke();
+
+    // Winged sculpted torso (verdigris-bronze gradient)
+    const bodyG = c.createLinearGradient(-9, -62, 9, -42);
+    bodyG.addColorStop(0, bHi); bodyG.addColorStop(0.45, bMid); bodyG.addColorStop(1, bPat);
+    c.fillStyle = bodyG; c.strokeStyle = bDark; c.lineWidth = 1.2;
+    c.beginPath(); c.ellipse(-1, -52, 8.5, 11.5, 0.14, 0, Math.PI * 2); c.fill(); c.stroke();
+    // Folded sculpted wing ridge behind torso
+    c.fillStyle = bPat;
+    c.beginPath(); c.moveTo(-6, -59); c.quadraticCurveTo(-15, -51, -11, -41); c.quadraticCurveTo(-5, -45, -4, -55); c.closePath(); c.fill(); c.stroke();
+
+    // Sculpted serene round head facing slightly right
+    const headG = c.createRadialGradient(-1, -72, 2, 2, -68, 12);
+    headG.addColorStop(0, bHi); headG.addColorStop(0.65, bMid); headG.addColorStop(1, bDark);
+    c.fillStyle = headG; c.strokeStyle = bDark; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(1.5, -69, 9.2, 0, Math.PI * 2); c.fill(); c.stroke();
+
+    // Subtle sculpted bronze eyes (calm, static monument look)
+    c.fillStyle = bDark;
+    c.beginPath(); c.ellipse(4.5, -70.5, 1.4, 2.0, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(8.2, -70.5, 1.1, 1.8, 0, 0, Math.PI * 2); c.fill();
+
+    // Graceful bronze antennae sweeping gently upward (still!)
+    c.strokeStyle = bMid; c.lineWidth = 1.9;
+    c.beginPath(); c.moveTo(-1, -77); c.quadraticCurveTo(-6, -86, -2, -91); c.stroke();
+    c.beginPath(); c.moveTo(4, -77);  c.quadraticCurveTo(8, -86, 12, -88); c.stroke();
+    c.fillStyle = bHi;
+    c.beginPath(); c.arc(-2, -91, 1.7, 0, Math.PI * 2); c.arc(12, -88, 1.7, 0, Math.PI * 2); c.fill();
+
+    // Tiny sculpted violin resting still horizontally against chest (no playing, no notes!)
+    c.save(); c.translate(6, -54); c.rotate(-0.42);
+    c.fillStyle = bMid; c.strokeStyle = bDark; c.lineWidth = 1.0;
+    c.beginPath(); c.ellipse(0, 0, 7.2, 3.8, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = bHi; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(6, 0); c.lineTo(13, 0); c.stroke();
+    c.restore();
+
+    // Gentle sunlit bronze rim sheen on left edge
+    c.strokeStyle = 'rgba(255, 240, 200, 0.35)'; c.lineWidth = 1.0;
+    c.beginPath(); c.arc(1.5, -69, 8.6, Math.PI * 0.9, Math.PI * 1.45); c.stroke();
+    c.restore();
+  }
+
+  // Helper: Draw a fluffy bougainvillea shrub inside a terracotta pot (pure Canvas 2D)
+  function drawBougainvilleaPot(c, x, y, scale = 1) {
+    c.save(); c.translate(x, y); c.scale(scale, scale);
+    // Terracotta pot
+    c.fillStyle = '#9a431d'; c.strokeStyle = '#5c230c'; c.lineWidth = 1.1;
+    c.beginPath(); c.moveTo(-11, -16); c.lineTo(-8, 0); c.lineTo(8, 0); c.lineTo(11, -16); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#b45324';
+    c.beginPath(); c.roundRect(-13, -20, 26, 5, 2); c.fill(); c.stroke();
+    // Foliage cluster
+    c.fillStyle = '#166534';
+    [[-8, -24, 9], [0, -30, 10], [8, -24, 8.5], [-3, -21, 8], [5, -22, 8]].forEach(([fx, fy, fr]) => {
+      c.beginPath(); c.arc(fx, fy, fr, 0, Math.PI * 2); c.fill();
+    });
+    // Pink/magenta bougainvillea blooms
+    const bCols = ['#ec4899', '#f472b6', '#db2777', '#fda4af'];
+    [[-10, -27], [-4, -34], [3, -36], [10, -28], [0, -25], [8, -22], [-6, -21], [2, -29]].forEach(([bx, by], i) => {
+      c.fillStyle = bCols[i % bCols.length];
+      c.beginPath(); c.arc(bx, by, 3.2 + (i % 2) * 0.9, 0, Math.PI * 2); c.fill();
+    });
+    c.restore();
+  }
+
+  // Helper: Draw a potted nopal cactus with red tunas (pure Canvas 2D)
+  function drawPottedNopal(c, x, y, scale = 1) {
+    c.save(); c.translate(x, y); c.scale(scale, scale);
+    c.fillStyle = '#9a431d'; c.strokeStyle = '#5c230c'; c.lineWidth = 1.1;
+    c.beginPath(); c.moveTo(-10, -14); c.lineTo(-7, 0); c.lineTo(7, 0); c.lineTo(10, -14); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#b45324';
+    c.beginPath(); c.roundRect(-12, -18, 24, 4.5, 2); c.fill(); c.stroke();
+    // Prickly pear pads
+    c.fillStyle = '#15803d'; c.strokeStyle = '#86efac'; c.lineWidth = 1.0;
+    c.beginPath(); c.ellipse(0, -28, 7.5, 12, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(-10, -35, 5, 8.5, -0.45, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(10, -34, 5, 8.5, 0.45, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#f43f5e';
+    c.beginPath(); c.arc(-12, -43, 2.3, 0, Math.PI * 2); c.arc(12, -42, 2.3, 0, Math.PI * 2); c.arc(0, -40, 2.2, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  function drawPinataPlazaBackdrop(c, W, H, time, selectedDino, cheerPulse = 0, lang = 'es', pullLift = 0) {
+    const isMob = W < 560;
+    const horizY = H * 0.69;
+
+    // 1. Rich Editorial Mexican Golden-Hour Sunset Sky (matches site cohesive vector aesthetic!)
+    const skyG = c.createLinearGradient(0, 0, 0, horizY + 12);
+    skyG.addColorStop(0.00, '#181a4b');
+    skyG.addColorStop(0.28, '#4a2968');
+    skyG.addColorStop(0.58, '#b84f60');
+    skyG.addColorStop(0.82, '#ed9f5b');
+    skyG.addColorStop(1.00, '#fde5a2');
+    c.fillStyle = skyG; c.fillRect(0, 0, W, horizY + 16);
+
+    // Subtle twilight stars near top of sky
+    for (let i = 0; i < BG_STARS.length; i++) {
+      const st = BG_STARS[i];
+      if (st.ny > 0.34) continue;
+      const tw = 0.35 + 0.65 * Math.sin(time * 2.1 + st.p);
+      c.globalAlpha = (1 - st.ny / 0.36) * 0.72 * tw;
+      c.fillStyle = st.c;
+      c.beginPath(); c.arc(st.nx * W, st.ny * H, st.r, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+
+    // Soft warm setting sun halo behind Cholula horizon
+    const sunX = W * 0.24, sunY = horizY - H * 0.14;
+    const sunG = c.createRadialGradient(sunX, sunY, 8, sunX, sunY, Math.min(W, H) * 0.34);
+    sunG.addColorStop(0, 'rgba(255, 248, 210, 0.85)');
+    sunG.addColorStop(0.32, 'rgba(253, 186, 116, 0.42)');
+    sunG.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    c.fillStyle = sunG; c.beginPath(); c.arc(sunX, sunY, Math.min(W, H) * 0.34, 0, Math.PI * 2); c.fill();
+
+    // Soft drifting sunset clouds
+    c.fillStyle = 'rgba(255, 232, 200, 0.22)';
+    for (let i = 0; i < 4; i++) {
+      const cx = ((i * 260 + time * (6 + i * 1.6)) % (W + 190)) - 95;
+      const cy = H * (0.17 + (i % 2) * 0.08);
+      c.beginPath();
+      c.ellipse(cx, cy, 46, 11, 0, 0, Math.PI * 2);
+      c.ellipse(cx + 26, cy - 5, 30, 10, 0, 0, Math.PI * 2);
+      c.ellipse(cx - 24, cy + 1, 28, 8, 0, 0, Math.PI * 2);
+      c.fill();
     }
 
-    // LIVE animated fumarola drifting gently out of Popocatépetl!
-    drawFumarola(c, craterX, craterY, time, {
-      scale: Math.max(0.65, W / 920),
-      driftX: -54, riseY: 62, count: 8,
-      tint: 'rgba(255, 248, 238, ', speed: 0.20
+    // 2. Distant Sierra Foothills (atmospheric perspective layers)
+    c.fillStyle = '#53305c';
+    c.beginPath(); c.moveTo(0, horizY + 8);
+    c.quadraticCurveTo(W * 0.14, horizY - 62, W * 0.32, horizY - 22);
+    c.quadraticCurveTo(W * 0.50, horizY - 56, W * 0.72, horizY - 18);
+    c.quadraticCurveTo(W * 0.88, horizY - 66, W, horizY - 30);
+    c.lineTo(W, horizY + 12); c.closePath(); c.fill();
+
+    // 3. MAJESTIC VOLCÁN POPOCATÉPETL (right-center, pure clean Canvas 2D vector!)
+    const vx = W * 0.68, vy = horizY - H * 0.45;
+    const vHalfW = Math.min(W * 0.36, 300);
+
+    // Live animated fumarola drifting gracefully across the golden sky!
+    drawFumarola(c, vx - 2, vy + 2, time, {
+      scale: Math.max(0.75, W / 840),
+      driftX: -72, riseY: 68, count: 9,
+      tint: 'rgba(255, 244, 232, ', speed: 0.19
     });
 
-    // Subtle warm darkening at bottom terrace so foreground dinos & piñata pop crisply
-    const fgFade = c.createLinearGradient(0, H * 0.72, 0, H);
-    fgFade.addColorStop(0, 'rgba(20, 10, 8, 0)');
-    fgFade.addColorStop(1, 'rgba(18, 8, 6, 0.42)');
-    c.fillStyle = fgFade; c.fillRect(0, H * 0.72, W, H * 0.28);
+    // Volcano main cone body (warm sunset-lit left slope, cool twilight right slope)
+    const vLeftG = c.createLinearGradient(vx - vHalfW, horizY, vx + 30, vy);
+    vLeftG.addColorStop(0, '#3a2b56'); vLeftG.addColorStop(0.65, '#614678'); vLeftG.addColorStop(1, '#8c698c');
+    c.fillStyle = vLeftG;
+    c.beginPath();
+    c.moveTo(vx - vHalfW, horizY + 4);
+    c.quadraticCurveTo(vx - vHalfW * 0.42, vy + (horizY - vy) * 0.48, vx - 18, vy);
+    c.lineTo(vx + 18, vy);
+    c.quadraticCurveTo(vx + vHalfW * 0.42, vy + (horizY - vy) * 0.48, vx + vHalfW, horizY + 4);
+    c.closePath(); c.fill();
 
-    // Extra fluttering live Papel Picado across the top beam
+    // Shaded eastern flank
+    c.fillStyle = 'rgba(28, 18, 48, 0.44)';
+    c.beginPath();
+    c.moveTo(vx + 2, vy);
+    c.lineTo(vx + 18, vy);
+    c.quadraticCurveTo(vx + vHalfW * 0.42, vy + (horizY - vy) * 0.48, vx + vHalfW, horizY + 4);
+    c.lineTo(vx + vHalfW * 0.18, horizY + 4);
+    c.quadraticCurveTo(vx + 14, vy + (horizY - vy) * 0.50, vx + 2, vy);
+    c.closePath(); c.fill();
+
+    // Iconic snow cap (glinting warm peach-white on sunlit side, soft lavender-blue on shaded side)
+    const snL = c.createLinearGradient(vx - 60, vy, vx + 60, vy + 78);
+    snL.addColorStop(0, '#fff7ed'); snL.addColorStop(0.55, '#fce7d6'); snL.addColorStop(1, '#cbd5e1');
+    c.fillStyle = snL;
+    c.beginPath();
+    c.moveTo(vx - 18, vy); c.lineTo(vx + 18, vy);
+    c.lineTo(vx + 86, vy + 76);
+    c.lineTo(vx + 56, vy + 66);
+    c.lineTo(vx + 34, vy + 82);
+    c.lineTo(vx + 12, vy + 68);
+    c.lineTo(vx - 10, vy + 84);
+    c.lineTo(vx - 34, vy + 70);
+    c.lineTo(vx - 58, vy + 80);
+    c.lineTo(vx - 82, vy + 72);
+    c.closePath(); c.fill();
+
+    // Subtle shaded ridge lines inside the snow cap
+    c.fillStyle = 'rgba(99, 102, 155, 0.28)';
+    c.beginPath();
+    c.moveTo(vx + 4, vy); c.lineTo(vx + 18, vy);
+    c.lineTo(vx + 86, vy + 76); c.lineTo(vx + 56, vy + 66);
+    c.lineTo(vx + 34, vy + 82); c.lineTo(vx + 18, vy + 46);
+    c.closePath(); c.fill();
+
+    // Soft glowing caldera rim line
+    c.strokeStyle = 'rgba(255, 224, 178, 0.65)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(vx - 17, vy + 0.5); c.lineTo(vx + 17, vy + 0.5); c.stroke();
+
+    // 4. Midground Valley Haze & Distant Puebla Church Domes
+    c.fillStyle = '#332044';
+    c.beginPath(); c.moveTo(0, horizY + 8);
+    for (let x = 0; x <= W + 40; x += 40) {
+      c.lineTo(x, horizY - 16 - Math.sin(x * 0.015) * 10);
+    }
+    c.lineTo(W, horizY + 12); c.closePath(); c.fill();
+
+    // 5. GRAN PIRÁMIDE DE CHOLULA (lush terraced green hill) + SANTUARIO DE LOS REMEDIOS (yellow colonial church!)
+    const chX = W * 0.31, chBaseY = horizY + 4;
+    const hillW = Math.min(W * 0.29, 230), hillH = Math.min(H * 0.23, 104);
+
+    // Layered green pyramid hill silhouette
+    const hillG = c.createLinearGradient(chX, chBaseY - hillH, chX, chBaseY);
+    hillG.addColorStop(0, '#3f7d49'); hillG.addColorStop(0.55, '#295a3d'); hillG.addColorStop(1, '#1a3c2d');
+    c.fillStyle = hillG;
+    c.beginPath();
+    c.moveTo(chX - hillW * 0.64, chBaseY);
+    c.quadraticCurveTo(chX - hillW * 0.48, chBaseY - hillH * 0.85, chX - hillW * 0.28, chBaseY - hillH);
+    c.lineTo(chX + hillW * 0.28, chBaseY - hillH);
+    c.quadraticCurveTo(chX + hillW * 0.48, chBaseY - hillH * 0.85, chX + hillW * 0.64, chBaseY);
+    c.closePath(); c.fill();
+
+    // Subtle pre-Hispanic terraced stone ledges peeking through greenery
+    c.fillStyle = 'rgba(202, 168, 120, 0.34)';
+    for (let t = 0; t < 3; t++) {
+      const ty = chBaseY - hillH * (0.28 + t * 0.22);
+      const tw = hillW * (0.76 - t * 0.16);
+      c.fillRect(chX - tw * 0.5, ty, tw, 4.5);
+    }
+
+    // Lush rounded tree canopy tufts along the Cholula mound
+    const treeCols = ['#1e4d34', '#2d6a42', '#40834b', '#173828'];
+    for (let t = -5; t <= 5; t++) {
+      const tx = chX + t * (hillW * 0.088);
+      const arch = 1 - (Math.abs(t) / 6.2) * (Math.abs(t) / 6.2);
+      const ty = chBaseY - hillH * arch * 0.72 + Math.sin(t * 2.3) * 6;
+      const tr = 10 + (Math.abs(t * 3) % 6);
+      c.fillStyle = treeCols[Math.abs(t) % treeCols.length];
+      c.beginPath(); c.arc(tx, ty, tr, 0, Math.PI * 2); c.fill();
+    }
+
+    // Winding stone staircase climbing up the left flank
+    c.strokeStyle = 'rgba(235, 212, 168, 0.62)'; c.lineWidth = 3.0;
+    c.beginPath();
+    c.moveTo(chX - hillW * 0.44, chBaseY - 8);
+    c.lineTo(chX - hillW * 0.24, chBaseY - hillH * 0.52);
+    c.lineTo(chX - hillW * 0.30, chBaseY - hillH * 0.78);
+    c.lineTo(chX - hillW * 0.14, chBaseY - hillH);
+    c.stroke();
+
+    // SANTUARIO DE NUESTRA SEÑORA DE LOS REMEDIOS perched cleanly atop the hill!
+    c.save();
+    const cs = isMob ? 0.78 : 1.02;
+    c.translate(chX, chBaseY - hillH + 3);
+    c.scale(cs, cs);
+
+    // Retaining terrace wall & iconic triple front arches
+    c.fillStyle = '#ca8a04'; c.strokeStyle = '#78350f'; c.lineWidth = 1.1;
+    c.fillRect(-52, -16, 104, 18); c.strokeRect(-52, -16, 104, 18);
+    c.fillStyle = '#451a03';
+    [-36, -20, -4].forEach(ax => {
+      c.beginPath(); c.roundRect(ax - 5.5, -12, 11, 13, [5.5, 5.5, 0, 0]); c.fill();
+    });
+
+    // Main sunlit yellow colonial nave & walls
+    c.fillStyle = '#facc15'; c.strokeStyle = '#92400e'; c.lineWidth = 1.1;
+    c.fillRect(-38, -36, 72, 22); c.strokeRect(-38, -36, 72, 22);
+    // Shaded side block
+    c.fillStyle = '#d97706';
+    c.fillRect(14, -36, 22, 22);
+    // Crisp white colonial cornice trim
+    c.fillStyle = '#fffbeb';
+    c.fillRect(-40, -37.5, 78, 3);
+    c.fillRect(-53, -17.5, 106, 2.5);
+
+    // Secondary front dome (left)
+    c.fillStyle = '#fde047'; c.strokeStyle = '#92400e'; c.lineWidth = 1.0;
+    c.fillRect(-32, -46, 18, 11); c.strokeRect(-32, -46, 18, 11);
+    const d1G = c.createRadialGradient(-25, -51, 2, -23, -46, 11);
+    d1G.addColorStop(0, '#fef08a'); d1G.addColorStop(0.65, '#eab308'); d1G.addColorStop(1, '#a16207');
+    c.fillStyle = d1G;
+    c.beginPath(); c.arc(-23, -46, 9.5, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    // Little teal tile stripes & lantern cross
+    c.strokeStyle = '#0d9488'; c.lineWidth = 1.0;
+    c.beginPath(); c.moveTo(-23, -55); c.lineTo(-23, -46); c.moveTo(-28, -53); c.lineTo(-26, -46); c.moveTo(-18, -53); c.lineTo(-20, -46); c.stroke();
+    c.strokeStyle = '#fef3c7'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(-23, -55); c.lineTo(-23, -63); c.moveTo(-25.5, -60.5); c.lineTo(-20.5, -60.5); c.stroke();
+
+    // Main tall central tiled dome!
+    c.fillStyle = '#fef3c7'; c.strokeStyle = '#92400e'; c.lineWidth = 1.0;
+    c.fillRect(-13, -54, 24, 19); c.strokeRect(-13, -54, 24, 19);
+    // Clerestory arched windows
+    c.fillStyle = '#1e293b';
+    [-8, -1, 6].forEach(wx => { c.beginPath(); c.roundRect(wx - 1.5, -49, 3, 7, [1.5, 1.5, 0, 0]); c.fill(); });
+    const d2G = c.createRadialGradient(-5, -62, 2, -1, -54, 16);
+    d2G.addColorStop(0, '#fffbeb'); d2G.addColorStop(0.55, '#eab308'); d2G.addColorStop(1, '#854d0e');
+    c.fillStyle = d2G; c.strokeStyle = '#92400e'; c.lineWidth = 1.1;
+    c.beginPath(); c.arc(-1, -54, 13.5, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = '#0f766e'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(-1, -67); c.lineTo(-1, -54); c.moveTo(-8, -64); c.lineTo(-5, -54); c.moveTo(6, -64); c.lineTo(3, -54); c.stroke();
+    // Lantern cupola & golden cross
+    c.fillStyle = '#fffbeb'; c.fillRect(-3.5, -72, 7, 5);
+    c.strokeStyle = '#fef08a'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(0, -72); c.lineTo(0, -82); c.moveTo(-3.5, -78.5); c.lineTo(3.5, -78.5); c.stroke();
+
+    // Classic right-side Bell Tower (Campanario)
+    c.fillStyle = '#fde047'; c.strokeStyle = '#92400e'; c.lineWidth = 1.1;
+    c.fillRect(20, -64, 15, 30); c.strokeRect(20, -64, 15, 30);
+    c.fillStyle = '#fffbeb'; c.fillRect(18.5, -65.5, 18, 2.8); c.fillRect(18.5, -49, 18, 2.2);
+    c.fillStyle = '#1e293b';
+    c.beginPath(); c.roundRect(24.5, -60, 6, 8, [3, 3, 0, 0]); c.fill();
+    c.beginPath(); c.roundRect(24.5, -44, 6, 8, [3, 3, 0, 0]); c.fill();
+    // Little domed bell-tower crown + cross
+    c.fillStyle = '#ca8a04';
+    c.beginPath(); c.arc(27.5, -65.5, 6.5, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = '#fef08a'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(27.5, -72); c.lineTo(27.5, -79); c.moveTo(25, -76.5); c.lineTo(30, -76.5); c.stroke();
+
+    c.restore();
+
+    // 6. Colonial Stone Balustrade separating the vista from our festive Mexican terrace!
+    const balTop = horizY - 8;
+    const balBot = H * 0.75;
+    c.fillStyle = '#a89f94'; c.strokeStyle = '#5c4b3c'; c.lineWidth = 1.2;
+    c.fillRect(0, balTop, W, 6); c.strokeRect(0, balTop, W, 6);
+    c.fillStyle = '#7c6f64';
+    c.fillRect(0, balTop + 6, W, balBot - balTop - 6);
+    // Carved balusters spaced neatly
+    const bStep = Math.max(18, W / 38);
+    c.fillStyle = 'rgba(255, 240, 215, 0.25)';
+    for (let bx = 10; bx < W - 10; bx += bStep) {
+      c.beginPath(); c.roundRect(bx - 3.5, balTop + 8, 7, balBot - balTop - 10, 3.5); c.fill();
+      c.fillStyle = '#2d1e2f';
+      c.fillRect(bx + 3.5, balTop + 9, Math.max(4, bStep - 11), balBot - balTop - 12);
+      c.fillStyle = 'rgba(255, 240, 215, 0.25)';
+    }
+    // Warm sunlit terracotta tiled patio floor
+    const floorG = c.createLinearGradient(0, balBot, 0, H);
+    floorG.addColorStop(0, '#a65934'); floorG.addColorStop(0.45, '#864225'); floorG.addColorStop(1, '#4a2114');
+    c.fillStyle = floorG; c.fillRect(0, balBot, W, H - balBot);
+    // Subtle perspective tile lines
+    c.strokeStyle = 'rgba(255, 224, 165, 0.16)'; c.lineWidth = 1.0;
+    const rows = [0.22, 0.48, 0.76];
+    rows.forEach(rf => {
+      const ry = balBot + (H - balBot) * rf;
+      c.beginPath(); c.moveTo(0, ry); c.lineTo(W, ry); c.stroke();
+    });
+    for (let k = -6; k <= 6; k++) {
+      c.beginPath();
+      c.moveTo(W * 0.5 + k * (W * 0.08), balBot);
+      c.lineTo(W * 0.5 + k * (W * 0.14), H);
+      c.stroke();
+    }
+    c.strokeStyle = 'rgba(235, 208, 140, 0.36)'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(0, balBot); c.lineTo(W, balBot); c.stroke();
+
+    // Terracotta flowerpots with bougainvilleas & nopales framing the balustrade!
+    drawBougainvilleaPot(c, W * 0.14, balBot + 2, isMob ? 0.72 : 0.96);
+    drawPottedNopal(c, W * 0.47, balBot + 1, isMob ? 0.68 : 0.88);
+    drawBougainvilleaPot(c, W * 0.89, balBot + 2, isMob ? 0.72 : 0.96);
+
+    // Subtle colonial stone corner pillars at far left & right edges (wide open center!)
+    const pilW = Math.min(34, W * 0.042);
+    c.fillStyle = '#c48341'; c.strokeStyle = '#6b3e1f'; c.lineWidth = 1.2;
+    c.fillRect(0, 0, pilW, H); c.strokeRect(0, 0, pilW, H);
+    c.fillRect(W - pilW, 0, pilW, H); c.strokeRect(W - pilW, 0, pilW, H);
+
+    // 7. Overhead fluttering Papel Picado & wooden pulley beam
     drawPapelPicado(c, W, time, time * 14, 24);
-
-    // Wooden pulley beam at the top for the piñata rope
     const beamY = 22;
     c.fillStyle = '#5c331c'; c.strokeStyle = '#d99b52'; c.lineWidth = 1.4;
-    c.fillRect(W * 0.08, beamY - 5, W * 0.84, 8);
-    c.strokeRect(W * 0.08, beamY - 5, W * 0.84, 8);
+    c.fillRect(pilW - 2, beamY - 5, W - (pilW - 2) * 2, 8);
+    c.strokeRect(pilW - 2, beamY - 5, W - (pilW - 2) * 2, 8);
 
-    // Bailarina Veracruzana (left patio) & Grillito Jarocho (right patio)!
-    const isMob = W < 560;
-    drawOrizabaVector(c, 'bailarina', W * 0.08, H * 0.90, time, { scale: isMob ? 0.78 : 1.04 });
-    drawOrizabaVector(c, 'grillito',  W * 0.93, H * 0.90, time, { scale: isMob ? 0.72 : 0.96 });
+    // 8. Static Bronze Monument Statue "CRI-KRÍ" on the left patio (NO jarocha, NO fake animated cricket!)
+    drawCriKriStatue(c, W * (isMob ? 0.095 : 0.09), H * 0.90, isMob ? 0.80 : 1.02);
 
-    // Axolotl standing on the right patio edge pulling the rope!
-    const axoX = W * 0.84, axoY = H * 0.86;
+    // 9. Axolotl standing on the right patio physically pulling the rope!
+    const axoX = W * (isMob ? 0.88 : 0.87), axoY = H * 0.88;
     const ropeHand = drawAxolotlRopePuller(c, axoX, axoY, time, pullLift, isMob ? 0.82 : 1.0);
 
-    // 4 Cheering & Singing Dinos reciting the COMPLETE traditional piñata song!
+    // 10. 4 Cheering & Singing Dinos reciting the COMPLETE traditional piñata song!
     const cheering = DINO_IDS.filter(id => id !== selectedDino);
-    const spots = [W * 0.18, W * 0.28, W * 0.65, W * 0.74];
+    const spots = [W * 0.19, W * 0.29, W * 0.65, W * 0.75];
     const lyrics = lang === 'es' ? PINATA_LYRICS_ES : PINATA_LYRICS_EN;
     const lineIdx = Math.floor(time * 0.78) % lyrics.length;
     const singerSlot = lineIdx % cheering.length;
@@ -1825,10 +2170,10 @@
     cheering.forEach((id, i) => {
       const dx = spots[i];
       const hop = Math.abs(Math.sin(time * (5.2 + i * 0.4) + i)) * (6 + cheerPulse * 14);
-      const dy = H * 0.83 - hop;
+      const dy = H * 0.82 - hop;
       c.save(); c.translate(dx, dy);
       if (i >= 2) c.scale(-1, 1);
-      drawDino(c, id, 0, 0, { scale: isMob ? 0.62 : 0.74, legPhase: time * 10 + i * 2 });
+      drawDino(c, id, 0, 0, { scale: isMob ? 0.58 : 0.72, legPhase: time * 10 + i * 2 });
       c.restore();
 
       if (i === singerSlot) {
@@ -1837,7 +2182,7 @@
         c.font = `700 ${isMob ? 9 : 11}px "Plus Jakarta Sans", sans-serif`;
         const tw = c.measureText(txt).width + 16;
         const bx = Math.max(tw * 0.5 + 8, Math.min(W - tw * 0.5 - 8, dx));
-        const by = dy - (isMob ? 42 : 48);
+        const by = dy - (isMob ? 40 : 48);
         c.fillStyle = 'rgba(8, 12, 26, 0.86)'; c.strokeStyle = '#ffd87a'; c.lineWidth = 1.4;
         c.beginPath(); c.roundRect(bx - tw * 0.5, by - 11, tw, 22, 11); c.fill(); c.stroke();
         c.fillStyle = '#fff8eb'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -2257,6 +2602,7 @@
     drawOrizabaVector,
     drawOrbitalCosmicBackdrop,
     drawPinataPlazaBackdrop,
+    drawCriKriStatue,
     drawBreakablePinata,
     drawAxolotlTeacher,
     drawExamClassroomBackdrop,
