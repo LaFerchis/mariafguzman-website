@@ -1167,3 +1167,129 @@ body[data-sky="game"] .super-menu:not(.open) {
   .ov-controls { display: none !important; }
   .controls-cheat { display: none !important; }
 }
+
+
+/* =========================================================================
+   v67 UPGRADE — Visual Item-vs-Obstacle Legend Cards & Pinata Chase Controls
+   ========================================================================= */
+.side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  z-index: 6;
+}
+body.is-playing-arcade .legend-panel {
+  opacity: 0.94;
+}
+
+.legend-panel {
+  border: 1px solid rgba(235, 208, 140, 0.34);
+  border-top: 2px solid #62e6f0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(10, 22, 48, 0.80) 0%, rgba(5, 11, 26, 0.78) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44);
+  padding: 13px 13px 12px;
+}
+.legend-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(188, 210, 245, 0.16);
+}
+.legend-kicker {
+  font-family: var(--font-ui);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.legend-auto-pill {
+  font-family: var(--font-ui);
+  font-size: 0.48rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.58);
+  background: rgba(16, 185, 129, 0.18);
+  color: #a7f3d0;
+  white-space: nowrap;
+}
+.legend-group + .legend-group {
+  margin-top: 9px;
+}
+.legend-lbl {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.53rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.legend-lbl.is-grab  { color: #6ee7b7; }
+.legend-lbl.is-avoid { color: #fda4af; }
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.legend-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 3px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(188, 210, 245, 0.18);
+  background: rgba(3, 8, 22, 0.72);
+  text-align: center;
+}
+.legend-tile.is-grab  { border-color: rgba(52, 211, 153, 0.44); background: rgba(6, 78, 59, 0.24); }
+.legend-tile.is-avoid { border-color: rgba(251, 113, 133, 0.42); background: rgba(136, 19, 55, 0.20); }
+.legend-tile canvas {
+  display: block;
+  width: 44px;
+  height: 36px;
+}
+.legend-tile span {
+  font-family: var(--font-ui);
+  font-size: 0.49rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ivory);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* When Piñata mode shows Left + Swing + Right together */
+.touch-controls.is-pinata-bar .touch-left,
+.touch-controls.is-pinata-bar .touch-right {
+  flex: 0.85;
+}
+.touch-controls.is-pinata-bar .touch-action {
+  flex: 1.35;
+  padding: 15px 10px;
+}
+
+@media (max-width: 1020px) {
+  .legend-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .legend-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

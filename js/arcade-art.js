@@ -29,6 +29,58 @@
 
   const DINO_IDS = ['rex', 'ptero', 'biblio', 'glosa', 'narraptor'];
 
+  /* -----------------------------------------------------------------------
+     v67 CRISP ILLUSTRATED SPRITES & FUMAROLA HELPER
+     ----------------------------------------------------------------------- */
+  const SPRITES = {};
+  function loadSprite(key, url) {
+    const img = new Image();
+    img.src = url;
+    SPRITES[key] = { img, loaded: false };
+    img.onload = () => { SPRITES[key].loaded = true; };
+  }
+  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=67');
+  loadSprite('grillito', 'assets/arcade/grillito-jarocho.png?v=67');
+  loadSprite('bailarina', 'assets/arcade/bailarina-jarocha.png?v=67');
+  loadSprite('bgCholula', 'assets/arcade/bg-cholula-popo.jpg?v=67');
+
+  // Reusable animated volcanic fumarola plume (for Pico de Orizaba & Popocatépetl!)
+  function drawFumarola(c, x, y, time, opts = {}) {
+    const {
+      scale = 1,
+      driftX = 36,
+      riseY = 64,
+      count = 7,
+      tint = 'rgba(255, 250, 244, ',
+      speed = 0.24,
+      warmGlow = false
+    } = opts;
+    c.save();
+    for (let i = 0; i < count; i++) {
+      const u = (time * speed + i / count) % 1;
+      const px = x + u * driftX * scale + Math.sin(time * 1.4 + i * 1.3) * (4 + u * 8) * scale;
+      const py = y - Math.pow(u, 0.85) * riseY * scale;
+      const rad = (5 + u * 22) * scale;
+      const alpha = Math.sin(u * Math.PI) * (warmGlow ? 0.56 : 0.44);
+      const g = c.createRadialGradient(px, py, rad * 0.15, px, py, rad);
+      if (warmGlow && u < 0.35) {
+        g.addColorStop(0, `rgba(255, 196, 110, ${(alpha * 0.9).toFixed(3)})`);
+        g.addColorStop(0.55, `${tint}${(alpha * 0.85).toFixed(3)})`);
+        g.addColorStop(1, `${tint}0)`);
+      } else {
+        g.addColorStop(0, `${tint}${alpha.toFixed(3)})`);
+        g.addColorStop(0.65, `${tint}${(alpha * 0.55).toFixed(3)})`);
+        g.addColorStop(1, `${tint}0)`);
+      }
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(px, py, rad, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+  }
+
+
   const DINO_PAL = {
     rex:       { body: '#34d399', light: '#6ee7b7', dark: '#059669', belly: '#fef3c7', cap: '#1e293b', capTrim: '#ffd87a', tassel: '#ff7eb6', kart: '#10b981', ship: '#10b981' },
     ptero:     { body: '#cbd5e1', light: '#f1f5f9', dark: '#64748b', wing: '#818cf8', wingDark: '#4f46e5', beak: '#fbbf24', cap: '#1e293b', capTrim: '#ffd87a', tassel: '#ff7eb6', kart: '#6366f1', ship: '#6366f1' },
@@ -630,11 +682,13 @@
     c.quadraticCurveTo(peakX - 65, baseLine - 58, peakX, baseLine - 118);
     c.quadraticCurveTo(peakX + 65, baseLine - 58, peakX + 190, baseLine);
     c.lineTo(W, baseLine); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
-    c.fillStyle = 'rgba(255, 250, 244, 0.62)';
+    c.fillStyle = 'rgba(255, 250, 244, 0.68)';
     c.beginPath();
     c.moveTo(peakX, baseLine - 118); c.lineTo(peakX - 30, baseLine - 86);
     c.lineTo(peakX - 10, baseLine - 91); c.lineTo(peakX + 4, baseLine - 82); c.lineTo(peakX + 28, baseLine - 88);
     c.closePath(); c.fill();
+    // Gentle animated fumarola rising from Pico de Orizaba!
+    drawFumarola(c, peakX, baseLine - 119, time, { scale: 0.72, driftX: 46, riseY: 48, count: 6, speed: 0.22 });
 
     c.fillStyle = th.hillB;
     c.beginPath(); c.moveTo(0, baseLine);
@@ -642,9 +696,9 @@
     c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
     c.restore();
 
-    // Subtle distant Tren Chipi Shipi gliding across Orizaba hills
-    const trainX = ((W + 140) - ((time * 26 + scrollX * 0.05) % (W + 260)));
-    drawOrizabaVector(c, 'tren_chipi', trainX, baseLine - 16, time, { scale: 0.56 });
+    // Tren Chipi Shipi gliding FORWARD (left -> right) across Orizaba hills!
+    const trainX = ((time * 32 + scrollX * 0.04) % (W + 280)) - 140;
+    drawOrizabaVector(c, 'tren_chipi', trainX, baseLine - 14, time, { scale: 0.76, facing: 1 });
     if (th.papel) drawPapelPicado(c, W, time, scrollX, 44);
     return th;
   }
@@ -1235,10 +1289,10 @@
 
 
   /* -----------------------------------------------------------------------
-     10. ORIZABA & MEXICAN ORIGINAL VECTORS (v66 — 100% Original Canvas 2D!)
+     10. ORIZABA & MEXICAN ORIGINAL VECTORS + v67 ILLUSTRATED SPRITES
      ----------------------------------------------------------------------- */
   function drawOrizabaVector(c, kind, x, y, time = 0, opts = {}) {
-    const { scale = 1, dangerBase = false } = opts;
+    const { scale = 1, dangerBase = false, facing = 1 } = opts;
     c.save();
     c.translate(x, y);
     c.scale(scale, scale);
@@ -1268,10 +1322,8 @@
         c.beginPath(); c.arc(qx, qy, 1.5, 0, Math.PI * 2); c.fill();
       });
       const topG = c.createRadialGradient(-3, -27, 2, 0, -20, 22);
-      topG.addColorStop(0, '#ffffff');
-      topG.addColorStop(0.55, '#f5eadb');
-      topG.addColorStop(0.86, '#ddb484');
-      topG.addColorStop(1, '#b8814a');
+      topG.addColorStop(0, '#ffffff'); topG.addColorStop(0.55, '#f5eadb');
+      topG.addColorStop(0.86, '#ddb484'); topG.addColorStop(1, '#b8814a');
       c.fillStyle = topG; c.strokeStyle = '#8c5a2b'; c.lineWidth = 1.3;
       c.beginPath();
       c.moveTo(-19.5, -14.5);
@@ -1286,7 +1338,6 @@
         c.beginPath(); c.arc(fx, fy, 1.15, 0, Math.PI * 2); c.fill();
       });
     } else if (kind === 'gordita') {
-      // GORDITA ORIZABEÑA AUTÉNTICA — Masa frita doradita sobre papel estraza, salsa roja, crema y queso
       c.fillStyle = '#c8a57a'; c.strokeStyle = '#8b6a44'; c.lineWidth = 1.0;
       c.beginPath(); c.moveTo(-22, -4); c.lineTo(-17, -21); c.lineTo(22, -19); c.lineTo(18, -3); c.closePath(); c.fill(); c.stroke();
       const mg = c.createRadialGradient(0, -14, 3, 0, -14, 19);
@@ -1302,7 +1353,6 @@
         c.beginPath(); c.arc(qx, qy, 1.45, 0, Math.PI * 2); c.fill();
       });
     } else if (kind === 'garnacha') {
-      // GARNACHA DE ORIZABA — Tortilla dorada sobre papel rosa, salsa roja, carne deshebrada y cebollita
       c.fillStyle = '#f9a8d4'; c.strokeStyle = '#db2777'; c.lineWidth = 1.0;
       c.beginPath(); c.moveTo(0, -2); c.lineTo(-22, -13); c.lineTo(0, -25); c.lineTo(22, -13); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#eab308'; c.strokeStyle = '#a16207'; c.lineWidth = 1.4;
@@ -1322,7 +1372,6 @@
         c.fillRect(ox, oy, 2.1, 1.8);
       });
     } else if (kind === 'picadita') {
-      // PICADITA / MEMELA ORIZABEÑA
       c.fillStyle = '#f3d28f'; c.strokeStyle = '#92400e'; c.lineWidth = 1.4;
       c.beginPath(); c.ellipse(0, -13, 19, 11, 0, 0, Math.PI * 2); c.fill(); c.stroke();
       c.strokeStyle = '#b45309'; c.lineWidth = 1.3;
@@ -1337,7 +1386,6 @@
         c.beginPath(); c.arc(qx, qy, 1.7, 0, Math.PI * 2); c.fill();
       });
     } else if (kind === 'chileatole') {
-      // CHILEATOLE VERDE
       c.strokeStyle = 'rgba(255, 252, 235, 0.58)'; c.lineWidth = 1.6;
       const wv = Math.sin(time * 4) * 2;
       c.beginPath();
@@ -1361,7 +1409,6 @@
       c.fillStyle = '#16a34a'; c.strokeStyle = '#dcfce7'; c.lineWidth = 1.1;
       c.beginPath(); c.arc(15, -4, 6.5, 0, Math.PI, false); c.closePath(); c.fill(); c.stroke();
     } else if (kind === 'jinicuil') {
-      // JINICUIL
       c.fillStyle = '#4d7c0f'; c.strokeStyle = '#1a2e05'; c.lineWidth = 1.3;
       c.beginPath();
       c.moveTo(-21, -7); c.quadraticCurveTo(-6, -29, 20, -27);
@@ -1375,7 +1422,6 @@
         c.beginPath(); c.ellipse(px, py, 4.3, 3.3, -0.35, 0, Math.PI * 2); c.fill(); c.stroke();
       });
     } else if (kind === 'coctel') {
-      // CÓCTEL DE CAMARÓN
       c.fillStyle = 'rgba(224, 242, 254, 0.85)'; c.strokeStyle = '#7dd3fc'; c.lineWidth = 1.3;
       c.beginPath(); c.ellipse(0, -3, 10, 3, 0, 0, Math.PI * 2); c.fill(); c.stroke();
       c.fillRect(-2.5, -11, 5, 8);
@@ -1451,11 +1497,12 @@
       c.beginPath(); c.roundRect(-5, -14, 10, 14, [5, 5, 0, 0]); c.fill();
       c.fillStyle = '#ffd87a'; c.beginPath(); c.arc(0, -28, 3.2, 0, Math.PI * 2); c.fill();
     } else if (kind === 'casa_abuelo') {
-      // LA CASA DEL ABUELO con Pico de Orizaba atrás
+      // LA CASA DEL ABUELO con Pico de Orizaba + fumarola atrás
       c.fillStyle = '#64748b';
       c.beginPath(); c.moveTo(-26, -24); c.lineTo(-4, -49); c.lineTo(18, -24); c.closePath(); c.fill();
       c.fillStyle = '#f8fafc';
       c.beginPath(); c.moveTo(-4, -49); c.lineTo(-11, -39); c.lineTo(-6, -40); c.lineTo(-3, -37); c.lineTo(3, -39); c.closePath(); c.fill();
+      drawFumarola(c, -4, -49, time, { scale: 0.28, driftX: 20, riseY: 22, count: 4, speed: 0.35 });
       c.fillStyle = '#f8fafc'; c.strokeStyle = '#991b1b'; c.lineWidth = 1.2;
       c.beginPath(); c.moveTo(-12, -26); c.lineTo(-3, -35); c.lineTo(6, -26); c.closePath(); c.fill(); c.stroke();
       c.fillRect(-10, -26, 16, 12);
@@ -1475,21 +1522,26 @@
       c.fillStyle = '#15803d';
       c.fillRect(-3.5, -18, 3, 12); c.fillRect(-13, -15, 2.5, 9);
     } else if (kind === 'tren_chipi') {
-      // EL TREN CHIPI SHIPI
-      const puff = Math.sin(time * 5) * 2;
-      c.fillStyle = 'rgba(255, 255, 255, 0.72)';
-      c.beginPath(); c.arc(-14, -31 + puff * 0.4, 4.5, 0, Math.PI * 2); c.arc(-7, -35 - puff * 0.3, 5.5, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#15803d'; c.strokeStyle = '#ffd87a'; c.lineWidth = 1.3;
-      c.beginPath(); c.roundRect(-20, -21, 24, 13, 3); c.fill(); c.stroke();
-      c.fillStyle = '#166534'; c.fillRect(2, -28, 17, 20); c.strokeRect(2, -28, 17, 20);
-      c.fillStyle = '#fef08a'; c.fillRect(5, -24, 11, 8);
-      c.fillStyle = '#0f172a'; c.fillRect(-16, -28, 5, 8);
-      c.fillStyle = '#facc15'; c.beginPath(); c.arc(-20, -15, 3, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#dc2626'; c.beginPath(); c.moveTo(-20, -8); c.lineTo(-26, -3); c.lineTo(-20, -3); c.closePath(); c.fill();
-      c.fillStyle = '#dc2626'; c.strokeStyle = '#ffd87a'; c.lineWidth = 1.3;
-      [-14, -5, 7, 15].forEach(wx => { c.beginPath(); c.arc(wx, -5, 4.2, 0, Math.PI * 2); c.fill(); c.stroke(); });
-      c.fillStyle = '#fffbeb'; c.font = '800 4.6px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center';
-      c.fillText('CHIPI SHIPI', -5, -13);
+      // EL TREN CHIPI SHIPI — Rojo y crema, SIEMPRE mirando hacia adelante (facing=1 -> derecha!)
+      c.save();
+      if (facing < 0) c.scale(-1, 1);
+      const sp = SPRITES.tren;
+      if (sp && sp.loaded) {
+        const w = 104, h = w * (sp.img.naturalHeight / Math.max(1, sp.img.naturalWidth));
+        const bob = Math.sin(time * 12) * 0.9;
+        c.drawImage(sp.img, -w * 0.5, -h + 2 + bob, w, h);
+        // Extra cute live steam puffs from the front chimney!
+        drawFumarola(c, w * 0.36, -h + 8, time, { scale: 0.25, driftX: -26, riseY: 20, count: 4, speed: 0.55 });
+      } else {
+        // Fallback red & cream tourist train facing RIGHT
+        c.fillStyle = '#dc2626'; c.strokeStyle = '#fef3c7'; c.lineWidth = 1.3;
+        c.beginPath(); c.roundRect(-24, -22, 26, 16, 3); c.fill(); c.stroke();
+        c.beginPath(); c.roundRect(2, -18, 22, 12, 3); c.fill(); c.stroke();
+        c.fillStyle = '#fef3c7'; c.fillRect(15, -28, 5, 11);
+        c.fillStyle = '#1e293b';
+        [-16, -6, 8, 18].forEach(wx => { c.beginPath(); c.arc(wx, -5, 4.2, 0, Math.PI * 2); c.fill(); });
+      }
+      c.restore();
     } else if (kind === 'bici_tamalera') {
       c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.6;
       c.beginPath(); c.moveTo(-4, -22); c.lineTo(-4, -40); c.stroke();
@@ -1523,38 +1575,28 @@
       c.fillStyle = '#16a34a'; c.fillRect(-18, -12, 36, 5);
       c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.8;
       [-12, 12].forEach(wx => { c.beginPath(); c.arc(wx, -5, 4.5, 0, Math.PI * 2); c.stroke(); });
-    } else if (kind === 'cri_kri') {
-      const bob = Math.sin(time * 6) * 1.5;
-      c.strokeStyle = '#78350f'; c.lineWidth = 1.8;
-      c.beginPath(); c.moveTo(-4, -10); c.lineTo(-7, -1); c.moveTo(4, -10); c.lineTo(7, -1); c.stroke();
-      c.fillStyle = '#b45309'; c.strokeStyle = '#fef3c7'; c.lineWidth = 1.1;
-      c.beginPath(); c.ellipse(0, -15 + bob, 8.5, 10, 0.15, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = '#d97706';
-      c.beginPath(); c.arc(-2, -28 + bob, 7.2, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.strokeStyle = '#78350f'; c.lineWidth = 1.2;
-      c.beginPath(); c.moveTo(-4, -34 + bob); c.quadraticCurveTo(-9, -42, -5, -44); c.moveTo(1, -34 + bob); c.quadraticCurveTo(6, -42, 9, -41); c.stroke();
-      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(-4.5, -29 + bob, 2.2, 0, Math.PI * 2); c.arc(0.5, -29 + bob, 2.2, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#0f172a'; c.beginPath(); c.arc(-4.2, -29 + bob, 1.1, 0, Math.PI * 2); c.arc(0.8, -29 + bob, 1.1, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#92400e'; c.strokeStyle = '#ffd87a'; c.lineWidth = 1.0;
-      c.beginPath(); c.ellipse(8, -19 + bob, 6.5, 3.6, -0.35, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.strokeStyle = '#fde68a'; c.lineWidth = 1.3;
-      const bow = Math.sin(time * 9) * 3;
-      c.beginPath(); c.moveTo(4, -12 + bob + bow); c.lineTo(15, -24 + bob - bow); c.stroke();
-      c.fillStyle = '#ffd87a'; c.font = '700 11px sans-serif';
-      c.fillText('♪', 14, -33 - Math.abs(Math.sin(time * 4)) * 5);
-      c.fillText('♫', 22, -26 - Math.abs(Math.cos(time * 4)) * 5);
-    } else if (kind === 'traje_jarocho') {
-      c.fillStyle = '#f8fafc'; c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.2;
-      c.beginPath(); c.moveTo(-6, -26); c.lineTo(6, -26); c.lineTo(18, -3); c.quadraticCurveTo(0, 1, -18, -3); c.closePath(); c.fill(); c.stroke();
-      c.beginPath(); c.ellipse(0, -30, 8, 5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = '#0f172a';
-      c.beginPath(); c.roundRect(-6.5, -24, 13, 15, [2, 2, 6, 6]); c.fill();
-      c.fillStyle = '#facc15'; c.beginPath(); c.arc(0, -18, 2.2, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#f43f5e'; c.beginPath(); c.arc(-3, -14, 1.8, 0, Math.PI * 2); c.arc(3, -14, 1.8, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#dc2626'; c.strokeStyle = '#fecaca'; c.lineWidth = 1.0;
-      c.beginPath(); c.moveTo(14, -27); c.lineTo(9, -32); c.lineTo(9, -22); c.closePath(); c.fill();
-      c.beginPath(); c.moveTo(14, -27); c.lineTo(19, -32); c.lineTo(19, -22); c.closePath(); c.fill();
-      c.beginPath(); c.arc(14, -27, 2.5, 0, Math.PI * 2); c.fill();
+    } else if (kind === 'cri_kri' || kind === 'grillito') {
+      // EL GRILLITO JAROCHO (100% original sprite — sin copyright!)
+      const sp = SPRITES.grillito;
+      const bob = Math.abs(Math.sin(time * 4.5)) * 4;
+      if (sp && sp.loaded) {
+        const h = 68, w = h * (sp.img.naturalWidth / Math.max(1, sp.img.naturalHeight));
+        c.drawImage(sp.img, -w * 0.5, -h - bob, w, h);
+      } else {
+        c.fillStyle = '#22c55e'; c.beginPath(); c.arc(0, -18 - bob, 12, 0, Math.PI * 2); c.fill();
+      }
+      c.fillStyle = '#ffd87a'; c.font = '700 12px sans-serif';
+      c.fillText('♪', 22, -48 - Math.abs(Math.sin(time * 3.6)) * 8);
+      c.fillText('♫', -28, -54 - Math.abs(Math.cos(time * 3.6)) * 8);
+    } else if (kind === 'traje_jarocho' || kind === 'bailarina') {
+      // BAILARINA VERACRUZANA (sprite proporcionado y limpio!)
+      const sp = SPRITES.bailarina;
+      const sway = Math.sin(time * 3.2) * 0.045;
+      c.rotate(sway);
+      if (sp && sp.loaded) {
+        const h = 84, w = h * (sp.img.naturalWidth / Math.max(1, sp.img.naturalHeight));
+        c.drawImage(sp.img, -w * 0.5, -h, w, h);
+      }
     } else {
       c.strokeStyle = 'rgba(255,248,235,0.65)'; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(-4, -27); c.quadraticCurveTo(-7, -33, -3, -38); c.moveTo(3, -27); c.quadraticCurveTo(6, -33, 2, -38); c.stroke();
@@ -1573,14 +1615,14 @@
      11. MODE 03 SUPER COSMIC BACKDROP (Corredor Orbital!)
      ----------------------------------------------------------------------- */
   function drawOrbitalCosmicBackdrop(c, W, H, time) {
-    const g = c.createRadialGradient(W * 0.5, H * 0.5, 30, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
-    g.addColorStop(0, '#130b2e'); g.addColorStop(0.45, '#070c24'); g.addColorStop(1, '#02040d');
+    const g = c.createRadialGradient(W * 0.5, H * 0.56, 30, W * 0.5, H * 0.56, Math.max(W, H) * 0.80);
+    g.addColorStop(0, '#190e3d'); g.addColorStop(0.45, '#080e2a'); g.addColorStop(1, '#02040d');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
 
     const neb = [
-      { x: W * (0.20 + Math.sin(time * 0.25) * 0.04), y: H * 0.26, r: W * 0.36, c1: 'rgba(139, 92, 246, 0.26)', c2: 'rgba(56, 189, 248, 0.08)' },
-      { x: W * (0.82 + Math.cos(time * 0.20) * 0.04), y: H * 0.72, r: W * 0.34, c1: 'rgba(236, 72, 153, 0.20)', c2: 'rgba(250, 204, 21, 0.07)' },
-      { x: W * 0.76, y: H * (0.22 + Math.sin(time * 0.3) * 0.03), r: W * 0.28, c1: 'rgba(45, 212, 191, 0.16)', c2: 'rgba(99, 102, 241, 0.06)' }
+      { x: W * (0.18 + Math.sin(time * 0.25) * 0.04), y: H * 0.24, r: W * 0.38, c1: 'rgba(139, 92, 246, 0.28)', c2: 'rgba(56, 189, 248, 0.09)' },
+      { x: W * (0.82 + Math.cos(time * 0.20) * 0.04), y: H * 0.72, r: W * 0.36, c1: 'rgba(236, 72, 153, 0.22)', c2: 'rgba(250, 204, 21, 0.08)' },
+      { x: W * 0.76, y: H * (0.20 + Math.sin(time * 0.3) * 0.03), r: W * 0.30, c1: 'rgba(45, 212, 191, 0.18)', c2: 'rgba(99, 102, 241, 0.07)' }
     ];
     neb.forEach(n => {
       const ng = c.createRadialGradient(n.x, n.y, 10, n.x, n.y, n.r);
@@ -1590,15 +1632,15 @@
 
     for (let i = 0; i < BG_STARS.length; i++) {
       const st = BG_STARS[i];
-      const ang = (st.nx * Math.PI * 2) + time * 0.045 * st.spd;
+      const ang = (st.nx * Math.PI * 2) + time * 0.042 * st.spd;
       const dist = (0.18 + st.ny * 0.56) * Math.max(W, H);
       const sx = W * 0.5 + Math.cos(ang) * dist;
-      const sy = H * 0.5 + Math.sin(ang) * dist * 0.78;
+      const sy = H * 0.55 + Math.sin(ang) * dist * 0.78;
       if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) continue;
-      c.globalAlpha = 0.4 + 0.6 * Math.sin(time * 2.8 + st.p);
+      c.globalAlpha = 0.42 + 0.58 * Math.sin(time * 2.8 + st.p);
       c.fillStyle = st.c;
-      if (i % 9 === 0) {
-        const r = st.r * 2.2;
+      if (i % 8 === 0) {
+        const r = st.r * 2.3;
         c.beginPath();
         c.moveTo(sx, sy - r); c.lineTo(sx + r * 0.3, sy - r * 0.3); c.lineTo(sx + r, sy);
         c.lineTo(sx + r * 0.3, sy + r * 0.3); c.lineTo(sx, sy + r); c.lineTo(sx - r * 0.3, sy + r * 0.3);
@@ -1612,7 +1654,7 @@
     const cometCycle = time % 5.5;
     if (cometCycle < 1.35) {
       const u = cometCycle / 1.35;
-      const cx = W * (0.08 + u * 0.85), cy = H * (0.12 + u * 0.32);
+      const cx = W * (0.08 + u * 0.85), cy = H * (0.12 + u * 0.30);
       const cg = c.createLinearGradient(cx, cy, cx - 75, cy - 28);
       cg.addColorStop(0, 'rgba(255, 248, 220, 0.92)');
       cg.addColorStop(0.4, 'rgba(98, 230, 240, 0.45)');
@@ -1622,133 +1664,214 @@
       c.fillStyle = '#fffbeb'; c.beginPath(); c.arc(cx, cy, 2.8, 0, Math.PI * 2); c.fill();
     }
 
-    c.save(); c.translate(W * 0.13, H * 0.22);
-    c.strokeStyle = 'rgba(235, 208, 140, 0.42)'; c.lineWidth = 3;
-    c.beginPath(); c.ellipse(0, 0, 34, 9, -0.32, Math.PI, Math.PI * 2); c.stroke();
-    const p1 = c.createRadialGradient(-6, -6, 2, 0, 0, 18);
+    c.save(); c.translate(W * 0.12, H * 0.22);
+    c.strokeStyle = 'rgba(235, 208, 140, 0.44)'; c.lineWidth = 3;
+    c.beginPath(); c.ellipse(0, 0, 32, 9, -0.32, Math.PI, Math.PI * 2); c.stroke();
+    const p1 = c.createRadialGradient(-6, -6, 2, 0, 0, 17);
     p1.addColorStop(0, '#f9a8d4'); p1.addColorStop(0.6, '#7c3aed'); p1.addColorStop(1, '#1e1b4b');
-    c.fillStyle = p1; c.beginPath(); c.arc(0, 0, 17, 0, Math.PI * 2); c.fill();
+    c.fillStyle = p1; c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill();
     c.strokeStyle = 'rgba(255, 238, 185, 0.72)'; c.lineWidth = 3;
-    c.beginPath(); c.ellipse(0, 0, 34, 9, -0.32, 0, Math.PI); c.stroke();
+    c.beginPath(); c.ellipse(0, 0, 32, 9, -0.32, 0, Math.PI); c.stroke();
     c.restore();
 
-    c.save(); c.translate(W * 0.87, H * 0.78);
-    const p2 = c.createRadialGradient(-5, -5, 2, 0, 0, 16);
+    c.save(); c.translate(W * 0.88, H * 0.24);
+    const p2 = c.createRadialGradient(-5, -5, 2, 0, 0, 15);
     p2.addColorStop(0, '#a5f3fc'); p2.addColorStop(0.6, '#0284c7'); p2.addColorStop(1, '#082f49');
-    c.fillStyle = p2; c.beginPath(); c.arc(0, 0, 15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = p2; c.beginPath(); c.arc(0, 0, 14, 0, Math.PI * 2); c.fill();
     c.restore();
   }
 
   /* -----------------------------------------------------------------------
-     12. MODE 04 DYNAMIC PLAZA MEXICANA DE ORIZABA (Rompe la Piñata!)
+     12. MODE 04 CHOLULA + POPOCATÉPETL PLAZA (Rompe la Piñata — v67!)
+     - Exclusive Puebla backdrop (Santuario de los Remedios + Popo w/ fumarolas!)
+     - Axolotl physically pulling the piñata rope on a pulley!
+     - Full traditional piñata lyrics sung by the 4 cheering dinos!
+     - Crisp Bailarina Veracruzana + Grillito Jarocho sprites!
      ----------------------------------------------------------------------- */
-  function drawPinataPlazaBackdrop(c, W, H, time, selectedDino, cheerPulse = 0, lang = 'es') {
-    const g = c.createLinearGradient(0, 0, 0, H * 0.74);
-    g.addColorStop(0, '#1e3a8a'); g.addColorStop(0.42, '#4f46e5'); g.addColorStop(0.78, '#f472b6'); g.addColorStop(1, '#fde68a');
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const PINATA_LYRICS_ES = [
+    '¡Dale, dale, dale,',
+    'no pierdas el tino,',
+    'porque si lo pierdes,',
+    'pierdes el camino!',
+    'Ya le diste una,',
+    'ya le diste dos,',
+    'ya le diste tres...',
+    '¡y tu tiempo se acabó!'
+  ];
+  const PINATA_LYRICS_EN = [
+    'Dale, dale, dale,',
+    'don’t lose your aim,',
+    'because if you lose it,',
+    'you’ll lose the way!',
+    'You hit it once,',
+    'you hit it twice,',
+    'you hit it three times...',
+    'and your time is up!'
+  ];
 
-    c.fillStyle = 'rgba(255, 248, 235, 0.26)';
-    for (let i = 0; i < 4; i++) {
-      const cx = ((i * 250 + time * (8 + i * 2)) % (W + 160)) - 80;
-      const cy = H * (0.14 + (i % 2) * 0.08);
-      c.beginPath(); c.ellipse(cx, cy, 38, 13, 0, 0, Math.PI * 2); c.ellipse(cx + 22, cy - 5, 26, 11, 0, 0, Math.PI * 2); c.fill();
-    }
+  function drawAxolotlRopePuller(c, x, y, time, pullAmt = 0, scale = 1) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    // Lean back when tugging the rope!
+    const lean = pullAmt * 0.24;
+    c.rotate(lean);
 
-    const kx = W * 0.80 + Math.sin(time * 1.4) * 16, ky = H * 0.22 + Math.cos(time * 1.8) * 9;
-    c.save(); c.translate(kx, ky); c.rotate(Math.sin(time * 2) * 0.14);
-    c.fillStyle = '#ef4444'; c.beginPath(); c.moveTo(0, -14); c.lineTo(11, 0); c.lineTo(0, 0); c.closePath(); c.fill();
-    c.fillStyle = '#2563eb'; c.beginPath(); c.moveTo(0, -14); c.lineTo(-11, 0); c.lineTo(0, 0); c.closePath(); c.fill();
-    c.fillStyle = '#facc15'; c.beginPath(); c.moveTo(0, 14); c.lineTo(11, 0); c.lineTo(0, 0); c.closePath(); c.fill();
-    c.fillStyle = '#10b981'; c.beginPath(); c.moveTo(0, 14); c.lineTo(-11, 0); c.lineTo(0, 0); c.closePath(); c.fill();
-    c.strokeStyle = 'rgba(255,248,235,0.6)'; c.lineWidth = 1.2;
-    c.beginPath(); c.moveTo(0, 14); c.quadraticCurveTo(-8, 28, -16 + Math.sin(time * 5) * 4, 38); c.stroke();
-    c.restore();
+    // Cute tail
+    c.fillStyle = '#f9a8d4'; c.strokeStyle = '#db2777'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(8, -8); c.quadraticCurveTo(24, -12, 26, -22 + Math.sin(time * 6) * 3); c.quadraticCurveTo(18, -2, 6, -1); c.closePath(); c.fill(); c.stroke();
 
-    const horizY = H * 0.68;
-    c.fillStyle = '#312e81';
-    c.beginPath(); c.moveTo(0, horizY);
-    c.lineTo(W * 0.22, horizY - 58); c.lineTo(W * 0.50, horizY - 122); c.lineTo(W * 0.78, horizY - 52); c.lineTo(W, horizY - 38);
-    c.lineTo(W, horizY); c.closePath(); c.fill();
-    c.fillStyle = 'rgba(255, 250, 245, 0.82)';
-    c.beginPath(); c.moveTo(W * 0.50, horizY - 122); c.lineTo(W * 0.44, horizY - 92); c.lineTo(W * 0.48, horizY - 96); c.lineTo(W * 0.52, horizY - 90); c.lineTo(W * 0.56, horizY - 95); c.closePath(); c.fill();
+    // Little feet planted firmly on the patio
+    c.fillStyle = '#fbcfe8'; c.strokeStyle = '#db2777'; c.lineWidth = 1.3;
+    c.beginPath(); c.ellipse(-6, -2, 5, 3, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(6, -2, 5, 3, 0, 0, Math.PI * 2); c.fill(); c.stroke();
 
-    const tx = ((time * 32) % (W + 180)) - 90;
-    drawOrizabaVector(c, 'tren_chipi', tx, horizY - 26, time, { scale: 0.72 });
+    // Body + festive bandana
+    c.beginPath(); c.ellipse(0, -14, 12, 13, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#ef4444';
+    c.beginPath(); c.moveTo(-10, -22); c.lineTo(10, -22); c.lineTo(0, -14); c.closePath(); c.fill();
 
-    const houseY = H * 0.72;
-    const casas = [
-      { x: W * 0.08, w: 72, h: 68, col: '#2563eb', roof: '#9a3412' },
-      { x: W * 0.25, w: 84, h: 74, col: '#ec4899', roof: '#9a3412' },
-      { x: W * 0.75, w: 80, h: 70, col: '#f59e0b', roof: '#9a3412' },
-      { x: W * 0.92, w: 72, h: 64, col: '#0d9488', roof: '#9a3412' }
-    ];
-    casas.forEach(cs => {
-      c.fillStyle = cs.col; c.strokeStyle = 'rgba(255,248,235,0.45)'; c.lineWidth = 1.2;
-      c.fillRect(cs.x - cs.w * 0.5, houseY - cs.h, cs.w, cs.h);
-      c.fillStyle = cs.roof; c.fillRect(cs.x - cs.w * 0.5 - 3, houseY - cs.h - 7, cs.w + 6, 9);
-      c.fillStyle = '#451a03';
-      c.beginPath(); c.roundRect(cs.x - 10, houseY - 30, 20, 30, [9, 9, 0, 0]); c.fill();
-      c.fillStyle = '#fef08a';
-      c.beginPath(); c.roundRect(cs.x - cs.w * 0.34, houseY - cs.h + 14, 14, 16, [7, 7, 0, 0]); c.fill();
-      c.beginPath(); c.roundRect(cs.x + cs.w * 0.34 - 14, houseY - cs.h + 14, 14, 16, [7, 7, 0, 0]); c.fill();
-      c.strokeStyle = '#0f172a'; c.lineWidth = 1.2;
-      c.strokeRect(cs.x - cs.w * 0.36, houseY - cs.h + 26, cs.w * 0.72, 7);
+    // Frilly gills
+    c.strokeStyle = '#ec4899'; c.lineWidth = 3.0; c.lineCap = 'round';
+    [[-11, -34, -21, -39], [-12, -30, -22, -30], [-11, -26, -19, -23],
+     [11, -34, 21, -39], [12, -30, 22, -30], [11, -26, 19, -23]].forEach(([x1, y1, x2, y2]) => {
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
     });
 
-    drawOrizabaVector(c, 'palacio_hierro', W * 0.40, houseY + 2, time, { scale: 1.18 });
-    drawOrizabaVector(c, 'casa_abuelo', W * 0.61, houseY + 2, time, { scale: 1.15 });
+    // Head + cheeky grin
+    c.fillStyle = '#fbcfe8'; c.strokeStyle = '#db2777'; c.lineWidth = 1.5;
+    c.beginPath(); c.ellipse(0, -31, 14, 11, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#0f172a';
+    c.beginPath(); c.arc(-5, -32, 2.0, 0, Math.PI * 2); c.arc(5, -32, 2.0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(-5.6, -32.7, 0.8, 0, Math.PI * 2); c.arc(4.4, -32.7, 0.8, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#be185d'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(0, -28.5, 4.0, 0.15, Math.PI - 0.15); c.stroke();
 
-    const fg = c.createLinearGradient(0, houseY, 0, H);
-    fg.addColorStop(0, '#9a5430'); fg.addColorStop(0.5, '#7c3f24'); fg.addColorStop(1, '#451a03');
-    c.fillStyle = fg; c.fillRect(0, houseY, W, H - houseY);
-    c.strokeStyle = 'rgba(255, 216, 122, 0.22)'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(0, houseY); c.lineTo(W, houseY); c.stroke();
+    // Arms reaching up/forward holding the rope!
+    const handY = -20 + pullAmt * 10;
+    c.strokeStyle = '#fbcfe8'; c.lineWidth = 4.6;
+    c.beginPath(); c.moveTo(-6, -18); c.lineTo(-15, handY); c.moveTo(4, -18); c.lineTo(-11, handY + 2); c.stroke();
+    c.strokeStyle = '#db2777'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(-14, handY, 3.2, 0, Math.PI * 2); c.stroke();
 
-    drawPapelPicado(c, W, time, time * 18, 36);
-    drawPapelPicado(c, W, time + 1.4, -time * 12, 62);
+    // Effort sparkles when tugging hard!
+    if (pullAmt > 0.25) {
+      c.fillStyle = '#fde047'; c.font = '800 10px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center';
+      c.fillText('¡JALÓN!', 0, -49);
+    }
+    c.restore();
 
-    drawOrizabaVector(c, 'cri_kri', W * 0.90, H * 0.87, time, { scale: 1.05 });
-    drawOrizabaVector(c, 'traje_jarocho', W * 0.10, H * 0.87, time, { scale: 0.92 });
+    return { handX: x - 14 * scale + pullAmt * 5, handY: y + (-20 + pullAmt * 10) * scale };
+  }
 
+  function drawPinataPlazaBackdrop(c, W, H, time, selectedDino, cheerPulse = 0, lang = 'es', pullLift = 0) {
+    const spBg = SPRITES.bgCholula;
+    let craterX = W * 0.62, craterY = H * 0.26;
+
+    if (spBg && spBg.loaded) {
+      // Cover-fit background preserving exact proportions!
+      const iw = spBg.img.naturalWidth, ih = spBg.img.naturalHeight;
+      const sc = Math.max(W / iw, H / ih);
+      const dw = iw * sc, dh = ih * sc;
+      const dx = (W - dw) * 0.5, dy = (H - dh) * 0.5;
+      c.drawImage(spBg.img, dx, dy, dw, dh);
+      craterX = dx + 0.619 * dw;
+      craterY = dy + 0.257 * dh;
+    } else {
+      const g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#4f46e5'); g.addColorStop(0.55, '#f59e0b'); g.addColorStop(1, '#7c3f24');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+    }
+
+    // LIVE animated fumarola drifting gently out of Popocatépetl!
+    drawFumarola(c, craterX, craterY, time, {
+      scale: Math.max(0.65, W / 920),
+      driftX: -54, riseY: 62, count: 8,
+      tint: 'rgba(255, 248, 238, ', speed: 0.20
+    });
+
+    // Subtle warm darkening at bottom terrace so foreground dinos & piñata pop crisply
+    const fgFade = c.createLinearGradient(0, H * 0.72, 0, H);
+    fgFade.addColorStop(0, 'rgba(20, 10, 8, 0)');
+    fgFade.addColorStop(1, 'rgba(18, 8, 6, 0.42)');
+    c.fillStyle = fgFade; c.fillRect(0, H * 0.72, W, H * 0.28);
+
+    // Extra fluttering live Papel Picado across the top beam
+    drawPapelPicado(c, W, time, time * 14, 24);
+
+    // Wooden pulley beam at the top for the piñata rope
+    const beamY = 22;
+    c.fillStyle = '#5c331c'; c.strokeStyle = '#d99b52'; c.lineWidth = 1.4;
+    c.fillRect(W * 0.08, beamY - 5, W * 0.84, 8);
+    c.strokeRect(W * 0.08, beamY - 5, W * 0.84, 8);
+
+    // Bailarina Veracruzana (left patio) & Grillito Jarocho (right patio)!
+    const isMob = W < 560;
+    drawOrizabaVector(c, 'bailarina', W * 0.08, H * 0.90, time, { scale: isMob ? 0.78 : 1.04 });
+    drawOrizabaVector(c, 'grillito',  W * 0.93, H * 0.90, time, { scale: isMob ? 0.72 : 0.96 });
+
+    // Axolotl standing on the right patio edge pulling the rope!
+    const axoX = W * 0.84, axoY = H * 0.86;
+    const ropeHand = drawAxolotlRopePuller(c, axoX, axoY, time, pullLift, isMob ? 0.82 : 1.0);
+
+    // 4 Cheering & Singing Dinos reciting the COMPLETE traditional piñata song!
     const cheering = DINO_IDS.filter(id => id !== selectedDino);
-    const spots = [W * 0.19, W * 0.30, W * 0.70, W * 0.81];
-    const chantsEs = ['¡Dale, dale, dale!', '¡No pierdas el tino!', '¡Mide la distancia!', '¡Ya casi truena!'];
-    const chantsEn = ['Dale, dale, dale!', 'Keep your aim!', 'Swing it!', 'Almost cracked!'];
-    const chantIdx = Math.floor(time * 0.85) % 4;
+    const spots = [W * 0.18, W * 0.28, W * 0.65, W * 0.74];
+    const lyrics = lang === 'es' ? PINATA_LYRICS_ES : PINATA_LYRICS_EN;
+    const lineIdx = Math.floor(time * 0.78) % lyrics.length;
+    const singerSlot = lineIdx % cheering.length;
 
     cheering.forEach((id, i) => {
       const dx = spots[i];
-      const hop = Math.abs(Math.sin(time * (5.2 + i * 0.4) + i)) * (7 + cheerPulse * 14);
-      const dy = H * 0.88 - hop;
+      const hop = Math.abs(Math.sin(time * (5.2 + i * 0.4) + i)) * (6 + cheerPulse * 14);
+      const dy = H * 0.83 - hop;
       c.save(); c.translate(dx, dy);
       if (i >= 2) c.scale(-1, 1);
-      drawDino(c, id, 0, 0, { scale: 0.76, legPhase: time * 10 + i * 2 });
+      drawDino(c, id, 0, 0, { scale: isMob ? 0.62 : 0.74, legPhase: time * 10 + i * 2 });
       c.restore();
 
-      if (i === chantIdx || (cheerPulse > 0.35 && i === (chantIdx + 2) % 4)) {
-        const txt = (lang === 'es' ? chantsEs : chantsEn)[i];
+      if (i === singerSlot) {
+        const txt = lyrics[lineIdx];
         c.save();
-        c.font = '700 10px "Plus Jakarta Sans", sans-serif';
-        const tw = c.measureText(txt).width + 14;
+        c.font = `700 ${isMob ? 9 : 11}px "Plus Jakarta Sans", sans-serif`;
+        const tw = c.measureText(txt).width + 16;
         const bx = Math.max(tw * 0.5 + 8, Math.min(W - tw * 0.5 - 8, dx));
-        const by = dy - 48;
-        c.fillStyle = 'rgba(4, 10, 24, 0.82)'; c.strokeStyle = '#ffd87a'; c.lineWidth = 1.2;
-        c.beginPath(); c.roundRect(bx - tw * 0.5, by - 11, tw, 21, 10); c.fill(); c.stroke();
+        const by = dy - (isMob ? 42 : 48);
+        c.fillStyle = 'rgba(8, 12, 26, 0.86)'; c.strokeStyle = '#ffd87a'; c.lineWidth = 1.4;
+        c.beginPath(); c.roundRect(bx - tw * 0.5, by - 11, tw, 22, 11); c.fill(); c.stroke();
         c.fillStyle = '#fff8eb'; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(txt, bx, by);
         c.restore();
       }
     });
+
+    return { beamY, ropeHand, rightPulleyX: axoX - 10 };
   }
 
-  function drawBreakablePinata(c, anchorX, anchorY, px, py, angle, layer, hitFlash, time, scale = 1) {
+  function drawBreakablePinata(c, anchorX, anchorY, px, py, angle, layer, hitFlash, time, scale = 1, pulleyInfo = null) {
+    // Full continuous Mexican pulley rope: Piñata -> center pulley -> right pulley -> Axolotl's hands!
     c.save();
-    c.strokeStyle = '#fde68a'; c.lineWidth = 2.6;
-    c.beginPath(); c.moveTo(anchorX, anchorY); c.lineTo(px, py - 24 * scale); c.stroke();
+    c.strokeStyle = '#fde68a'; c.lineWidth = 2.8;
+    c.beginPath();
+    c.moveTo(px, py - 24 * scale);
+    c.lineTo(anchorX, anchorY);
+    if (pulleyInfo && pulleyInfo.ropeHand) {
+      c.lineTo(pulleyInfo.rightPulleyX, anchorY);
+      c.lineTo(pulleyInfo.ropeHand.handX, pulleyInfo.ropeHand.handY);
+    }
+    c.stroke();
+
+    // Little brass pulley wheels on the beam
+    c.fillStyle = '#d97706'; c.strokeStyle = '#fef08a'; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(anchorX, anchorY, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    if (pulleyInfo) {
+      c.beginPath(); c.arc(pulleyInfo.rightPulleyX, anchorY, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    }
 
     c.translate(px, py);
     c.rotate(angle);
-    const sq = hitFlash > 0 ? (1 + hitFlash * 0.16) : 1;
+    const sq = hitFlash > 0 ? (1 + hitFlash * 0.18) : 1;
     c.scale(scale * sq, scale * (2 - sq));
 
     const coneCols = ['#ec4899', '#06b6d4', '#facc15', '#10b981', '#a855f7', '#fb7185', '#f97316'];
@@ -1905,9 +2028,11 @@
       sg.addColorStop(0, '#090e26'); sg.addColorStop(0.7, '#312e81'); sg.addColorStop(1, '#4c1d95');
       c.fillStyle = sg; c.fillRect(winX, winY, winW, winH);
       c.fillStyle = '#334155';
-      c.beginPath(); c.moveTo(winX, winY + winH); c.lineTo(winX + winW * 0.5, winY + winH * 0.34); c.lineTo(winX + winW, winY + winH); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(winX, winY + winH); c.lineTo(winX + winW * 0.5, winY + winH * 0.36); c.lineTo(winX + winW, winY + winH); c.closePath(); c.fill();
       c.fillStyle = '#f8fafc';
-      c.beginPath(); c.moveTo(winX + winW * 0.5, winY + winH * 0.34); c.lineTo(winX + winW * 0.34, winY + winH * 0.54); c.lineTo(winX + winW * 0.66, winY + winH * 0.54); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(winX + winW * 0.5, winY + winH * 0.36); c.lineTo(winX + winW * 0.34, winY + winH * 0.55); c.lineTo(winX + winW * 0.66, winY + winH * 0.55); c.closePath(); c.fill();
+      // Gentle fumarola from Pico de Orizaba outside the classroom window!
+      drawFumarola(c, winX + winW * 0.5, winY + winH * 0.36, time, { scale: 0.36, driftX: 22, riseY: 36, count: 5, speed: 0.25 });
       for (let f = 0; f < 5; f++) {
         const fx = winX + 14 + ((f * 23 + Math.sin(time * 1.6 + f) * 10) % Math.max(20, winW - 24));
         const fy = winY + 24 + ((f * 29 + Math.cos(time * 1.4 + f) * 12) % Math.max(20, winH - 34));
@@ -1946,7 +2071,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     14. MODE 06 VOLCANIC PICO DE ORIZABA BACKDROP & METEORS (Escudo de Obsidiana!)
+     14. MODE 06 VOLCANIC PICO DE ORIZABA + RICH FUMAROLAS (Escudo de Obsidiana!)
      ----------------------------------------------------------------------- */
   function drawObsidianVolcanoBackdrop(c, W, H, time, intensity = 0.3, flash = 0) {
     const sg = c.createLinearGradient(0, 0, 0, H);
@@ -1963,14 +2088,18 @@
     }
 
     const vx = W * 0.50, craterY = H * 0.32, groundY = H * 0.83;
-    for (let i = 0; i < 6; i++) {
-      const puffT = (time * (0.45 + intensity * 0.25) + i * 0.17) % 1;
-      const py = craterY - puffT * H * 0.34;
-      const px = vx + Math.sin(time * 1.2 + i * 1.4) * (18 + puffT * 46);
-      const pr = 22 + puffT * 52;
-      c.fillStyle = `rgba(38, 22, 34, ${(0.58 * (1 - puffT)).toFixed(2)})`;
-      c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fill();
-    }
+
+    // Rich billowing volcanic FUMAROLAS rising continuously from Pico de Orizaba!
+    drawFumarola(c, vx, craterY + 2, time, {
+      scale: Math.max(0.95, W / 720),
+      driftX: 62, riseY: 130, count: 10,
+      tint: 'rgba(195, 165, 165, ', speed: 0.34 + intensity * 0.18, warmGlow: true
+    });
+    drawFumarola(c, vx - 6, craterY + 4, time + 0.5, {
+      scale: Math.max(0.8, W / 820),
+      driftX: -40, riseY: 108, count: 7,
+      tint: 'rgba(140, 110, 125, ', speed: 0.28 + intensity * 0.14, warmGlow: true
+    });
 
     const cg = c.createRadialGradient(vx, craterY, 8, vx, craterY, 95 + Math.sin(time * 6) * 14);
     cg.addColorStop(0, 'rgba(255, 240, 150, 0.92)');
@@ -1986,7 +2115,7 @@
     c.quadraticCurveTo(W * 0.72, H * 0.58, W * 0.96, groundY);
     c.closePath(); c.fill();
 
-    c.fillStyle = 'rgba(226, 232, 240, 0.22)';
+    c.fillStyle = 'rgba(226, 232, 240, 0.24)';
     c.beginPath();
     c.moveTo(vx - 28, craterY); c.lineTo(vx - 72, craterY + 56); c.lineTo(vx - 36, craterY + 42);
     c.lineTo(vx - 12, craterY + 62); c.lineTo(vx + 20, craterY + 38); c.lineTo(vx + 68, craterY + 54);
@@ -2124,6 +2253,7 @@
     drawStar,
     drawPinata,
     drawMexItem,
+    drawFumarola,
     drawOrizabaVector,
     drawOrbitalCosmicBackdrop,
     drawPinataPlazaBackdrop,
