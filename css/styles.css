@@ -689,7 +689,7 @@ main {
 
 .realm-research .realm-title { font-size: clamp(2.6rem, 5.2vw, 4.65rem); }
 .realm-literary .realm-title { font-size: clamp(2.3rem, 4.4vw, 3.85rem); font-style: italic; }
-.realm-digital .realm-title  { font-size: clamp(1.95rem, 3.5vw, 3.05rem); }
+.realm-digital .realm-title  { font-size: clamp(1.68rem, 3.3vw, 3.05rem); white-space: nowrap; }
 
 .realm-row-research.is-active .realm-title,
 .realm-research:hover .realm-title { transform: translateX(6px); color: var(--gold); }

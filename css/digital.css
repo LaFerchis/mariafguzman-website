@@ -69,11 +69,12 @@ body[data-sky="digital"] .dig-project-desc {
 .dig-title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.6rem, 6vw, 4.4rem);
-  line-height: 1.04;
-  letter-spacing: 0.015em;
+  font-size: clamp(1.85rem, 4.15vw, 3.45rem);
+  line-height: 1.06;
+  letter-spacing: 0.012em;
   color: var(--ivory);
   margin-bottom: 10px;
+  white-space: nowrap;
   text-shadow: 0 0 28px rgba(159, 217, 224, 0.18);
 }
 
@@ -891,6 +892,10 @@ body[data-sky="digital"] .rex-btn.is-driving .rex-kart {
   }
   .dig-hero-text {
     padding-bottom: 0;
+  }
+  .dig-title {
+    font-size: clamp(1.62rem, 7.6vw, 2.85rem);
+    white-space: nowrap;
   }
   .dig-lead {
     margin: 0 auto;

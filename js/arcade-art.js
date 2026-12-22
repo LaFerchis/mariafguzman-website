@@ -918,12 +918,43 @@
       c.fillStyle = '#fff'; c.font = '700 6.5px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(lang === 'es' ? 'EXPOSICIÓN' : 'SPEECH!', 0, -5.5);
     } else if (kind === 'popquiz') {
-      c.fillStyle = '#581c87'; c.strokeStyle = '#facc15'; c.lineWidth = 1.6;
-      c.beginPath(); c.roundRect(-22, -38, 44, 34, 4); c.fill(); c.stroke();
-      c.fillStyle = '#facc15';
-      c.beginPath(); c.moveTo(2, -35); c.lineTo(-6, -21); c.lineTo(1, -21); c.lineTo(-3, -10); c.lineTo(8, -24); c.lineTo(1, -24); c.closePath(); c.fill();
-      c.fillStyle = '#fef08a'; c.font = '700 6.6px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(lang === 'es' ? 'SORPRESA!' : 'POP QUIZ!', 0, -5);
+      // Unmistakable white Exam Sheet with folded corner, A/B/C checkboxes, red "?!" & "¡SORPRESA!" banner!
+      const bob = Math.sin(time * 8) * 0.04;
+      c.rotate(bob);
+      // White quiz sheet with folded top-right dog-ear
+      c.fillStyle = '#fffdf7'; c.strokeStyle = '#a855f7'; c.lineWidth = 1.7;
+      c.beginPath();
+      c.moveTo(-20, -45); c.lineTo(11, -45); c.lineTo(20, -36);
+      c.lineTo(20, -2); c.lineTo(-20, -2); c.closePath();
+      c.fill(); c.stroke();
+      // Folded corner triangle
+      c.fillStyle = '#e9d5ff'; c.strokeStyle = '#a855f7'; c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(11, -45); c.lineTo(11, -36); c.lineTo(20, -36); c.closePath(); c.fill(); c.stroke();
+      // Top purple exam header bar
+      c.fillStyle = '#7e22ce';
+      c.fillRect(-19, -44, 29, 9.5);
+      c.fillStyle = '#fef08a'; c.font = '800 5.6px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(lang === 'es' ? 'EXAMEN' : 'QUIZ', -4.5, -39.2);
+      // Multiple-choice checkboxes & quiz lines (A, B, C)
+      c.strokeStyle = '#64748b'; c.lineWidth = 1.0;
+      [-31, -24, -17].forEach((ly, idx) => {
+        c.strokeRect(-15, ly, 4.5, 4.5);
+        c.beginPath(); c.moveTo(-8, ly + 2.2); c.lineTo(5, ly + 2.2); c.stroke();
+        if (idx === 1) {
+          c.strokeStyle = '#e11d48'; c.lineWidth = 1.3;
+          c.beginPath(); c.moveTo(-14.5, ly + 0.5); c.lineTo(-11, ly + 4); c.moveTo(-11, ly + 0.5); c.lineTo(-14.5, ly + 4); c.stroke();
+          c.strokeStyle = '#64748b'; c.lineWidth = 1.0;
+        }
+      });
+      // Big bold red surprise "?!" stamp on right side of sheet
+      c.fillStyle = '#e11d48'; c.font = '900 14px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('?!', 12.5, -22);
+      // Bottom vivid banner pill so it reads immediately
+      const pw = lang === 'es' ? 54 : 50;
+      c.fillStyle = '#7e22ce'; c.strokeStyle = '#facc15'; c.lineWidth = 1.2;
+      c.beginPath(); c.roundRect(-pw * 0.5, -10.5, pw, 11.5, 4); c.fill(); c.stroke();
+      c.fillStyle = '#fef08a'; c.font = '800 6.4px "Plus Jakarta Sans", sans-serif';
+      c.fillText(lang === 'es' ? '¡SORPRESA!' : 'POP QUIZ!', 0, -4.6);
     } else if (kind === 'reporte') {
       // Official Mexican school discipline REPORTE sheet with red stamp & angry clip!
       c.fillStyle = '#fff7ed'; c.strokeStyle = '#dc2626'; c.lineWidth = 1.6;

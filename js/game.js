@@ -1,5 +1,5 @@
 /* =========================================================================
-   ACADEMIC REX ARCADE — 3-Mode Pro Engine (v60)
+   ACADEMIC REX ARCADE — 3-Mode Pro Engine (v62)
    - Dedicated 3-track .m4a music with smooth crossfade + 3-state audio
    - Mode 01: Event Horizon Escape (Slower fair start, real collision loss,
      clear red danger bases vs high gold star arcs, black hole spiral vortex)
@@ -52,7 +52,7 @@
         modeShooterTitle: 'Save the Semester!',
         modeShooterSub: 'Space Shooter · Dino Spaceships',
         modeKartTitle: 'Copa TuMaestra',
-        modeKartSub: '3-Lap Kart Race · Curves & Drift',
+        modeKartSub: '3-Lane Obstacle Race · 3 Laps',
         diffEasy: 'Easy', diffMedium: 'Medium', diffHard: 'Hard',
         sndAll: '♪ Music + SFX', sndSfx: '✦ SFX Only', sndOff: 'Silent',
         hdrAll: 'MUS + SFX', hdrSfx: 'SFX ONLY', hdrOff: 'SILENT',
@@ -85,8 +85,8 @@
           horizon: {
             avoid: 'Jump red-glow books, Quetzalcóatl, volcano & DUE DATE',
             collect: 'Jump for golden Stars (★) & Piñatas (Axolotl & Coco!)',
-            trick: 'Tap = quick low hop · Hold = high jump · ↓ = fast drop',
-            hint: 'Space / ↑: Jump (tap or hold) · ↓: Fast Drop · E: Use Item'
+            trick: 'Google-Dino jump! Space/↑ to leap high · ↓ to fast drop',
+            hint: 'Space / ↑: Full Jump · ↓: Fast Drop · E: Use Item'
           },
           shooter: {
             avoid: 'Dodge red-glow 5.0s, DUE DATE, Report & Boss blasts',
@@ -95,10 +95,10 @@
             hint: '← → / A D / Drag: Pilot Ship · Space / E: Use Item'
           },
           kart: {
-            avoid: 'Baches & Topes slow you down — finish 3 Laps first!',
+            avoid: 'Switch 3 lanes past Baches, Topes, 5.0s, Due Dates & Reports!',
             collect: 'Pop Piñatas: Item appears Top-Left · Space to launch!',
-            trick: 'Hold Shift while turning to DRIFT for Mini-Turbo!',
-            hint: '↑ Gas · ↓ Brake · ← → Steer · Shift Drift · Space Item'
+            trick: 'Race 3 Laps vs Hana, Matilda & Top 10 Ghosts — never instant KO!',
+            hint: '← → / A D / Click lane: Switch Lane · ↓ Brake · Space / E: Use Item'
           }
         },
         goKicker: {
@@ -122,7 +122,7 @@
           ptero:     { name: 'Dr. Pterodactyl', tag: 'Smooth Glide', ability: 'Smooth Glide — Hold jump while falling to glide cleanly.' },
           biblio:    { name: 'Bibliosaurus',    tag: 'Star Magnet',  ability: 'Star Magnet — Visible aqua aura pulls nearby stars.' },
           glosa:     { name: 'Glosatops',       tag: 'Gloss Shield', ability: 'Gloss Shield — Starts with a bubble shield (recharges every 15 ★).' },
-          narraptor: { name: 'Narraptor',       tag: 'Fast Agility', ability: 'Narrative Agility — Tiny hands, sickle claws & snappy drift/jumps.' }
+          narraptor: { name: 'Narraptor',       tag: 'Fast Agility', ability: 'Narrative Agility — Tiny hands, sickle claws & snappy jumps/lanes.' }
         },
         trivia: [
           { q: 'Which Pokémon is TuMaestra_’s favorite?', opts: ['Charmander', 'Mudkip', 'Chikorita', 'Gengar'], ans: 1 },
@@ -149,7 +149,7 @@
         modeShooterTitle: '¡Salva el Semestre!',
         modeShooterSub: 'Shooter Espacial · Naves Dino',
         modeKartTitle: 'Copa TuMaestra',
-        modeKartSub: 'Carreras 3 Vueltas · Curvas y Derrape',
+        modeKartSub: 'Carrera 3 Carriles · Obstáculos y 3 Vueltas',
         diffEasy: 'Fácil', diffMedium: 'Medio', diffHard: 'Difícil',
         sndAll: '♪ Música + SFX', sndSfx: '✦ Solo SFX', sndOff: 'Silencio',
         hdrAll: 'MÚS + SFX', hdrSfx: 'SOLO SFX', hdrOff: 'SILENCIO',
@@ -182,8 +182,8 @@
           horizon: {
             avoid: 'Salta obstáculos con base roja: libros, Quetzalcóatl y FECHA LÍMITE',
             collect: 'Brinca por Estrellas (★) y Piñatas (Ajolote y Agua de Coco)',
-            trick: 'Toque corto = brinquito · Sostener = alto · ↓ = bajar rápido',
-            hint: 'Espacio / ↑: Saltar (corto o alto) · ↓: Bajar · E: Usar ítem'
+            trick: '¡Salto tipo dino de Google! Espacio/↑ salta alto · ↓ baja rápido',
+            hint: 'Espacio / ↑: Saltar alto · ↓: Bajar rápido · E: Usar ítem'
           },
           shooter: {
             avoid: 'Esquiva enemigos rojos: 5.0, FECHA LÍMITE, Reporte y Jefes',
@@ -192,10 +192,10 @@
             hint: '← → / A D / Arrastrar: Nave · Espacio / E: Usar ítem'
           },
           kart: {
-            avoid: 'Baches y Topes te frenan (NO pierdes) — ¡llega 1.º en 3 Vueltas!',
+            avoid: 'Cambia entre 3 carriles: esquiva Baches, Topes, 5.0 y Reportes',
             collect: 'Rompe Piñatas: el ítem sale arriba-izq · Espacio para lanzarlo',
-            trick: 'Mantén Shift al girar para DERRAPAR y sacar Mini-Turbo',
-            hint: '↑ Acelerar · ↓ Frenar · ← → Volante · Shift Derrapar · Espacio Ítem'
+            trick: '¡3 Vueltas vs Hana, Matilda y Fantasmas Top 10 (no pierdes al chocar)!',
+            hint: '← → / A D / Clic carril: Cambiar carril · ↓ Frenar · Espacio / E: Ítem'
           }
         },
         goKicker: {
@@ -219,7 +219,7 @@
           ptero:     { name: 'Dr. Pterodáctilo', tag: 'Planeo suave', ability: 'Planeo suave — Sostén salto al caer para planear con estela índigo.' },
           biblio:    { name: 'Bibliosaurio',    tag: 'Imán ★',       ability: 'Imán de estrellas — Aro aguamarina visible que jala estrellas.' },
           glosa:     { name: 'Glosatops',       tag: 'Escudo',       ability: 'Escudo de glosa — Empieza con burbuja protectora (recarga cada 15 ★).' },
-          narraptor: { name: 'Narraptor',       tag: 'Agilidad',     ability: 'Agilidad narrativa — Manitas chiquitas, doble garra y derrape ágil.' }
+          narraptor: { name: 'Narraptor',       tag: 'Agilidad',     ability: 'Agilidad narrativa — Manitas chiquitas, doble garra y cambios ágiles.' }
         },
         trivia: [
           { q: '¿Cuál es el Pokémon favorito de TuMaestra_?', opts: ['Charmander', 'Mudkip', 'Chikorita', 'Gengar'], ans: 1 },
@@ -635,17 +635,18 @@
     let particles = [], toasts = [], passedIds = new Set();
 
     // Mode 01: Event Horizon Escape (Slower start, real collision loss, black hole vortex)
-    const hz = { x: 0, y: 0, vy: 0, speed: 215, dist: 0, obs: [], items: [], sucked: [], gates: [], nextObs: 420, nextStar: 240, rim: false };
+    const hz = { x: 0, y: 0, vy: 0, speed: 285, dist: 0, obs: [], items: [], sucked: [], gates: [], nextObs: 460, nextStar: 280, rim: false };
     // Mode 02: Save the Semester! (Outer Space Shooter with Dino Spaceships & progressive waves)
     const sh = { x: 0, vx: 0, hp: 3, fireCd: 0, axoCd: 0, bullets: [], eBullets: [], enemies: [], pickups: [], boss: null, wave: 1, spawnCd: 1.0, nextBossScore: 300, left: false, right: false, dragX: null };
     // Mode 03: Copa TuMaestra (Pro 3-Lap Mario-Kart-64 Curved Race on Mexican Street!)
-    const LAP_LEN = 2600;
+    const LAP_LEN = 1900;
     const TOTAL_LAPS = 3;
     const RACE_LEN = LAP_LEN * TOTAL_LAPS;
+    const KART_LANES = [-0.66, 0, 0.66];
     const kt = {
-      s: 0, x: 0, speed: 0, maxSpd: 315, steer: 0, driftDir: 0, driftCharge: 0,
+      s: 0, lane: 1, x: 0, speed: 0, maxSpd: 315, steer: 0,
       spin: 0, slowTimer: 0, lap: 1, timeSec: 0, rank: 6, finishedRank: 0,
-      up: false, down: false, left: false, right: false, drift: false, touchAutoGas: false,
+      up: false, down: false,
       obs: [], pickups: [], puddles: [], huaraches: [], rivals: []
     };
 
@@ -726,7 +727,7 @@
       if (!id || !MEX_ITEMS[id]) return;
       if (!forceId) { heldItem = null; drawItemBox(); }
 
-      const px = ox !== null ? ox : (mode === 'horizon' ? hz.x : (mode === 'shooter' ? sh.x : stageW * 0.5));
+      const px = ox !== null ? ox : (mode === 'horizon' ? hz.x : (mode === 'shooter' ? sh.x : projectKart(24, kt.x).x));
       const py = oy !== null ? oy : (mode === 'horizon' ? stageH * 0.78 - hz.y - 24 : stageH * 0.80);
       const label = MEX_ITEMS[id][lang];
       ArcadeSound.sfx('item');
@@ -758,12 +759,12 @@
         if (mode === 'shooter') {
           sh.bullets.push({ x: sh.x, y: stageH * 0.80, vx: 0, vy: -520, dmg: 7, kind: 'huarache', rot: 0 });
         } else if (mode === 'kart') {
-          kt.huaraches.push({ s: kt.s + 26, x: kt.x, rot: 0 });
+          kt.huaraches.push({ s: kt.s + 36, x: KART_LANES[kt.lane], rot: 0 });
         }
         addToast(lang === 'es' ? '🩴 ¡Aguas con el huarache!' : '🩴 Flying Huarache!', px, py - 24, '#f59e0b');
       } else if (id === 'molcajete') {
         ArcadeSound.sfx('salsa');
-        if (mode === 'kart') kt.puddles.push({ s: Math.max(0, kt.s - 18), x: kt.x, life: 12 });
+        if (mode === 'kart') kt.puddles.push({ s: Math.max(0, kt.s + 4), x: KART_LANES[kt.lane], life: 14 });
         else score += 70;
         addToast(lang === 'es' ? '🌶️ ¡Salsa de molcajete atrás!' : '🌶️ Salsa Trap Dropped!', px, py - 24, '#4ade80');
       } else if (id === 'sanjuan') {
@@ -796,49 +797,54 @@
     itemBoxEl.addEventListener('click', () => activateMexItem());
 
     /* ---------------------------------------------------------------------
-       PRO MARIO-KART 64 CURVED TRACK GEOMETRY (Mode 03)
+       STRAIGHT 3-LANE OBSTACLE TRACK (Mode 03 — Rock-Solid Geometry, Zero Warping!)
        --------------------------------------------------------------------- */
-    function trackCurveAt(s) {
-      // Smooth repeating circuit per LAP_LEN: straight -> right curve -> S-turn -> sharp left -> finish straight!
-      const u = ((s % LAP_LEN) + LAP_LEN) % LAP_LEN;
-      if (u < 320) return 0;                    // Start / Finish straightaway
-      if (u < 820) return 1.15;                 // Sweeping right curve
-      if (u < 1060) return 0;                   // Short straight
-      if (u < 1580) return -1.35;               // Tight Mexican barrio left curve!
-      if (u < 1980) return 0.95;                // Right bend
-      if (u < 2320) return -0.85;               // Left chicane
-      return 0;                                 // Sprint back to checkered finish line!
-    }
-
     function buildKartTrackEntities() {
       kt.obs = []; kt.pickups = []; kt.puddles = []; kt.huaraches = [];
-      // Seed well-spaced Baches, Topes, 5.0s, Fecha Límite, Stars & Piñatas across all 3 laps!
-      const hazardKinds = ['bache', 'bache', 'tope', 'exam5', 'duedate', 'reporte'];
-      for (let s = 260; s < RACE_LEN - 140; s += 145) {
-        const laneX = (Math.floor(Math.random() * 3) - 1) * 0.62;
-        if (s % 435 < 145) {
-          // Row of 2 Piñata mystery boxes like Mario Kart item blocks!
-          kt.pickups.push({ s, x: -0.45, pinata: true, taken: false });
-          kt.pickups.push({ s, x:  0.45, pinata: true, taken: false });
-        } else if (Math.random() < 0.34) {
-          kt.pickups.push({ s, x: laneX, pinata: false, taken: false });
+      // Well-spaced, genuinely readable Baches, Topes, 5.0s, Fecha Límite, Reportes, Stars & Piñatas!
+      const hazardKinds = ['bache', 'tope', 'exam5', 'duedate', 'reporte', 'bache'];
+      const step = diff === 'easy' ? 350 : (diff === 'hard' ? 235 : 285);
+      let rowIdx = 0;
+      for (let s = 340; s < RACE_LEN - 180; s += step) {
+        rowIdx++;
+        if (rowIdx % 4 === 0) {
+          // Generous row of 2 Piñata mystery boxes (no obstacles in this row!)
+          const openL = Math.floor(Math.random() * 3);
+          for (let l = 0; l < 3; l++) {
+            if (l !== openL) kt.pickups.push({ s, x: KART_LANES[l], pinata: true, taken: false });
+          }
+        } else if (rowIdx % 3 === 1) {
+          // Star lane + just 1 obstacle in another lane (2 completely safe lanes!)
+          const starL = Math.floor(Math.random() * 3);
+          const obsL = (starL + 1 + Math.floor(Math.random() * 2)) % 3;
+          kt.pickups.push({ s, x: KART_LANES[starL], pinata: false, taken: false });
+          kt.obs.push({ s, x: KART_LANES[obsL], kind: hazardKinds[Math.floor(Math.random() * hazardKinds.length)], hitCd: 0 });
         } else {
-          kt.obs.push({ s, x: laneX, kind: hazardKinds[Math.floor(Math.random() * hazardKinds.length)], hitCd: 0 });
+          // Easy: ALWAYS just 1 obstacle (2 open lanes!). Medium: 20% chance of 2. Hard: 38% chance of 2.
+          const clearL = Math.floor(Math.random() * 3);
+          const twoObs = (diff === 'medium' && Math.random() < 0.20) || (diff === 'hard' && Math.random() < 0.38);
+          let placed = 0;
+          for (let l = 0; l < 3; l++) {
+            if (l === clearL) continue;
+            if (!twoObs && placed >= 1) continue;
+            kt.obs.push({ s, x: KART_LANES[l], kind: hazardKinds[Math.floor(Math.random() * hazardKinds.length)], hitCd: 0 });
+            placed++;
+          }
         }
       }
 
-      // 5 real competing racers on the circuit: Hana, Matilda + Top 3 Leaderboard Ghosts!
+      // 5 competing racers: Hana, Matilda & Top 3 Ghosts — fairly paced so you can genuinely pass them and win!
       const lb = (scoresByMode.kart || []).slice().sort((a, b) => b.score - a.score);
       const topGhosts = lb.filter(e => e.name !== 'Hana' && e.name !== 'Matilda').slice(0, 3);
       while (topGhosts.length < 3) topGhosts.push({ name: ['TuMaestra', 'S.Samuels', 'Zuli'][topGhosts.length], dino: ['glosa', 'ptero', 'biblio'][topGhosts.length] });
 
-      const baseAi = diff === 'easy' ? 232 : (diff === 'hard' ? 286 : 260);
+      const baseAi = diff === 'easy' ? 168 : (diff === 'hard' ? 248 : 208);
       kt.rivals = [
-        { kind: 'hana',    label: 'Hana',                 dino: 'rex',   ghost: false, s: 55,  x: -0.48, targetX: -0.48, spd: baseAi + 10, baseSpd: baseAi + 10, spin: 0, aiCd: 1.5 },
-        { kind: 'matilda', label: 'Matilda',              dino: 'glosa', ghost: false, s: 85,  x:  0.48, targetX:  0.48, spd: baseAi + 16, baseSpd: baseAi + 16, spin: 0, aiCd: 1.8 },
-        { kind: 'dino',    label: `👻 #1 ${topGhosts[0].name}`, dino: topGhosts[0].dino || 'glosa', ghost: true, s: 115, x:  0.00, targetX:  0.00, spd: baseAi + 22, baseSpd: baseAi + 22, spin: 0, aiCd: 1.4 },
-        { kind: 'dino',    label: `👻 #2 ${topGhosts[1].name}`, dino: topGhosts[1].dino || 'ptero', ghost: true, s: 40,  x:  0.32, targetX:  0.32, spd: baseAi + 4,  baseSpd: baseAi + 4,  spin: 0, aiCd: 1.7 },
-        { kind: 'dino',    label: `👻 #3 ${topGhosts[2].name}`, dino: topGhosts[2].dino || 'biblio', ghost: true, s: 22, x: -0.32, targetX: -0.32, spd: baseAi - 4,  baseSpd: baseAi - 4,  spin: 0, aiCd: 2.0 }
+        { kind: 'hana',    label: 'Hana',                 dino: 'rex',   ghost: false, s: 52,  x: KART_LANES[0], targetX: KART_LANES[0], spd: baseAi + 6,  baseSpd: baseAi + 6,  spin: 0, aiCd: 2.0 },
+        { kind: 'matilda', label: 'Matilda',              dino: 'glosa', ghost: false, s: 78,  x: KART_LANES[2], targetX: KART_LANES[2], spd: baseAi + 10, baseSpd: baseAi + 10, spin: 0, aiCd: 2.2 },
+        { kind: 'dino',    label: `👻 #1 ${topGhosts[0].name}`, dino: topGhosts[0].dino || 'glosa', ghost: true, s: 105, x: KART_LANES[1], targetX: KART_LANES[1], spd: baseAi + 14, baseSpd: baseAi + 14, spin: 0, aiCd: 1.9 },
+        { kind: 'dino',    label: `👻 #2 ${topGhosts[1].name}`, dino: topGhosts[1].dino || 'ptero', ghost: true, s: 38,  x: KART_LANES[2], targetX: KART_LANES[2], spd: baseAi + 2,  baseSpd: baseAi + 2,  spin: 0, aiCd: 2.3 },
+        { kind: 'dino',    label: `👻 #3 ${topGhosts[2].name}`, dino: topGhosts[2].dino || 'biblio', ghost: true, s: 22, x: KART_LANES[0], targetX: KART_LANES[0], spd: baseAi - 6,  baseSpd: baseAi - 6,  spin: 0, aiCd: 2.5 }
       ];
     }
 
@@ -857,19 +863,19 @@
       dinoStrip.classList.remove('is-locked');
       diffPills.classList.remove('is-locked');
 
-      // Mode 01 reset (fair slower start!)
-      hz.x = stageW * 0.38; hz.y = 0; hz.vy = 0; hz.speed = 215; hz.dist = 0; hz.rim = false;
-      hz.obs = []; hz.items = []; hz.sucked = []; hz.gates = []; hz.nextObs = 430; hz.nextStar = 260;
+      // Mode 01 reset (Google Chrome Dino brisk pace & generous jump arc!)
+      hz.x = stageW * 0.38; hz.y = 0; hz.vy = 0; hz.speed = 285; hz.dist = 0; hz.rim = false;
+      hz.obs = []; hz.items = []; hz.sucked = []; hz.gates = []; hz.nextObs = 460; hz.nextStar = 280;
 
       // Mode 02 reset (progressive waves!)
       sh.x = stageW * 0.5; sh.vx = 0; sh.hp = 3; sh.fireCd = 0; sh.axoCd = 0;
       sh.bullets = []; sh.eBullets = []; sh.enemies = []; sh.pickups = [];
       sh.boss = null; sh.wave = 1; sh.spawnCd = 0.9; sh.nextBossScore = 300;
 
-      // Mode 03 reset (Pro 3-Lap Mario Kart!)
-      kt.s = 0; kt.x = 0; kt.speed = 0; kt.steer = 0; kt.driftDir = 0; kt.driftCharge = 0;
+      // Mode 03 reset (Straight 3-Lane Obstacle Race, 3 Laps!)
+      kt.s = 0; kt.lane = 1; kt.x = 0; kt.speed = 0; kt.steer = 0;
       kt.spin = 0; kt.slowTimer = 0; kt.lap = 1; kt.timeSec = 0; kt.rank = 6; kt.finishedRank = 0;
-      kt.up = false; kt.down = false; kt.left = false; kt.right = false; kt.drift = false;
+      kt.up = false; kt.down = false;
       buildKartTrackEntities();
 
       hudScore.textContent = '0000';
@@ -896,8 +902,7 @@
       phase = 'playing';
       runStart = performance.now();
       submitted = false;
-      kt.touchAutoGas = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      if (mode === 'kart') kt.speed = 110; // rolling launch off the line!
+      if (mode === 'kart') kt.speed = 155; // snappy rolling launch off the line!
       document.body.classList.add('is-playing-arcade');
       arenaFrame.classList.add('is-playing');
       dinoStrip.classList.add('is-locked');
@@ -913,7 +918,7 @@
 
     function syncTouchButtons() {
       const isEs = lang === 'es';
-      touchDrift.classList.toggle('is-hidden', mode !== 'kart' || phase !== 'playing');
+      touchDrift.classList.add('is-hidden');
       touchBrake.classList.toggle('is-hidden', mode !== 'kart' || phase !== 'playing');
       touchDrift.textContent = isEs ? 'DERRAPE' : 'DRIFT';
       touchBrake.textContent = isEs ? 'FRENO' : 'BRAKE';
@@ -1010,12 +1015,24 @@
     function startHorizonJump() {
       if (phase !== 'playing') return;
       if (hz.y <= 3 || coyote > 0) {
-        hz.vy = selectedDino === 'narraptor' ? 670 : 645;
+        // True Google Chrome Dino jump: EVERY Space/↑ tap delivers a full, crisp 140px forward-arcing leap!
+        hz.vy = selectedDino === 'narraptor' ? 780 : 755;
         hz.y = Math.max(hz.y, 3); coyote = 0;
         ArcadeSound.sfx('jump'); addBurst(hz.x, stageH * 0.78, '#ffd87a', 6);
-      } else jumpBuf = 0.13;
+      } else jumpBuf = 0.16;
     }
-    function releaseHorizonJump() { if (mode === 'horizon' && hz.vy > 230) hz.vy = 230; }
+    // Just like Google Chrome Dino: releasing Space never cuts your jump short (press ↓ to fast-drop!)
+    function releaseHorizonJump() {}
+
+    function shiftKartLane(delta) {
+      if (phase !== 'playing' || mode !== 'kart') return;
+      const next = Math.max(0, Math.min(2, kt.lane + delta));
+      if (next !== kt.lane) {
+        kt.lane = next;
+        kt.steer = delta * 1.1;
+        ArcadeSound.sfx('select');
+      }
+    }
 
     window.addEventListener('keydown', e => {
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
@@ -1033,18 +1050,16 @@
         else if (mode === 'kart') kt.up = true;
       } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
         e.preventDefault(); duckHeld = true;
-        if (mode === 'horizon' && hz.y > 4) { hz.vy = Math.min(hz.vy, -880); ArcadeSound.sfx('slam'); }
+        if (mode === 'horizon' && hz.y > 4) { hz.vy = Math.min(hz.vy, -940); ArcadeSound.sfx('slam'); }
         else if (mode === 'kart') kt.down = true;
       } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
         e.preventDefault();
         if (mode === 'shooter') sh.left = true;
-        else if (mode === 'kart') kt.left = true;
+        else if (mode === 'kart' && !e.repeat) shiftKartLane(-1);
       } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
         e.preventDefault();
         if (mode === 'shooter') sh.right = true;
-        else if (mode === 'kart') kt.right = true;
-      } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyZ') {
-        if (mode === 'kart') kt.drift = true;
+        else if (mode === 'kart' && !e.repeat) shiftKartLane(1);
       } else if (e.code === 'KeyE') {
         if (phase === 'playing') activateMexItem();
       }
@@ -1056,51 +1071,49 @@
         if (e.code !== 'Space') kt.up = false;
       }
       if (e.code === 'ArrowDown' || e.code === 'KeyS') { duckHeld = false; kt.down = false; }
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { sh.left = false; kt.left = false; }
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') { sh.right = false; kt.right = false; }
-      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyZ') {
-        if (mode === 'kart' && kt.drift && kt.driftCharge >= 0.85) {
-          turboTimer = Math.max(turboTimer, 1.35);
-          ArcadeSound.sfx('turbo');
-          addToast('🔥 MINI-TURBO!', stageW * 0.5, stageH * 0.72, '#fb923c');
-        }
-        kt.drift = false; kt.driftDir = 0; kt.driftCharge = 0;
-      }
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { sh.left = false; }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') { sh.right = false; }
     });
 
     // Touch controls
     touchLeft.addEventListener('pointerdown', e => {
       e.preventDefault();
-      if (mode === 'horizon') { duckHeld = true; if (hz.y > 4) { hz.vy = Math.min(hz.vy, -880); ArcadeSound.sfx('slam'); } }
+      if (mode === 'horizon') { duckHeld = true; if (hz.y > 4) { hz.vy = Math.min(hz.vy, -940); ArcadeSound.sfx('slam'); } }
       else if (mode === 'shooter') sh.left = true;
-      else kt.left = true;
+      else shiftKartLane(-1);
     });
-    touchLeft.addEventListener('pointerup', () => { duckHeld = false; sh.left = false; kt.left = false; });
-    touchLeft.addEventListener('pointercancel', () => { duckHeld = false; sh.left = false; kt.left = false; });
+    touchLeft.addEventListener('pointerup', () => { duckHeld = false; sh.left = false; });
+    touchLeft.addEventListener('pointercancel', () => { duckHeld = false; sh.left = false; });
 
     touchRight.addEventListener('pointerdown', e => {
       e.preventDefault();
       if (phase === 'idle' || phase === 'gameover') { startRun(); return; }
       if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
       else if (mode === 'shooter') sh.right = true;
-      else kt.right = true;
+      else shiftKartLane(1);
     });
-    touchRight.addEventListener('pointerup', () => { jumpHeld = false; releaseHorizonJump(); sh.right = false; kt.right = false; });
-    touchRight.addEventListener('pointercancel', () => { jumpHeld = false; releaseHorizonJump(); sh.right = false; kt.right = false; });
+    touchRight.addEventListener('pointerup', () => { jumpHeld = false; releaseHorizonJump(); sh.right = false; });
+    touchRight.addEventListener('pointercancel', () => { jumpHeld = false; releaseHorizonJump(); sh.right = false; });
 
-    touchDrift.addEventListener('pointerdown', e => { e.preventDefault(); kt.drift = true; });
-    touchDrift.addEventListener('pointerup', () => {
-      if (kt.drift && kt.driftCharge >= 0.85) { turboTimer = Math.max(turboTimer, 1.35); ArcadeSound.sfx('turbo'); addToast('🔥 MINI-TURBO!', stageW * 0.5, stageH * 0.72, '#fb923c'); }
-      kt.drift = false; kt.driftDir = 0; kt.driftCharge = 0;
-    });
     touchBrake.addEventListener('pointerdown', e => { e.preventDefault(); kt.down = true; });
     touchBrake.addEventListener('pointerup', () => { kt.down = false; });
+    touchBrake.addEventListener('pointercancel', () => { kt.down = false; });
     touchItem.addEventListener('pointerdown', e => { e.preventDefault(); activateMexItem(); });
 
     canvas.addEventListener('pointerdown', e => {
       if (phase !== 'playing') return;
       if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
       else if (mode === 'shooter') sh.dragX = e.clientX;
+      else if (mode === 'kart') {
+        const rect = canvas.getBoundingClientRect();
+        const frac = (e.clientX - rect.left) / Math.max(1, rect.width);
+        const targetLane = frac < 0.36 ? 0 : (frac > 0.64 ? 2 : 1);
+        if (targetLane !== kt.lane) {
+          kt.steer = (targetLane - kt.lane) * 0.9;
+          kt.lane = targetLane;
+          ArcadeSound.sfx('select');
+        }
+      }
     });
     canvas.addEventListener('pointermove', e => {
       if (phase === 'playing' && mode === 'shooter' && sh.dragX !== null) {
@@ -1119,14 +1132,14 @@
       const deathX = stageW * 0.145, rimX = stageW * 0.255;
       const diffSpd = diff === 'easy' ? 0.88 : (diff === 'hard' ? 1.18 : 1.0);
 
-      // Smooth progressive start (215 px/s instead of 300!)
-      hz.speed = Math.min(480, (215 + score * 0.065) * diffSpd) * (tigerTimer > 0 ? 1.14 : 1);
+      // Brisk, classic Google Chrome Dino pace (~285 px/s -> ~205 px horizontal arc per jump!)
+      hz.speed = Math.min(540, (285 + score * 0.075) * diffSpd) * (tigerTimer > 0 ? 1.14 : 1);
       const dx = hz.speed * dt;
       hz.dist += dx;
 
       const scaleX = Math.max(0.55, stageW / 840);
-      const pull = (8.5 + score * 0.0028) * scaleX * diffSpd * (selectedDino === 'narraptor' ? 0.82 : 1);
-      if (tigerTimer <= 0) hz.x = Math.max(deathX - 4, hz.x - pull * dt);
+      const pull = (7.2 + score * 0.0024) * scaleX * diffSpd * (selectedDino === 'narraptor' ? 0.82 : 1);
+      if (tigerTimer <= 0 && hz.y <= 2) hz.x = Math.max(deathX - 4, hz.x - pull * dt);
       hz.rim = hz.x < rimX;
       hudGravity.classList.toggle('is-hidden', !hz.rim);
 
@@ -1139,22 +1152,22 @@
         }
       });
 
-      if (hz.y <= 1) coyote = 0.11; else coyote = Math.max(0, coyote - dt);
+      if (hz.y <= 1) coyote = 0.12; else coyote = Math.max(0, coyote - dt);
       if (jumpBuf > 0) { jumpBuf -= dt; if (hz.y <= 1) { jumpBuf = 0; startHorizonJump(); } }
       const gliding = selectedDino === 'ptero' && jumpHeld && hz.vy < 0 && hz.y > 14;
-      const grav = gliding ? 520 : (duckHeld && hz.y > 2 ? 2900 : (hz.vy < 0 ? 1980 : 1680));
+      const grav = gliding ? 620 : (duckHeld && hz.y > 2 ? 4200 : (hz.vy < 0 ? 2280 : 2020));
       hz.vy -= grav * dt; hz.y += hz.vy * dt;
       if (hz.y <= 0) { hz.y = 0; hz.vy = 0; }
 
-      // Well-spaced clear obstacles
+      // Well-spaced clear obstacles matched to the full Google-Dino jump arc
       hz.nextObs -= dx;
       if (hz.nextObs <= 0) {
         const pool = ['books', 'quetzal', 'pyramid', 'volcano', 'duedate', 'exam5'];
         const kind = pool[Math.floor(Math.random() * pool.length)];
-        const flying = kind === 'quetzal' && score > 180 && Math.random() < 0.42;
+        const flying = kind === 'quetzal' && score > 180 && Math.random() < 0.38;
         hz.obs.push({ x: stageW + 60, kind, flying, hit: false });
-        const minGap = diff === 'hard' ? 295 : (diff === 'easy' ? 390 : 340);
-        hz.nextObs = Math.max(minGap, 440 - score * 0.02) + Math.random() * 170;
+        const minGap = diff === 'hard' ? 335 : (diff === 'easy' ? 445 : 385);
+        hz.nextObs = Math.max(minGap, 485 - score * 0.02) + Math.random() * 170;
       }
 
       // Stars & Piñatas placed HIGH in jump arcs (so you MUST jump to grab them — zero free saves standing still!)
@@ -1463,9 +1476,10 @@
     }
 
     /* ---------------------------------------------------------------------
-       MODE 03: COPA TUMAESTRA (PRO MARIO KART 64 3-LAP RACE!)
-       - Accelerate, Brake, Steer, Drift + Mini-Turbo!
-       - Baches & Topes slow/spin you (NEVER instant Game Over!)
+       MODE 03: COPA TUMAESTRA (ROCK-SOLID STRAIGHT 3-LANE OBSTACLE RACE!)
+       - Clean 3-lane Mexican barrio street (zero broken curves!)
+       - Crisp big icons: Baches, Topes, 5.0, Fecha Límite, Reporte, Stars & Piñatas
+       - Auto-accelerates; switch lanes cleanly with ← → / A D / Click lane!
        - Finish 3 Laps against Hana, Matilda & 3 Top 10 Ghosts!
        --------------------------------------------------------------------- */
     function updateKart(dt) {
@@ -1473,40 +1487,24 @@
       if (kt.spin > 0) kt.spin = Math.max(0, kt.spin - dt);
       if (kt.slowTimer > 0) kt.slowTimer = Math.max(0, kt.slowTimer - dt);
 
-      // Speed physics: Accelerate (↑/W or touch auto-gas), Brake (↓/S), Off-road penalty, Turbo!
-      const boostSpd = (turboTimer > 0 || tigerTimer > 0) ? 1.32 : (kt.slowTimer > 0 ? 0.56 : 1.0);
-      const offRoad = Math.abs(kt.x) > 1.04 && tigerTimer <= 0 && turboTimer <= 0;
-      const topSpd = (kt.maxSpd + (selectedDino === 'narraptor' ? 14 : 0)) * boostSpd * (offRoad ? 0.66 : 1.0);
+      const baseCruise = diff === 'easy' ? 222 : (diff === 'hard' ? 286 : 254);
+      const boostSpd = (turboTimer > 0 || tigerTimer > 0) ? 1.30 : (kt.slowTimer > 0 ? 0.76 : 1.0);
+      const topSpd = (baseCruise + (selectedDino === 'narraptor' ? 12 : 0) + (kt.up ? 18 : 0)) * boostSpd;
 
-      const gasOn = kt.up || kt.touchAutoGas;
       if (kt.spin > 0) {
-        kt.speed = Math.max(60, kt.speed - 220 * dt);
+        kt.speed = Math.max(baseCruise * 0.58, kt.speed - 140 * dt);
       } else if (kt.down) {
-        kt.speed = Math.max(0, kt.speed - 360 * dt);
-      } else if (gasOn) {
-        kt.speed = Math.min(topSpd, kt.speed + 230 * dt);
+        kt.speed = Math.max(95, kt.speed - 300 * dt);
       } else {
-        // Gentle coasting deceleration so manual ↑ acceleration feels super responsive
-        kt.speed = Math.max(85, kt.speed - 110 * dt);
+        kt.speed = Math.min(topSpd, kt.speed + 260 * dt);
       }
 
-      // Steering + Drift + Centrifugal force on real curves!
-      const steerInput = (kt.right ? 1 : 0) - (kt.left ? 1 : 0);
-      kt.steer += (steerInput - kt.steer) * Math.min(1, dt * 11);
-
-      if (kt.drift && kt.speed > 130 && Math.abs(steerInput) > 0) {
-        if (kt.driftDir === 0) kt.driftDir = steerInput;
-        kt.driftCharge = Math.min(1.5, kt.driftCharge + dt);
-      } else if (!kt.drift) {
-        kt.driftDir = 0; kt.driftCharge = 0;
-      }
-
-      const curve = trackCurveAt(kt.s);
-      const speedFrac = Math.min(1.2, kt.speed / kt.maxSpd);
-      // Curve pushes you gently outward; drifting lets you carve tightly inside and build Mini-Turbo!
-      const turnPower = (selectedDino === 'narraptor' ? 1.95 : 1.72) * (kt.drift ? 1.28 : 1.0);
-      kt.x += (kt.steer * turnPower - curve * 0.52 * speedFrac) * dt;
-      kt.x = Math.max(-1.38, Math.min(1.38, kt.x));
+      const targetX = KART_LANES[kt.lane];
+      const snap = selectedDino === 'narraptor' ? 22 : 18;
+      const prevX = kt.x;
+      kt.x += (targetX - kt.x) * Math.min(1, dt * snap);
+      const dxLane = (kt.x - prevX) / Math.max(0.008, dt);
+      kt.steer += (Math.max(-1, Math.min(1, dxLane * 0.25)) - kt.steer) * Math.min(1, dt * 14);
 
       const prevLap = kt.lap;
       kt.s += kt.speed * dt;
@@ -1516,7 +1514,6 @@
         addToast(lang === 'es' ? `🏁 ¡VUELTA ${kt.lap}/${TOTAL_LAPS}!` : `🏁 LAP ${kt.lap}/${TOTAL_LAPS}!`, stageW * 0.5, stageH * 0.34, '#ffd87a');
       }
 
-      // Checkered Finish Line!
       if (kt.s >= RACE_LEN) {
         const placeBonus = [1200, 900, 680, 480, 320, 200][Math.max(0, Math.min(5, kt.rank - 1))];
         const timeBonus = Math.max(0, Math.round((75 - kt.timeSec) * 14));
@@ -1529,30 +1526,34 @@
         return;
       }
 
-      // Update 5 Real Rivals (Hana, Matilda & 3 Top 10 Ghosts) with natural rubber-band racing!
       kt.rivals.forEach(rv => {
         if (rv.spin > 0) {
           rv.spin = Math.max(0, rv.spin - dt);
           rv.spd = Math.max(70, rv.spd - 220 * dt);
         } else {
-          // Competitive rubber-banding so you can ALWAYS catch & overtake them with good driving/drifting!
           const gap = rv.s - kt.s;
           let targetSpd = rv.baseSpd;
-          if (gap > 260) targetSpd *= 0.84;
-          else if (gap < -220) targetSpd *= 1.12;
+          if (gap > 250) targetSpd *= 0.84;
+          else if (gap < -210) targetSpd *= 1.12;
           rv.spd += (targetSpd - rv.spd) * Math.min(1, dt * 2.5);
         }
         rv.s += rv.spd * dt;
         rv.aiCd -= dt;
         if (rv.aiCd <= 0) {
           rv.aiCd = 1.6 + Math.random() * 2.0;
-          rv.targetX = (Math.floor(Math.random() * 3) - 1) * 0.58;
+          rv.targetX = KART_LANES[Math.floor(Math.random() * 3)];
         }
-        rv.x += (rv.targetX - rv.x) * Math.min(1, dt * 3.0);
+        rv.x += (rv.targetX - rv.x) * Math.min(1, dt * 4.2);
 
-        // Molcajete salsa puddles spin out rivals behind you!
+        // Rivals also get bumped by baches/topes occasionally so the race feels real & fair!
+        kt.obs.forEach(o => {
+          if (rv.spin <= 0 && Math.abs(rv.s - o.s) < 14 && Math.abs(rv.x - o.x) < 0.22) {
+            rv.spin = 0.55;
+          }
+        });
+
         kt.puddles.forEach(pd => {
-          if (rv.spin <= 0 && Math.abs(rv.s - pd.s) < 22 && Math.abs(rv.x - pd.x) < 0.34) {
+          if (rv.spin <= 0 && Math.abs(rv.s - pd.s) < 24 && Math.abs(rv.x - pd.x) < 0.34) {
             rv.spin = 1.7; score += 65;
             addToast(`🌶️ ${rv.label} +65!`, stageW * 0.5, stageH * 0.42, '#4ade80');
             ArcadeSound.sfx('salsa');
@@ -1560,18 +1561,18 @@
         });
       });
 
-      // Compute LIVE Race Position (1st to 6th!)
       let ahead = 0;
       kt.rivals.forEach(rv => { if (rv.s > kt.s) ahead++; });
       kt.rank = ahead + 1;
 
-      // Flying Huaraches launched ahead!
+      const playerScreen = projectKart(24, kt.x);
+
       for (let i = kt.huaraches.length - 1; i >= 0; i--) {
         const hu = kt.huaraches[i];
         hu.s += (kt.speed + 380) * dt; hu.rot += dt * 18;
         let hit = false;
         kt.rivals.forEach(rv => {
-          if (!hit && Math.abs(rv.s - hu.s) < 34 && Math.abs(rv.x - hu.x) < 0.46) {
+          if (!hit && Math.abs(rv.s - hu.s) < 34 && Math.abs(rv.x - hu.x) < 0.38) {
             rv.spin = 2.0; hit = true; score += 85;
             addToast(`🩴 BONK ${rv.label} +85!`, stageW * 0.5, stageH * 0.38, '#f59e0b');
             ArcadeSound.sfx('bonk');
@@ -1585,39 +1586,37 @@
         if (kt.puddles[i].life <= 0) kt.puddles.splice(i, 1);
       }
 
-      // Road Hazards (Baches, Topes, 5.0, Fecha Límite) — SLOW / SPIN YOU, NEVER END THE RACE!
       kt.obs.forEach(o => {
         if (o.hitCd > 0) { o.hitCd -= dt; return; }
-        if (Math.abs(o.s - kt.s) < 22 && Math.abs(o.x - kt.x) < 0.32) {
-          o.hitCd = 1.5;
+        if (Math.abs(o.s - (kt.s + 24)) < 18 && Math.abs(o.x - kt.x) < 0.25) {
+          o.hitCd = 1.6;
           if (tigerTimer > 0 || baleroTimer > 0 || axolotlTimer > 0) {
             score += 45; ArcadeSound.sfx('bonk');
-            addToast('+45 ★', stageW * 0.5, stageH * 0.68, '#fb923c');
+            addToast('+45 ★', playerScreen.x, stageH * 0.68, '#fb923c');
           } else if (shield) {
             shield = false; hudShield.classList.add('is-hidden');
             ArcadeSound.sfx('shield');
-            addToast(lang === 'es' ? '🥚 ¡Escudo salvó el bache!' : '🥚 Shield saved it!', stageW * 0.5, stageH * 0.68, '#5eead4');
+            addToast(lang === 'es' ? '🥚 ¡Escudo salvó el golpe!' : '🥚 Shield saved it!', playerScreen.x, stageH * 0.68, '#5eead4');
           } else {
-            kt.slowTimer = 1.15;
-            if (o.kind !== 'bache' && o.kind !== 'tope') kt.spin = 0.7;
-            kt.speed *= 0.48;
+            kt.slowTimer = 0.60;
+            if (o.kind !== 'bache' && o.kind !== 'tope') kt.spin = 0.35;
+            kt.speed *= 0.72;
             ArcadeSound.sfx('hit');
-            addToast(o.kind === 'bache' ? (lang === 'es' ? '💥 ¡BACHE!' : '💥 POTHOLE!') : (lang === 'es' ? '💥 ¡FRENÓN!' : '💥 SLOWED!'), stageW * 0.5, stageH * 0.68, '#fb7185');
+            addToast(o.kind === 'bache' ? (lang === 'es' ? '💥 ¡BACHE!' : '💥 POTHOLE!') : (o.kind === 'tope' ? '💥 ¡TOPE!' : (lang === 'es' ? '💥 ¡FRENÓN!' : '💥 SLOWED!')), playerScreen.x, stageH * 0.68, '#fb7185');
           }
         }
       });
 
-      // Collect Stars & Piñatas on track!
       kt.pickups.forEach(pk => {
         if (pk.taken) return;
-        const reach = (selectedDino === 'biblio' || axolotlTimer > 0) ? 0.52 : 0.32;
-        if (Math.abs(pk.s - kt.s) < 24 && Math.abs(pk.x - kt.x) < reach) {
+        const reach = (selectedDino === 'biblio' || axolotlTimer > 0) ? 0.56 : 0.38;
+        if (Math.abs(pk.s - (kt.s + 24)) < 28 && Math.abs(pk.x - kt.x) < reach) {
           pk.taken = true;
           if (pk.pinata) {
-            grantRandomMexItem(stageW * 0.5, stageH * 0.72);
+            grantRandomMexItem(playerScreen.x, stageH * 0.72);
           } else {
             starsCount++; score += 30;
-            addToast('+30 ★', stageW * 0.5, stageH * 0.68, '#ffd87a');
+            addToast('+30 ★', playerScreen.x, stageH * 0.68, '#ffd87a');
             ArcadeSound.sfx('star');
           }
         }
@@ -1632,33 +1631,28 @@
     }
 
     /* ---------------------------------------------------------------------
-       DRAWING: PRO CURVED MEXICAN DIRT/BARRIO ROAD + MARIO KART 64 HUD!
+       DRAWING: STRAIGHT 3-LANE MEXICAN BARRIO AVENUE + MARIO KART 64 HUD!
        --------------------------------------------------------------------- */
     function projectKart(relS, roadX) {
-      // relS in [5 .. 380] ahead of camera
-      const horizonY = stageH * 0.38;
-      const drawDist = 380;
-      const t = Math.max(0.01, Math.min(1, relS / drawDist));
-      const inv = 1 - t; // 0 at horizon, 1 at bottom
-      const zCurve = Math.pow(inv, 1.55);
+      const horizonY = stageH * 0.36;
+      const drawDist = 560;
+      const t = Math.max(0.0, Math.min(1, relS / drawDist));
+      const inv = 1 - t;
+      const zCurve = Math.pow(inv, 1.30);
       const y = horizonY + zCurve * (stageH - horizonY);
-      const curveVal = trackCurveAt(kt.s + relS * 0.5);
-      const curveShift = curveVal * Math.pow(t, 1.8) * (stageW * 0.42);
-      const halfW = (stageW * 0.045) + zCurve * (stageW * 0.44);
-      const centerX = stageW * 0.5 - (kt.x * halfW * 0.58) + curveShift;
-      const x = centerX + roadX * halfW * 0.86;
-      const sc = 0.16 + zCurve * 0.92;
+      const halfW = (stageW * 0.085) + zCurve * (stageW * 0.37);
+      const centerX = stageW * 0.5;
+      const x = centerX + roadX * halfW;
+      const sc = 0.26 + zCurve * 0.86;
       return { x, y, sc, halfW, centerX };
     }
 
-    function drawCurvedMexicoRoad(time) {
-      const horizonY = stageH * 0.38;
-      const curCurve = trackCurveAt(kt.s);
-      ART.drawMexicoSkyAndHills(ctx, stageW, stageH, horizonY, curCurve, time, kt.s);
+    function drawStraightMexicoRoad(time) {
+      const horizonY = stageH * 0.36;
+      ART.drawMexicoSkyAndHills(ctx, stageW, stageH, horizonY, 0, time, kt.s);
 
-      // Draw segmented pseudo-3D curved Mexican unpaved/worn barrio street (far to near!)
       const slices = 44;
-      const drawDist = 380;
+      const drawDist = 560;
       for (let i = slices - 1; i >= 0; i--) {
         const sFar  = ((i + 1) / slices) * drawDist;
         const sNear = (i / slices) * drawDist;
@@ -1667,21 +1661,20 @@
         const worldSeg = Math.floor((kt.s + sNear) / 26);
         const alt = worldSeg % 2 === 0;
 
-        // Checkered Finish Line strip right at LAP boundaries!
         const modLap = ((kt.s + sNear) % LAP_LEN + LAP_LEN) % LAP_LEN;
         const isFinishStrip = modLap < 24;
 
-        // Dusty Mexican roadside shoulder (warm adobe red/ochre alternating)
-        ctx.fillStyle = alt ? '#a16207' : '#854d0e';
+        // Mexican adobe/ochre curb & dusty shoulder
+        ctx.fillStyle = alt ? '#b45309' : '#92400e';
         ctx.beginPath();
-        ctx.moveTo(pF.centerX - pF.halfW * 1.16, pF.y);
-        ctx.lineTo(pF.centerX + pF.halfW * 1.16, pF.y);
-        ctx.lineTo(pN.centerX + pN.halfW * 1.16, pN.y);
-        ctx.lineTo(pN.centerX - pN.halfW * 1.16, pN.y);
+        ctx.moveTo(pF.centerX - pF.halfW * 1.12, pF.y);
+        ctx.lineTo(pF.centerX + pF.halfW * 1.12, pF.y);
+        ctx.lineTo(pN.centerX + pN.halfW * 1.12, pN.y);
+        ctx.lineTo(pN.centerX - pN.halfW * 1.12, pN.y);
         ctx.closePath(); ctx.fill();
 
-        // Unpaved / worn Mexican street surface (warm dusty clay-asphalt alternating)
-        ctx.fillStyle = alt ? '#57463b' : '#4a3b32';
+        // Clean warm barrio street surface
+        ctx.fillStyle = alt ? '#473c38' : '#3d3330';
         ctx.beginPath();
         ctx.moveTo(pF.centerX - pF.halfW, pF.y);
         ctx.lineTo(pF.centerX + pF.halfW, pF.y);
@@ -1689,9 +1682,8 @@
         ctx.lineTo(pN.centerX - pN.halfW, pN.y);
         ctx.closePath(); ctx.fill();
 
-        // Checkered Start/Finish Line!
         if (isFinishStrip) {
-          const cols = 8;
+          const cols = 9;
           for (let k = 0; k < cols; k++) {
             const f0 = -1 + (2 * k) / cols, f1 = -1 + (2 * (k + 1)) / cols;
             ctx.fillStyle = (k + worldSeg) % 2 === 0 ? '#ffffff' : '#0f172a';
@@ -1703,21 +1695,23 @@
             ctx.closePath(); ctx.fill();
           }
         } else if (alt) {
-          // Subtle faded lane track marks on dirt street
-          ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
-          ctx.beginPath();
-          ctx.moveTo(pF.centerX - pF.halfW * 0.03, pF.y);
-          ctx.lineTo(pF.centerX + pF.halfW * 0.03, pF.y);
-          ctx.lineTo(pN.centerX + pN.halfW * 0.03, pN.y);
-          ctx.lineTo(pN.centerX - pN.halfW * 0.03, pN.y);
-          ctx.closePath(); ctx.fill();
+          // Two crystal-clear dashed golden lane dividers separating Left / Center / Right lanes!
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.72)';
+          [-0.333, 0.333].forEach(div => {
+            ctx.beginPath();
+            ctx.moveTo(pF.centerX + (div - 0.016) * pF.halfW, pF.y);
+            ctx.lineTo(pF.centerX + (div + 0.016) * pF.halfW, pF.y);
+            ctx.lineTo(pN.centerX + (div + 0.016) * pN.halfW, pN.y);
+            ctx.lineTo(pN.centerX + (div - 0.016) * pN.halfW, pN.y);
+            ctx.closePath(); ctx.fill();
+          });
         }
 
-        // Roadside Mexican barrio houses & nopales scrolling past!
+        // Roadside Mexican barrio houses & nopales scrolling smoothly on both sides!
         if (worldSeg % 4 === 0 && i % 3 === 0) {
           const propKind = worldSeg % 8 === 0 ? `house${worldSeg % 4}` : 'nopal';
-          ART.drawRoadsideProp(ctx, propKind, pN.centerX - pN.halfW * 1.48, pN.y, pN.sc * 0.95);
-          ART.drawRoadsideProp(ctx, propKind === 'nopal' ? `house${(worldSeg + 1) % 4}` : 'nopal', pN.centerX + pN.halfW * 1.48, pN.y, pN.sc * 0.95);
+          ART.drawRoadsideProp(ctx, propKind, pN.centerX - pN.halfW * 1.42, pN.y, pN.sc * 0.92);
+          ART.drawRoadsideProp(ctx, propKind === 'nopal' ? `house${(worldSeg + 1) % 4}` : 'nopal', pN.centerX + pN.halfW * 1.42, pN.y, pN.sc * 0.92);
         }
       }
     }
@@ -1833,18 +1827,22 @@
         }
         ART.drawDinoShip(ctx, selectedDino, dx, py, time, { hasShield: selectedDino === 'glosa' });
       } else {
-        // Live Mode 03 Mexican Curved Dirt Street Preview!
-        kt.s = (time * 165) % LAP_LEN;
-        kt.x = Math.sin(time * 0.9) * 0.35;
-        drawCurvedMexicoRoad(time);
-        const pH = projectKart(150, -0.45);
-        ART.drawKartRacer(ctx, pH.x, pH.y, pH.sc * 0.95, { kind: 'hana', img: hanaImg, imgLoaded: hanaLoaded, label: 'Hana', wheelPhase: time });
-        const pM = projectKart(125, 0.45);
-        ART.drawKartRacer(ctx, pM.x, pM.y, pM.sc * 0.95, { kind: 'matilda', img: matildaImg, imgLoaded: matildaLoaded, label: 'Matilda', wheelPhase: time });
-        const pB = projectKart(85, -0.25);
-        ART.drawObstacle(ctx, 'bache', pB.x, pB.y, time, { scale: pB.sc, lang });
-        const pP = projectKart(18, 0);
-        ART.drawKartRacer(ctx, stageW * 0.5, stageH * 0.72, 1.0, { kind: 'dino', dinoId: selectedDino, wheelPhase: time, drift: Math.sin(time * 1.4) > 0.3 ? 1 : 0, driftCharge: 1.1, turbo: true });
+        // Live Mode 03 Straight 3-Lane Mexican Barrio Obstacle Preview!
+        kt.s = (time * 185) % LAP_LEN;
+        drawStraightMexicoRoad(time);
+        const pH = projectKart(190, KART_LANES[0]);
+        ART.drawKartRacer(ctx, pH.x, pH.y, pH.sc * 0.96, { kind: 'hana', img: hanaImg, imgLoaded: hanaLoaded, label: 'Hana', wheelPhase: time });
+        const pM = projectKart(155, KART_LANES[2]);
+        ART.drawKartRacer(ctx, pM.x, pM.y, pM.sc * 0.96, { kind: 'matilda', img: matildaImg, imgLoaded: matildaLoaded, label: 'Matilda', wheelPhase: time });
+        const pB = projectKart(115, KART_LANES[0]);
+        ART.drawObstacle(ctx, 'bache', pB.x, pB.y, time, { scale: pB.sc * 1.08, lang });
+        const pT = projectKart(82, KART_LANES[2]);
+        ART.drawObstacle(ctx, 'tope', pT.x, pT.y, time, { scale: pT.sc * 1.04, lang });
+        const pPi = projectKart(135, KART_LANES[1]);
+        ART.drawPinata(ctx, pPi.x, pPi.y - 22 * pPi.sc, time, pPi.sc * 1.05);
+        const demoLaneX = KART_LANES[Math.floor(time * 0.7) % 3];
+        const pPlayer = projectKart(34, demoLaneX);
+        ART.drawKartRacer(ctx, pPlayer.x, stageH * 0.72, 1.02, { kind: 'dino', dinoId: selectedDino, wheelPhase: time, turbo: true });
       }
     }
 
@@ -2033,43 +2031,44 @@
           });
         }
       } else {
-        // MODE 03: COPA TUMAESTRA (CURVED MEXICAN DIRT/BARRIO CIRCUIT!)
+        // MODE 03: COPA TUMAESTRA (STRAIGHT 3-LANE MEXICAN BARRIO OBSTACLE RACE!)
         if (phase === 'idle') {
           drawLivePreview(time);
         } else {
-          drawCurvedMexicoRoad(time);
+          drawStraightMexicoRoad(time);
 
-          // Depth-sort all track entities ahead of player (far -> near)
+          // Depth-sort all track entities ahead of player (far -> near) with crisp visible icons!
           const drawables = [];
           kt.puddles.forEach(pd => {
             const rel = pd.s - kt.s;
-            if (rel > 6 && rel < 360) drawables.push({ rel, fn: () => {
+            if (rel > 4 && rel < 545) drawables.push({ rel, fn: () => {
               const p = projectKart(rel, pd.x);
-              ctx.fillStyle = 'rgba(34, 197, 94, 0.82)';
-              ctx.beginPath(); ctx.ellipse(p.x, p.y, 28 * p.sc, 9 * p.sc, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = 'rgba(34, 197, 94, 0.85)';
+              ctx.strokeStyle = '#86efac'; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.ellipse(p.x, p.y, 30 * p.sc, 10 * p.sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             }});
           });
           kt.obs.forEach(o => {
             const rel = o.s - kt.s;
-            if (rel > 8 && rel < 365) drawables.push({ rel, fn: () => {
+            if (rel > 8 && rel < 545) drawables.push({ rel, fn: () => {
               const p = projectKart(rel, o.x);
-              ART.drawObstacle(ctx, o.kind, p.x, p.y, time, { scale: p.sc * 0.95, lang });
+              ART.drawObstacle(ctx, o.kind, p.x, p.y, time, { scale: Math.max(0.32, p.sc * 1.12), lang, dangerBase: o.kind !== 'bache' && o.kind !== 'tope' });
             }});
           });
           kt.pickups.forEach(pk => {
             if (pk.taken) return;
             const rel = pk.s - kt.s;
-            if (rel > 8 && rel < 365) drawables.push({ rel, fn: () => {
+            if (rel > 8 && rel < 545) drawables.push({ rel, fn: () => {
               const p = projectKart(rel, pk.x);
-              if (pk.pinata) ART.drawPinata(ctx, p.x, p.y - 20 * p.sc, time, p.sc * 0.95);
-              else ART.drawStar(ctx, p.x, p.y - 16 * p.sc, time, p.sc * 0.9);
+              if (pk.pinata) ART.drawPinata(ctx, p.x, p.y - 22 * p.sc, time, Math.max(0.36, p.sc * 1.12));
+              else ART.drawStar(ctx, p.x, p.y - 18 * p.sc, time, Math.max(0.34, p.sc * 1.08));
             }});
           });
           kt.rivals.forEach(rv => {
             const rel = rv.s - kt.s;
-            if (rel > 10 && rel < 370) drawables.push({ rel, fn: () => {
+            if (rel > 10 && rel < 548) drawables.push({ rel, fn: () => {
               const p = projectKart(rel, rv.x);
-              ART.drawKartRacer(ctx, p.x, p.y, p.sc * 0.96, {
+              ART.drawKartRacer(ctx, p.x, p.y, p.sc * 0.98, {
                 kind: rv.kind, dinoId: rv.dino, ghost: rv.ghost,
                 img: rv.kind === 'hana' ? hanaImg : matildaImg,
                 imgLoaded: rv.kind === 'hana' ? hanaLoaded : matildaLoaded,
@@ -2079,21 +2078,22 @@
           });
           kt.huaraches.forEach(hu => {
             const rel = hu.s - kt.s;
-            if (rel > 8 && rel < 365) drawables.push({ rel, fn: () => {
+            if (rel > 8 && rel < 545) drawables.push({ rel, fn: () => {
               const p = projectKart(rel, hu.x);
-              ART.drawMexItem(ctx, 'huarache', p.x, p.y - 14 * p.sc, p.sc * 1.1, hu.rot);
+              ART.drawMexItem(ctx, 'huarache', p.x, p.y - 16 * p.sc, p.sc * 1.25, hu.rot);
             }});
           });
           drawables.sort((a, b) => b.rel - a.rel);
           drawables.forEach(d => d.fn());
 
-          // Player Dino Kart at bottom center!
-          if (axolotlTimer > 0) ART.drawAxolotl(ctx, stageW * 0.5 + 54, stageH * 0.78, time, 0.88);
-          ART.drawKartRacer(ctx, stageW * 0.5, stageH * 0.84, 1.06, {
+          // Player Dino Kart gliding smoothly across the 3 lanes!
+          const pMe = projectKart(24, kt.x);
+          if (axolotlTimer > 0) ART.drawAxolotl(ctx, pMe.x + 54, stageH * 0.79, time, 0.88);
+          ART.drawKartRacer(ctx, pMe.x, stageH * 0.84, 1.06, {
             kind: 'dino', dinoId: selectedDino,
             spin: kt.spin, turbo: turboTimer > 0, tigerAura: tigerTimer > 0,
             hasShield: shield, wheelPhase: kt.s * 0.04,
-            steer: kt.steer, drift: kt.driftDir, driftCharge: kt.driftCharge
+            steer: kt.steer
           });
 
           // Mario Kart 64 HUD overlay (Big Rank, TIME, Progress Bar, LAP 1/3, KM/H!)
