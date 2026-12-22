@@ -105,7 +105,7 @@
         },
         guides: {
           horizon: {
-            avoid: 'Jump red-glow books, Quetzalcóatl, volcano & DUE DATE',
+            avoid: 'Jump red-glow books, Chipi Shipi train, Quetzalcóatl & DUE DATE',
             collect: 'Grab Stars (★) & Piñatas — all Orizaba items activate AUTO!',
             trick: 'Space/↑ or Tap to jump · ↓ to fast drop'
           },
@@ -241,7 +241,7 @@
         },
         guides: {
           horizon: {
-            avoid: 'Salta obstáculos rojos: libros, Quetzalcóatl, volcán y FECHA LÍMITE',
+            avoid: 'Salta obstáculos rojos: libros, tren Chipi Shipi, Quetzalcóatl y FECHA LÍMITE',
             collect: 'Agarra Estrellas (★) y Piñatas — ¡todos los ítems son AUTOMÁTICOS!',
             trick: 'Espacio/↑ o Toca para saltar · ↓ para bajar rápido'
           },
@@ -774,7 +774,8 @@
           avoid: [
             { label: isEs ? 'Libros' : 'Books', draw: (c) => ART.drawObstacle(c, 'books', 44, 62, 0, { scale: 1.15, lang, dangerBase: true }) },
             { label: 'Quetzalcóatl', draw: (c) => ART.drawObstacle(c, 'quetzal', 44, 62, 0, { scale: 1.05, lang, dangerBase: true }) },
-            { label: isEs ? 'Fecha Límite' : 'Due Date', draw: (c) => ART.drawObstacle(c, 'duedate', 44, 60, 0, { scale: 0.95, lang, dangerBase: true }) }
+            { label: isEs ? 'Fecha Límite' : 'Due Date', draw: (c) => ART.drawObstacle(c, 'duedate', 44, 60, 0, { scale: 0.95, lang, dangerBase: true }) },
+            { label: 'Chipi Shipi', draw: (c) => ART.drawObstacle(c, 'chipi_shipi', 44, 60, 0, { scale: 0.72, lang, dangerBase: true }) }
           ]
         },
         shooter: {
@@ -871,6 +872,10 @@
       document.getElementById('guide-avoid-text').textContent = g.avoid;
       document.getElementById('guide-collect-text').textContent = g.collect;
       document.getElementById('guide-trick-text').textContent = g.trick;
+      if (arenaFrame) {
+        arenaFrame.classList.toggle('is-orbital-mode', mode === 'orbital');
+        resize();
+      }
       renderCheatSheet();
       renderLegend();
       hudScoreWrap.style.display = '';
@@ -934,7 +939,7 @@
     const ORB_POOL = ['pambazo', 'gordita', 'garnacha', 'picadita', 'chileatole', 'jinicuil', 'coctel', 'concha', 'puerquito', 'pan_muerto', 'calaverita', 'palacio_hierro', 'casa_abuelo', 'bici_tamalera', 'puesto_chileatole', 'tren_chipi'];
     const orb = { ang: 0, h: 0, vh: 0, speed: 1.05, obs: [], items: [], nextStar: 0.9, dist: 0, lowGrav: 0, nextGrav: 8.5, sucking: false, suckT: 0 };
     // Mode 04: Rompe la Piñata (Orizaba Plaza, 3 Layers, Estirón, Fastest Time!)
-    const pi = { hp: 140, maxHp: 140, elapsed: 0, swingPhase: 0, driftPhase: 0, swingAmp: 0.78, swingSpeed: 2.35, pullState: 'idle', pullTimer: 2.8, pullLift: 0, swingAnim: 0, swingCd: 0, hitFlash: 0, cheerPulse: 0, candies: [], won: false, winT: 0, playerX: 430, facing: 1, left: false, right: false, dragX: null, hitTargetX: 430, hitTargetY: 220, didConnect: false, streakHits: 0, jumpH: 0, jumpVy: 0 };
+    const pi = { hp: 140, maxHp: 140, elapsed: 0, swingPhase: 0, driftPhase: 0, swingAmp: 0.78, swingSpeed: 2.35, pullState: 'idle', pullTimer: 2.8, pullLift: 0, swingAnim: 0, swingCd: 0, hitFlash: 0, cheerPulse: 0, candies: [], won: false, winT: 0, playerX: 430, facing: 1, left: false, right: false, dragX: null, hitTargetX: 430, hitTargetY: 220, didConnect: false, streakHits: 0, jumpH: 0, jumpVy: 0, axoHitTimer: 0 };
     // Mode 05: Examen Relámpago de la Maestra (Ajolote Profe + Arrow-by-Arrow Memory!)
     const DIRS = ['up', 'right', 'down', 'left'];
     const DIR_SYM = { up: '↑', right: '→', down: '↓', left: '←' };
@@ -1099,7 +1104,7 @@
       pi.pullLift = 0; pi.swingAnim = 0; pi.swingCd = 0; pi.hitFlash = 0; pi.cheerPulse = 0;
       pi.candies = []; pi.won = false; pi.winT = 0;
       pi.playerX = stageW * 0.50; pi.facing = 1; pi.left = false; pi.right = false; pi.dragX = null;
-      pi.hitTargetX = stageW * 0.50; pi.hitTargetY = stageH * 0.45; pi.didConnect = false; pi.streakHits = 0; pi.jumpH = 0; pi.jumpVy = 0;
+      pi.hitTargetX = stageW * 0.50; pi.hitTargetY = stageH * 0.45; pi.didConnect = false; pi.streakHits = 0; pi.jumpH = 0; pi.jumpVy = 0; pi.axoHitTimer = 0;
 
       // Mode 05 reset
       ex.hp = 3; ex.round = 1; ex.seq = []; ex.state = 'watch'; ex.showIdx = 0; ex.showTimer = 0;
@@ -1515,14 +1520,14 @@
       hz.nextObs -= dx;
       if (hz.nextObs <= 0) {
         const pool = diff === 'easy'
-          ? ['books', 'pyramid', 'volcano', 'duedate']
-          : ['books', 'quetzal', 'pyramid', 'volcano', 'duedate', 'exam5', 'gaming_tv'];
+          ? ['books', 'pyramid', 'volcano', 'duedate', 'chipi_shipi']
+          : ['books', 'quetzal', 'pyramid', 'volcano', 'duedate', 'exam5', 'gaming_tv', 'chipi_shipi', 'chipi_shipi'];
         const kind = pool[Math.floor(Math.random() * pool.length)];
-        const flyingChance = diff === 'easy' ? 0 : (diff === 'hard' ? 0.45 : 0.32);
-        const flying = (diff !== 'easy') && (kind === 'quetzal' || Math.random() < flyingChance * 0.45);
-        hz.obs.push({ x: stageW + 60, kind: flying ? 'quetzal' : kind, flying, hit: false });
-        const pairChance = diff === 'hard' ? 0.28 : (diff === 'medium' ? 0.14 : 0);
-        if (!flying && Math.random() < pairChance) hz.obs.push({ x: stageW + 108, kind: 'books', flying: false, hit: false });
+        const flyingChance = diff === 'easy' ? 0 : (diff === 'hard' ? 0.42 : 0.30);
+        const flying = (diff !== 'easy') && kind !== 'chipi_shipi' && (kind === 'quetzal' || Math.random() < flyingChance * 0.42);
+        hz.obs.push({ x: stageW + 70, kind: flying ? 'quetzal' : kind, flying, hit: false });
+        const pairChance = diff === 'hard' ? 0.26 : (diff === 'medium' ? 0.14 : 0);
+        if (!flying && kind !== 'chipi_shipi' && Math.random() < pairChance) hz.obs.push({ x: stageW + 112, kind: 'books', flying: false, hit: false });
         const baseGap = diff === 'easy' ? 500 : (diff === 'hard' ? 340 : 410);
         const minGap  = diff === 'easy' ? 275 : (diff === 'hard' ? 225 : 245);
         const gapShrink = diff === 'easy' ? 0.10 : (diff === 'hard' ? 0.22 : 0.15);
@@ -1544,9 +1549,10 @@
           hz.sucked.push({ kind: o.kind, x: o.x, y: o.flying ? groundY - 26 : groundY, t: 0, dur: 0.52, isStar: false });
           bhPulse = 0.85; hz.obs.splice(i, 1); continue;
         }
-        const oTop = o.flying ? groundY - 52 : groundY - 34;
+        const oHalfW = o.kind === 'chipi_shipi' ? 28 : 18;
+        const oTop = o.flying ? groundY - 52 : (o.kind === 'chipi_shipi' ? groundY - 30 : groundY - 34);
         const oBot = o.flying ? groundY - 22 : groundY;
-        if (!o.hit && pRight > o.x - 18 && pLeft < o.x + 18 && pBot > oTop && pTop < oBot) {
+        if (!o.hit && pRight > o.x - oHalfW && pLeft < o.x + oHalfW && pBot > oTop && pTop < oBot) {
           o.hit = true;
           if (tigerTimer > 0) {
             score += Math.round(45 * DIFF_MULT[diff]);
@@ -1852,13 +1858,13 @@
       if (orb.h <= 0) { orb.h = 0; orb.vh = 0; }
 
       // Generous wide landing runway between obstacles around the bigger planet!
-      const targetCount = diff === 'easy' ? 4 : (diff === 'hard' ? 6 : 5);
+      const targetCount = diff === 'easy' ? 4 : (diff === 'hard' ? 5 : 4);
       if (orb.obs.length < targetCount) {
-        const lastA = orb.obs.length ? Math.max(...orb.obs.map(o => o.a)) : orb.ang + 1.35;
-        const baseGap = diff === 'easy' ? 1.54 : (diff === 'hard' ? 1.02 : 1.26);
-        const gap = baseGap + Math.random() * 0.34;
+        const lastA = orb.obs.length ? Math.max(...orb.obs.map(o => o.a)) : orb.ang + 1.48;
+        const baseGap = diff === 'easy' ? 1.72 : (diff === 'hard' ? 1.18 : 1.42);
+        const gap = baseGap + Math.random() * 0.36;
         const kind = ORB_POOL[Math.floor(Math.random() * ORB_POOL.length)];
-        orb.obs.push({ a: Math.max(orb.ang + 1.35, lastA + gap), kind, hit: false });
+        orb.obs.push({ a: Math.max(orb.ang + 1.48, lastA + gap), kind, hit: false });
       }
 
       orb.nextStar -= dt;
@@ -1906,9 +1912,9 @@
     function drawOrbitalScene(time) {
       ART.drawOrbitalCosmicBackdrop(ctx, stageW, stageH, time);
       const isMobile = stageW < 640;
-      const px = stageW * 0.5, py = stageH * 0.52;
-      // MUCH BIGGER Black Hole planet -> spacious jumping terrain!
-      const R  = Math.min(stageW * (isMobile ? 0.30 : 0.28), stageH * (isMobile ? 0.31 : 0.35), 174);
+      const px = stageW * 0.5, py = stageH * (isMobile ? 0.52 : 0.53);
+      // GIANT Cosmic Black Hole planet -> wide spacious 360° jumping runway!
+      const R  = Math.min(stageW * (isMobile ? 0.34 : 0.29), stageH * (isMobile ? 0.31 : 0.365), 210);
 
       // Luminous back gravitational accretion disk (golden-amber + violet cosmic glow!)
       ctx.save(); ctx.translate(px, py); ctx.rotate(-0.22);
@@ -2007,7 +2013,7 @@
       }
 
       const dAng = phase === 'idle' ? -Math.PI * 0.5 + time * 0.92 : orb.ang;
-      const dH   = phase === 'idle' ? Math.abs(Math.sin(time * 2.8)) * 38 : orb.h;
+      const dH   = phase === 'idle' ? Math.abs(Math.sin(time * 2.6)) * 34 : Math.min(76, orb.h * (isMobile ? 0.64 : 0.72));
       const uSuck = orb.sucking ? Math.min(1, orb.suckT) : 0;
       const dinoR = orb.sucking ? (R + dH) * (1 - uSuck * 0.95) : (R + dH);
       ctx.save();
@@ -2108,6 +2114,7 @@
 
       pi.hitFlash = 1.0;
       pi.cheerPulse = 1.0;
+      pi.axoHitTimer = 0.45;
       screenShake = (isCrit || airborne) ? 9.5 : 4.5;
 
       // Reactive kick on the swinging piñata
@@ -2171,6 +2178,7 @@
       if (pi.swingCd > 0) pi.swingCd = Math.max(0, pi.swingCd - dt);
       if (pi.hitFlash > 0) pi.hitFlash = Math.max(0, pi.hitFlash - dt * 5.5);
       if (pi.cheerPulse > 0) pi.cheerPulse = Math.max(0, pi.cheerPulse - dt * 2.4);
+      if (pi.axoHitTimer > 0) pi.axoHitTimer = Math.max(0, pi.axoHitTimer - dt);
 
       // Jump gravity physics!
       if (pi.jumpH > 0 || pi.jumpVy > 0) {
@@ -2222,7 +2230,10 @@
     function drawPinataScene(time) {
       const isIdle = phase === 'idle';
       const demoPull = Math.max(0, Math.sin(time * 1.3) - 0.55) * 2;
-      const pulleyInfo = ART.drawPinataPlazaBackdrop(ctx, stageW, stageH, time, selectedDino, pi.cheerPulse, lang, isIdle ? demoPull : pi.pullLift);
+      const axoMood = isIdle
+        ? (demoPull > 0.35 ? 'pull' : 'idle')
+        : (pi.won ? 'defeat' : (pi.axoHitTimer > 0 ? 'hit' : (pi.pullState === 'up' ? 'pull' : (pi.pullState === 'warn' ? 'warn' : 'idle'))));
+      const pulleyInfo = ART.drawPinataPlazaBackdrop(ctx, stageW, stageH, time, selectedDino, pi.cheerPulse, lang, isIdle ? demoPull : pi.pullLift, axoMood);
 
       const demoAnchorX = stageW * 0.48 + Math.sin(time * 0.9) * (stageW * 0.12);
       const demoAng = Math.sin(time * 2.2) * 0.65;
@@ -2598,7 +2609,7 @@
     }
 
     function drawObsidianScene(time) {
-      const groundY = ART.drawObsidianVolcanoBackdrop(ctx, stageW, stageH, time, ob.intensity, ob.flash);
+      const groundY = ART.drawObsidianVolcanoBackdrop(ctx, stageW, stageH, time, ob.intensity, ob.flash, selectedDino, lang);
       const isIdle = phase === 'idle', dinoX = stageW * 0.5;
 
       ctx.save();
@@ -2650,7 +2661,7 @@
         ctx.beginPath(); ctx.moveTo(stageW * 0.06, groundY); ctx.lineTo(stageW, groundY); ctx.stroke();
         ART.drawBlackHole(ctx, stageW * 0.09, groundY - 38, time, bhImg, bhLoaded, 0.2);
 
-        const speed = 115, kinds = ['books', 'quetzal', 'pyramid', 'duedate'];
+        const speed = 115, kinds = ['books', 'chipi_shipi', 'quetzal', 'duedate'];
         const dinoX = stageW * 0.40;
         let jumpH = 0;
         kinds.forEach((k, idx) => {
@@ -2898,6 +2909,7 @@
 
     applyLang(lang);
     resetIdle();
+    if (arenaFrame) { arenaFrame.classList.toggle('is-orbital-mode', mode === 'orbital'); resize(); }
     MODES.forEach(m => fetchLB(m));
     requestAnimationFrame(loop);
   }

@@ -1331,3 +1331,20 @@ body.is-playing-arcade .legend-panel {
     padding: 14px 4px;
   }
 }
+
+
+/* =========================================================================
+   v70 UPGRADE — Roomier Orbital Universe Frame (Bigger Black Hole & Jump Space!)
+   ========================================================================= */
+.arena-frame.is-orbital-mode {
+  aspect-ratio: 16 / 10.6;
+  min-height: 525px;
+  max-height: 660px;
+}
+@media (max-width: 760px) {
+  .arena-frame.is-orbital-mode {
+    aspect-ratio: auto !important;
+    min-height: 470px !important;
+    max-height: 560px !important;
+  }
+}

@@ -39,7 +39,7 @@
     SPRITES[key] = { img, loaded: false };
     img.onload = () => { SPRITES[key].loaded = true; };
   }
-  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=69');
+  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=70');
 
   // Reusable animated volcanic fumarola plume (for Pico de Orizaba & Popocatépetl!)
   function drawFumarola(c, x, y, time, opts = {}) {
@@ -638,125 +638,484 @@
     c.restore();
   }
 
-  // MODE 01 BACKDROP: Orizaba Sunset / Cosmic Night / Festival Dawn
+  /* -----------------------------------------------------------------------
+     v70 ILLUSTRATED COSMIC HELPERS (100% Original Crisp Canvas 2D Vectors!)
+     - Inspired by classic storybook planets: banded gas giants, multi-ringed
+       Saturns, continent Earth-likes, violet twin-ring exoplanets, cratered
+       moons, spiral galaxies, asteroid clusters & bright comets.
+     ----------------------------------------------------------------------- */
+  function drawSpiralGalaxy(c, x, y, rx, ry, rot, time, tint = 'violet', alpha = 0.65) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    c.globalAlpha = alpha;
+    // Soft outer halo
+    const hg = c.createRadialGradient(0, 0, 2, 0, 0, rx * 1.15);
+    if (tint === 'gold') {
+      hg.addColorStop(0, 'rgba(255, 240, 190, 0.52)');
+      hg.addColorStop(0.45, 'rgba(236, 72, 153, 0.22)');
+      hg.addColorStop(1, 'rgba(30, 27, 75, 0)');
+    } else {
+      hg.addColorStop(0, 'rgba(224, 242, 254, 0.48)');
+      hg.addColorStop(0.45, 'rgba(139, 92, 246, 0.24)');
+      hg.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    }
+    c.fillStyle = hg;
+    c.beginPath(); c.ellipse(0, 0, rx * 1.15, ry * 1.45, 0, 0, Math.PI * 2); c.fill();
+
+    // Tilted logarithmic spiral arms
+    c.save();
+    c.scale(1, ry / Math.max(1, rx));
+    for (let arm = 0; arm < 2; arm++) {
+      const baseA = arm * Math.PI + time * 0.12;
+      c.strokeStyle = tint === 'gold'
+        ? (arm === 0 ? 'rgba(253, 224, 71, 0.55)' : 'rgba(244, 114, 182, 0.45)')
+        : (arm === 0 ? 'rgba(125, 211, 252, 0.52)' : 'rgba(196, 181, 253, 0.46)');
+      c.lineWidth = 2.6;
+      c.beginPath();
+      for (let s = 0; s <= 26; s++) {
+        const u = s / 26;
+        const rr = u * rx * 0.96;
+        const a = baseA + u * 4.4;
+        const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+        if (s === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.stroke();
+
+      // Delicate star dust dots trailing each arm
+      for (let d = 1; d <= 10; d++) {
+        const u = d / 10;
+        const rr = u * rx * 0.98;
+        const a = baseA + u * 4.4 + ((d % 2) ? 0.18 : -0.18);
+        c.fillStyle = d % 2 === 0 ? '#fffbeb' : '#a5f3fc';
+        c.beginPath(); c.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.3 + (1 - u), 0, Math.PI * 2); c.fill();
+      }
+    }
+    // Luminous galactic nucleus
+    const core = c.createRadialGradient(0, 0, 1, 0, 0, rx * 0.24);
+    core.addColorStop(0, '#ffffff');
+    core.addColorStop(0.45, tint === 'gold' ? '#fde68a' : '#e0f2fe');
+    core.addColorStop(1, 'rgba(167, 139, 250, 0)');
+    c.fillStyle = core; c.beginPath(); c.arc(0, 0, rx * 0.24, 0, Math.PI * 2); c.fill();
+    c.restore();
+    c.restore();
+  }
+
+  function drawIllustratedPlanet(c, kind, x, y, r, time, alpha = 1) {
+    c.save();
+    c.translate(x, y);
+    c.globalAlpha = alpha;
+
+    // Helper for back/front Saturn ring arcs
+    function drawRingHalf(rx, ry, tilt, front, col1, col2, lw1, lw2) {
+      c.save();
+      c.rotate(tilt);
+      const a0 = front ? 0 : Math.PI;
+      const a1 = front ? Math.PI : Math.PI * 2;
+      c.strokeStyle = col1; c.lineWidth = lw1;
+      c.beginPath(); c.ellipse(0, 0, rx, ry, 0, a0, a1); c.stroke();
+      c.strokeStyle = col2; c.lineWidth = lw2;
+      c.beginPath(); c.ellipse(0, 0, rx * 0.80, ry * 0.80, 0, a0, a1); c.stroke();
+      c.restore();
+    }
+
+    // Soft atmospheric rim glow
+    const atmCols = {
+      amber_gas: 'rgba(251, 146, 60, 0.28)',
+      rose_saturn: 'rgba(251, 113, 133, 0.26)',
+      earth_like: 'rgba(56, 189, 248, 0.34)',
+      violet_ringed: 'rgba(192, 132, 252, 0.30)',
+      crater_moon: 'rgba(226, 232, 240, 0.24)'
+    };
+    const ag = c.createRadialGradient(0, 0, r * 0.72, 0, 0, r * 1.48);
+    ag.addColorStop(0, atmCols[kind] || 'rgba(148, 163, 184, 0.2)');
+    ag.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    c.fillStyle = ag; c.beginPath(); c.arc(0, 0, r * 1.48, 0, Math.PI * 2); c.fill();
+
+    // Back ring halves for ringed planets
+    if (kind === 'rose_saturn') {
+      drawRingHalf(r * 2.02, r * 0.50, -0.32, false, 'rgba(253, 186, 164, 0.65)', 'rgba(254, 240, 138, 0.52)', Math.max(3, r * 0.16), Math.max(2, r * 0.10));
+    } else if (kind === 'violet_ringed') {
+      drawRingHalf(r * 1.88, r * 0.44, 0.38, false, 'rgba(103, 232, 249, 0.55)', 'rgba(232, 121, 249, 0.45)', Math.max(2, r * 0.10), Math.max(1.5, r * 0.08));
+      drawRingHalf(r * 1.72, r * 0.38, -0.44, false, 'rgba(253, 224, 71, 0.46)', 'rgba(167, 139, 250, 0.35)', Math.max(1.8, r * 0.08), Math.max(1.2, r * 0.05));
+    }
+
+    // Planet sphere base clipped for surface details!
+    c.save();
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.clip();
+
+    if (kind === 'amber_gas') {
+      const sg = c.createLinearGradient(-r, -r, r, r);
+      sg.addColorStop(0, '#fcd34d'); sg.addColorStop(0.38, '#ea580c'); sg.addColorStop(0.75, '#9a3412'); sg.addColorStop(1, '#431407');
+      c.fillStyle = sg; c.fillRect(-r, -r, r * 2, r * 2);
+      // Wavy gas-giant cloud bands
+      const bands = [
+        { y: -0.60, h: 0.22, col: 'rgba(254, 215, 170, 0.55)' },
+        { y: -0.28, h: 0.18, col: 'rgba(180, 83, 9, 0.52)' },
+        { y:  0.04, h: 0.24, col: 'rgba(253, 186, 116, 0.50)' },
+        { y:  0.34, h: 0.19, col: 'rgba(154, 52, 18, 0.56)' },
+        { y:  0.62, h: 0.20, col: 'rgba(251, 146, 60, 0.42)' }
+      ];
+      bands.forEach((b, idx) => {
+        const shift = Math.sin(time * 0.4 + idx) * r * 0.06;
+        c.fillStyle = b.col;
+        c.beginPath();
+        c.moveTo(-r - 4, b.y * r);
+        c.bezierCurveTo(-r * 0.35 + shift, (b.y - 0.12) * r, r * 0.35 + shift, (b.y + 0.12) * r, r + 4, (b.y - 0.04) * r);
+        c.lineTo(r + 4, (b.y + b.h) * r);
+        c.bezierCurveTo(r * 0.35 + shift, (b.y + b.h + 0.10) * r, -r * 0.35 + shift, (b.y + b.h - 0.10) * r, -r - 4, (b.y + b.h) * r);
+        c.closePath(); c.fill();
+      });
+      // Great swirling storm oval
+      c.fillStyle = 'rgba(220, 38, 38, 0.55)'; c.strokeStyle = 'rgba(254, 243, 199, 0.55)'; c.lineWidth = Math.max(1, r * 0.04);
+      c.beginPath(); c.ellipse(-r * 0.22, r * 0.16, r * 0.24, r * 0.12, -0.1, 0, Math.PI * 2); c.fill(); c.stroke();
+    } else if (kind === 'rose_saturn') {
+      const sg = c.createLinearGradient(-r, -r, r, r);
+      sg.addColorStop(0, '#fecdd3'); sg.addColorStop(0.45, '#fb7185'); sg.addColorStop(0.8, '#be123c'); sg.addColorStop(1, '#4c0519');
+      c.fillStyle = sg; c.fillRect(-r, -r, r * 2, r * 2);
+      c.rotate(-0.22);
+      [-0.55, -0.22, 0.08, 0.38, 0.64].forEach((by, idx) => {
+        c.fillStyle = idx % 2 === 0 ? 'rgba(255, 237, 213, 0.45)' : 'rgba(136, 19, 55, 0.35)';
+        c.fillRect(-r * 1.3, by * r, r * 2.6, r * 0.16);
+      });
+      // Subtle ring shadow arc across planet
+      c.strokeStyle = 'rgba(30, 10, 28, 0.32)'; c.lineWidth = Math.max(2, r * 0.10);
+      c.beginPath(); c.moveTo(-r * 1.2, r * 0.10); c.quadraticCurveTo(0, r * 0.26, r * 1.2, r * 0.05); c.stroke();
+      c.rotate(0.22);
+    } else if (kind === 'earth_like') {
+      const og = c.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.1, 0, 0, r * 1.1);
+      og.addColorStop(0, '#38bdf8'); og.addColorStop(0.55, '#0284c7'); og.addColorStop(1, '#082f49');
+      c.fillStyle = og; c.fillRect(-r, -r, r * 2, r * 2);
+      // Organic stylized continents (emerald-olive)
+      c.fillStyle = '#4ade80';
+      c.beginPath(); c.ellipse(-r * 0.36, -r * 0.18, r * 0.36, r * 0.24, -0.45, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#22c55e';
+      c.beginPath(); c.ellipse(-r * 0.22, r * 0.32, r * 0.22, r * 0.30, 0.25, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#84cc16';
+      c.beginPath(); c.ellipse(r * 0.44, -r * 0.05, r * 0.28, r * 0.24, 0.5, 0, Math.PI * 2); c.fill();
+      // Subtle white polar cap & drifting translucent cloud ribbons
+      c.fillStyle = 'rgba(248, 250, 252, 0.72)';
+      c.beginPath(); c.ellipse(0, -r * 0.88, r * 0.52, r * 0.18, 0, 0, Math.PI * 2); c.fill();
+      const cw = Math.sin(time * 0.35) * r * 0.10;
+      c.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      c.beginPath(); c.roundRect(-r * 0.65 + cw, -r * 0.42, r * 0.70, r * 0.13, r * 0.08); c.fill();
+      c.beginPath(); c.roundRect(r * 0.05 - cw, r * 0.22, r * 0.68, r * 0.13, r * 0.08); c.fill();
+    } else if (kind === 'violet_ringed') {
+      const vg = c.createLinearGradient(-r, -r, r, r);
+      vg.addColorStop(0, '#f0abfc'); vg.addColorStop(0.45, '#9333ea'); vg.addColorStop(1, '#2e1065');
+      c.fillStyle = vg; c.fillRect(-r, -r, r * 2, r * 2);
+      [-0.5, -0.15, 0.22, 0.52].forEach((by, idx) => {
+        c.fillStyle = idx % 2 === 0 ? 'rgba(103, 232, 249, 0.34)' : 'rgba(253, 224, 71, 0.28)';
+        c.beginPath();
+        c.moveTo(-r - 2, by * r);
+        c.quadraticCurveTo(0, (by + (idx % 2 ? -0.16 : 0.16)) * r, r + 2, by * r);
+        c.lineTo(r + 2, (by + 0.14) * r);
+        c.quadraticCurveTo(0, (by + 0.14 + (idx % 2 ? -0.16 : 0.16)) * r, -r - 2, (by + 0.14) * r);
+        c.closePath(); c.fill();
+      });
+    } else {
+      // Cratered silver-slate moon!
+      const mg = c.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.1, 0, 0, r * 1.15);
+      mg.addColorStop(0, '#f8fafc'); mg.addColorStop(0.55, '#94a3b8'); mg.addColorStop(1, '#1e293b');
+      c.fillStyle = mg; c.fillRect(-r, -r, r * 2, r * 2);
+      const craters = [
+        [-0.36, -0.24, 0.20], [0.22, 0.26, 0.25], [0.24, -0.38, 0.14],
+        [-0.18, 0.42, 0.12], [-0.52, 0.16, 0.11], [0.46, -0.04, 0.10]
+      ];
+      craters.forEach(([cx, cy, cr]) => {
+        c.fillStyle = 'rgba(30, 41, 59, 0.42)';
+        c.beginPath(); c.arc(cx * r, cy * r, cr * r, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = 'rgba(248, 250, 252, 0.35)'; c.lineWidth = Math.max(0.8, r * 0.03);
+        c.beginPath(); c.arc(cx * r, cy * r, cr * r * 0.92, Math.PI * 0.1, Math.PI * 0.9); c.stroke();
+      });
+    }
+
+    // Crisp crescent 3D terminator shadow & subtle specular rim on every planet!
+    const sh = c.createRadialGradient(-r * 0.42, -r * 0.42, r * 0.18, r * 0.15, r * 0.15, r * 1.25);
+    sh.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+    sh.addColorStop(0.55, 'rgba(0, 0, 0, 0)');
+    sh.addColorStop(1, 'rgba(2, 6, 23, 0.68)');
+    c.fillStyle = sh; c.fillRect(-r, -r, r * 2, r * 2);
+    c.restore();
+
+    // Subtle crisp outline rim
+    c.strokeStyle = 'rgba(255, 255, 255, 0.22)'; c.lineWidth = 1.0;
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+
+    // Front ring halves for ringed planets
+    if (kind === 'rose_saturn') {
+      drawRingHalf(r * 2.02, r * 0.50, -0.32, true, 'rgba(255, 237, 213, 0.85)', 'rgba(253, 186, 164, 0.68)', Math.max(3, r * 0.16), Math.max(2, r * 0.10));
+    } else if (kind === 'violet_ringed') {
+      drawRingHalf(r * 1.88, r * 0.44, 0.38, true, 'rgba(165, 243, 252, 0.78)', 'rgba(240, 171, 252, 0.65)', Math.max(2, r * 0.10), Math.max(1.5, r * 0.08));
+      drawRingHalf(r * 1.72, r * 0.38, -0.44, true, 'rgba(254, 240, 138, 0.72)', 'rgba(196, 181, 253, 0.55)', Math.max(1.8, r * 0.08), Math.max(1.2, r * 0.05));
+      // Tiny orbiting moonlet
+      const ma = time * 1.1;
+      const mx = Math.cos(ma) * r * 1.55, my = Math.sin(ma) * r * 0.42;
+      c.fillStyle = '#fef08a';
+      c.beginPath(); c.arc(mx, my, Math.max(2.5, r * 0.13), 0, Math.PI * 2); c.fill();
+    }
+
+    c.restore();
+  }
+
+  function drawCosmicComet(c, x, y, len, angle, alpha = 0.9) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.globalAlpha = alpha;
+    const tg = c.createLinearGradient(0, 0, -len, 0);
+    tg.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
+    tg.addColorStop(0.25, 'rgba(103, 232, 249, 0.58)');
+    tg.addColorStop(0.65, 'rgba(168, 85, 247, 0.25)');
+    tg.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    c.fillStyle = tg;
+    c.beginPath(); c.moveTo(4, -5); c.lineTo(-len, -1); c.lineTo(-len, 1); c.lineTo(4, 5); c.closePath(); c.fill();
+    c.fillStyle = '#fffbeb';
+    c.shadowColor = '#67e8f9'; c.shadowBlur = 12;
+    c.beginPath(); c.arc(0, 0, 3.8, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  // MODE 01 BACKDROP: Polished Multi-Layer Orizaba Horizon (NO misaligned train!)
   function drawHorizonBackdrop(c, W, H, themeIdx, time, scrollX = 0) {
     const th = SKY_THEMES[themeIdx % SKY_THEMES.length];
-    const g = c.createLinearGradient(0, 0, 0, H);
+    const baseLine = H * 0.78;
+    const g = c.createLinearGradient(0, 0, 0, baseLine + 16);
     g.addColorStop(0, th.top); g.addColorStop(0.55, th.mid); g.addColorStop(1, th.bot);
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = g; c.fillRect(0, 0, W, baseLine + 16);
 
+    // Subtle twinkling stars
     for (const st of BG_STARS) {
-      if (st.ny > 0.70) continue;
+      if (st.ny > 0.62) continue;
       const tw = 0.35 + 0.65 * Math.sin(time * 2.0 + st.p);
-      c.globalAlpha = (th.sun === 'sunset' ? 0.52 : 0.88) * tw;
+      c.globalAlpha = (th.sun === 'sunset' ? 0.45 : 0.88) * tw;
       c.fillStyle = st.c; c.beginPath(); c.arc(st.nx * W, st.ny * H, st.r, 0, Math.PI * 2); c.fill();
     }
     c.globalAlpha = 1;
 
-    const cx = W * 0.78, cy = H * 0.25;
+    // Luminous Sun / Crescent Moon with soft atmospheric rays!
+    const cx = W * 0.79, cy = H * 0.24;
     if (th.sun === 'moon') {
       c.save();
+      const mh = c.createRadialGradient(cx, cy, 8, cx, cy, 78);
+      mh.addColorStop(0, 'rgba(255, 243, 209, 0.38)'); mh.addColorStop(1, 'rgba(255, 243, 209, 0)');
+      c.fillStyle = mh; c.beginPath(); c.arc(cx, cy, 78, 0, Math.PI * 2); c.fill();
       c.fillStyle = '#fff3d1'; c.shadowColor = '#ffd87a'; c.shadowBlur = 24;
-      c.beginPath(); c.arc(cx, cy, 22, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(cx, cy, 24, 0, Math.PI * 2); c.fill();
       c.shadowBlur = 0; c.fillStyle = th.top;
-      c.beginPath(); c.arc(cx + 8, cy - 5, 19, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(cx + 9, cy - 5, 21, 0, Math.PI * 2); c.fill();
       c.restore();
     } else {
-      const sg = c.createRadialGradient(cx, cy + 18, 6, cx, cy + 18, 68);
-      sg.addColorStop(0, th.sun === 'sunset' ? '#ffe08a' : '#a5f3fc');
-      sg.addColorStop(0.45, th.sun === 'sunset' ? 'rgba(251,146,60,0.45)' : 'rgba(192,132,252,0.35)');
+      c.save();
+      const sg = c.createRadialGradient(cx, cy + 16, 8, cx, cy + 16, 98);
+      sg.addColorStop(0, th.sun === 'sunset' ? '#fff7d6' : '#cffafe');
+      sg.addColorStop(0.28, th.sun === 'sunset' ? '#fde047' : '#a5f3fc');
+      sg.addColorStop(0.60, th.sun === 'sunset' ? 'rgba(251,146,60,0.34)' : 'rgba(192,132,252,0.30)');
       sg.addColorStop(1, 'rgba(251,146,60,0)');
-      c.fillStyle = sg; c.beginPath(); c.arc(cx, cy + 18, 68, 0, Math.PI * 2); c.fill();
+      c.fillStyle = sg; c.beginPath(); c.arc(cx, cy + 16, 98, 0, Math.PI * 2); c.fill();
+      // Subtle stylized diagonal sunbeams
+      c.globalAlpha = 0.08;
+      c.fillStyle = th.sun === 'sunset' ? '#fef08a' : '#a5f3fc';
+      for (let r = 0; r < 3; r++) {
+        c.beginPath();
+        c.moveTo(cx - 10 + r * 14, cy + 10);
+        c.lineTo(cx - 110 + r * 65, baseLine);
+        c.lineTo(cx - 65 + r * 65, baseLine);
+        c.closePath(); c.fill();
+      }
+      c.restore();
     }
 
-    const baseLine = H * 0.78;
-    const pSlow = (scrollX * 0.08) % (W + 260);
+    // Soft layered clouds drifting slowly across the sky
+    const cloudCol = th.sun === 'sunset' ? 'rgba(255, 212, 185, 0.22)' : (th.sun === 'dawn' ? 'rgba(196, 181, 253, 0.20)' : 'rgba(148, 163, 184, 0.14)');
+    c.fillStyle = cloudCol;
+    for (let i = 0; i < 4; i++) {
+      const clx = ((W + 200) - (((time * (10 + i * 2.5) + scrollX * 0.03) + i * 260) % (W + 300)));
+      const cly = H * (0.16 + (i % 2) * 0.11);
+      c.beginPath();
+      c.ellipse(clx, cly, 44, 10, 0, 0, Math.PI * 2);
+      c.ellipse(clx + 26, cly - 5, 28, 9, 0, 0, Math.PI * 2);
+      c.ellipse(clx - 24, cly + 1, 26, 7.5, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Layer 1: Far distant Sierra Madre haze
     c.save();
     c.fillStyle = th.hillA;
+    c.globalAlpha = 0.62;
     c.beginPath(); c.moveTo(0, baseLine);
-    const peakX = W * 0.65 - (pSlow * 0.25);
-    c.lineTo(peakX - 190, baseLine);
-    c.quadraticCurveTo(peakX - 65, baseLine - 58, peakX, baseLine - 118);
-    c.quadraticCurveTo(peakX + 65, baseLine - 58, peakX + 190, baseLine);
-    c.lineTo(W, baseLine); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
-    c.fillStyle = 'rgba(255, 250, 244, 0.68)';
-    c.beginPath();
-    c.moveTo(peakX, baseLine - 118); c.lineTo(peakX - 30, baseLine - 86);
-    c.lineTo(peakX - 10, baseLine - 91); c.lineTo(peakX + 4, baseLine - 82); c.lineTo(peakX + 28, baseLine - 88);
-    c.closePath(); c.fill();
-    // Gentle animated fumarola rising from Pico de Orizaba!
-    drawFumarola(c, peakX, baseLine - 119, time, { scale: 0.72, driftX: 46, riseY: 48, count: 6, speed: 0.22 });
-
-    c.fillStyle = th.hillB;
-    c.beginPath(); c.moveTo(0, baseLine);
-    for (let x = 0; x <= W + 60; x += 60) c.lineTo(x, baseLine - 18 - Math.sin((x + scrollX * 0.14) * 0.012) * 16);
-    c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
+    for (let x = 0; x <= W + 40; x += 40) {
+      c.lineTo(x, baseLine - 46 - Math.sin((x + scrollX * 0.04) * 0.008) * 28 - Math.cos((x + scrollX * 0.04) * 0.017) * 14);
+    }
+    c.lineTo(W, baseLine); c.closePath(); c.fill();
     c.restore();
 
-    // Tren Chipi Shipi gliding FORWARD (left -> right) across Orizaba hills!
-    const trainX = ((time * 32 + scrollX * 0.04) % (W + 280)) - 140;
-    drawOrizabaVector(c, 'tren_chipi', trainX, baseLine - 14, time, { scale: 0.76, facing: 1 });
-    if (th.papel) drawPapelPicado(c, W, time, scrollX, 44);
-    return th;
-  }
+    // Layer 2: Detailed Pico de Orizaba (Citlaltépetl) w/ fumarola!
+    const pSlow = (scrollX * 0.06) % (W + 340);
+    const peakX = W * 0.64 - pSlow * 0.22;
+    const peakY = baseLine - Math.min(148, H * 0.30);
+    c.save();
+    c.fillStyle = th.hillA;
+    c.beginPath();
+    c.moveTo(peakX - 220, baseLine);
+    c.quadraticCurveTo(peakX - 88, peakY + 78, peakX - 14, peakY);
+    c.lineTo(peakX + 14, peakY);
+    c.quadraticCurveTo(peakX + 88, peakY + 78, peakX + 220, baseLine);
+    c.closePath(); c.fill();
+    // Shaded eastern flank
+    c.fillStyle = 'rgba(10, 8, 28, 0.34)';
+    c.beginPath();
+    c.moveTo(peakX + 2, peakY); c.lineTo(peakX + 14, peakY);
+    c.quadraticCurveTo(peakX + 88, peakY + 78, peakX + 220, baseLine);
+    c.lineTo(peakX + 36, baseLine);
+    c.quadraticCurveTo(peakX + 16, peakY + 72, peakX + 2, peakY);
+    c.closePath(); c.fill();
+    // Snow cap & ridges
+    c.fillStyle = th.sun === 'moon' ? 'rgba(226, 232, 240, 0.72)' : 'rgba(255, 248, 240, 0.80)';
+    c.beginPath();
+    c.moveTo(peakX - 14, peakY); c.lineTo(peakX + 14, peakY);
+    c.lineTo(peakX + 46, peakY + 46); c.lineTo(peakX + 24, peakY + 38);
+    c.lineTo(peakX + 6, peakY + 52); c.lineTo(peakX - 14, peakY + 39);
+    c.lineTo(peakX - 36, peakY + 48); c.closePath(); c.fill();
+    drawFumarola(c, peakX, peakY - 1, time, { scale: 0.76, driftX: -48, riseY: 50, count: 7, speed: 0.22 });
+    c.restore();
 
-  // MODE 02 BACKDROP: DEEP OUTER SPACE (Planets, Ringed Saturn, Cratered Moon, Warp Stars!)
-  function drawSpaceBackdrop(c, W, H, time) {
-    const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#020410'); g.addColorStop(0.5, '#090d28'); g.addColorStop(1, '#150c2e');
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // Layer 3: Midground lush rolling Veracruz hills + soft Palacio de Hierro dome silhouette in distance!
+    c.save();
+    c.fillStyle = th.hillB;
+    c.beginPath(); c.moveTo(0, baseLine);
+    for (let x = 0; x <= W + 40; x += 40) {
+      c.lineTo(x, baseLine - 20 - Math.sin((x + scrollX * 0.14) * 0.011) * 18 - Math.cos((x + scrollX * 0.14) * 0.025) * 6);
+    }
+    c.lineTo(W, baseLine); c.closePath(); c.fill();
 
-    // Glowing space nebulae clouds
-    const n1 = c.createRadialGradient(W * 0.22, H * 0.30, 12, W * 0.22, H * 0.30, W * 0.38);
-    n1.addColorStop(0, 'rgba(168, 85, 247, 0.24)'); n1.addColorStop(0.55, 'rgba(56, 189, 248, 0.10)'); n1.addColorStop(1, 'transparent');
-    c.fillStyle = n1; c.fillRect(0, 0, W, H);
+    // Subtle distant colonial skyline silhouettes (cypress trees + Palacio dome) scrolling slowly on horizon
+    const silOffset = -((scrollX * 0.16) % 340);
+    c.fillStyle = 'rgba(14, 10, 32, 0.48)';
+    for (let sx = silOffset; sx < W + 340; sx += 340) {
+      // Distant Palacio de Hierro cupola silhouette
+      c.fillRect(sx + 80, baseLine - 34, 48, 34);
+      c.fillRect(sx + 94, baseLine - 46, 20, 12);
+      c.beginPath(); c.arc(sx + 104, baseLine - 46, 10, Math.PI, 0); c.fill();
+      c.fillRect(sx + 103, baseLine - 62, 2, 10);
+      // Warm distant lit arch windows
+      c.fillStyle = 'rgba(255, 224, 130, 0.42)';
+      [sx + 86, sx + 96, sx + 112, sx + 122].forEach(wx => c.fillRect(wx, baseLine - 26, 3.5, 6));
+      c.fillStyle = 'rgba(14, 10, 32, 0.48)';
+      // Gentle pine trees flanking horizon
+      [sx + 30, sx + 48, sx + 220, sx + 245, sx + 290].forEach((tx, idx) => {
+        const thh = 20 + (idx % 3) * 8;
+        c.beginPath(); c.moveTo(tx, baseLine - thh - 8); c.lineTo(tx - 9, baseLine); c.lineTo(tx + 9, baseLine); c.closePath(); c.fill();
+      });
+    }
+    c.restore();
 
-    const n2 = c.createRadialGradient(W * 0.78, H * 0.65, 10, W * 0.78, H * 0.65, W * 0.34);
-    n2.addColorStop(0, 'rgba(236, 72, 153, 0.18)'); n2.addColorStop(0.55, 'rgba(99, 102, 241, 0.09)'); n2.addColorStop(1, 'transparent');
-    c.fillStyle = n2; c.fillRect(0, 0, W, H);
+    // Layer 4: Textured Horizon Runway Floor (speed dashes + subtle stone edge!)
+    const flG = c.createLinearGradient(0, baseLine, 0, H);
+    flG.addColorStop(0, th.hillB);
+    flG.addColorStop(0.28, '#140f2d');
+    flG.addColorStop(1, '#070614');
+    c.fillStyle = flG; c.fillRect(0, baseLine, W, H - baseLine);
 
-    // Vertically scrolling starfield (giving true spaceship warp speed!)
-    for (const st of BG_STARS) {
-      const sy = ((st.ny * H) + time * 48 * st.spd) % H;
-      const sx = st.nx * W;
-      c.globalAlpha = 0.45 + 0.55 * Math.sin(time * 3 + st.p);
-      c.fillStyle = st.c;
-      c.fillRect(sx, sy, st.r * 1.1, st.r * (1.2 + st.spd * 2.2));
+    const dashOff = -((scrollX * 1.0) % 64);
+    c.fillStyle = th.line;
+    c.globalAlpha = 0.24;
+    for (let dx = dashOff; dx < W + 64; dx += 64) {
+      c.fillRect(dx, baseLine + 14, 24, 2.5);
+    }
+    c.globalAlpha = 0.14;
+    for (let dx = -((scrollX * 0.65) % 90); dx < W + 90; dx += 90) {
+      c.fillRect(dx + 14, baseLine + 32, 16, 2);
+      c.fillRect(dx + 58, baseLine + 52, 10, 1.8);
     }
     c.globalAlpha = 1;
 
-    // 1. Giant Ringed Planet drifting slowly top-left
-    const px = W * 0.17, py = ((H * 0.26 + time * 5) % (H + 140)) - 70;
-    c.save(); c.translate(px, py);
-    // Back ring
-    c.strokeStyle = 'rgba(253, 224, 71, 0.52)'; c.lineWidth = 4.5;
-    c.beginPath(); c.ellipse(0, 0, 56, 15, -0.26, Math.PI, Math.PI * 2); c.stroke();
-    // Planet sphere
-    const pg = c.createRadialGradient(-10, -10, 4, 0, 0, 32);
-    pg.addColorStop(0, '#fde68a'); pg.addColorStop(0.5, '#f59e0b'); pg.addColorStop(1, '#451a03');
-    c.fillStyle = pg; c.beginPath(); c.arc(0, 0, 30, 0, Math.PI * 2); c.fill();
-    // Front ring
-    c.strokeStyle = 'rgba(255, 243, 199, 0.78)'; c.lineWidth = 4.5;
-    c.beginPath(); c.ellipse(0, 0, 56, 15, -0.26, 0, Math.PI); c.stroke();
+    // Gentle floating golden firefly motes
+    for (let m = 0; m < 10; m++) {
+      const mx = ((W + 40) - (((time * 18 + scrollX * 0.12) + m * 107) % (W + 80)));
+      const my = baseLine - 22 - (m * 29) % Math.max(40, H * 0.34) + Math.sin(time * 2.4 + m) * 10;
+      c.fillStyle = '#fde68a';
+      c.globalAlpha = 0.25 + 0.45 * Math.sin(time * 3.8 + m);
+      c.beginPath(); c.arc(mx, my, 1.7, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+
+    if (th.papel) drawPapelPicado(c, W, time, scrollX, 42);
+    return th;
+  }
+
+  // MODE 02 BACKDROP: DEEP ILLUSTRATED OUTER SPACE (Purely Decorative Parallax Planets!)
+  function drawSpaceBackdrop(c, W, H, time) {
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#020411'); g.addColorStop(0.45, '#090e2b'); g.addColorStop(1, '#180d33');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+    // Sweeping diagonal cosmic nebula ribbons (storybook universe vibe!)
+    c.save();
+    c.globalAlpha = 0.18;
+    const ribG = c.createLinearGradient(0, 0, W, H);
+    ribG.addColorStop(0, '#6366f1'); ribG.addColorStop(0.5, '#ec4899'); ribG.addColorStop(1, '#06b6d4');
+    c.fillStyle = ribG;
+    c.beginPath();
+    c.moveTo(-20, H * 0.18);
+    c.bezierCurveTo(W * 0.28, H * 0.05, W * 0.65, H * 0.50, W + 20, H * 0.30);
+    c.lineTo(W + 20, H * 0.48);
+    c.bezierCurveTo(W * 0.60, H * 0.68, W * 0.25, H * 0.24, -20, H * 0.36);
+    c.closePath(); c.fill();
     c.restore();
 
-    // 2. Cratered Silver Moon top-right
-    const mx = W * 0.84, my = ((H * 0.32 + time * 3.2) % (H + 120)) - 60;
-    c.save(); c.translate(mx, my);
-    const mg = c.createRadialGradient(-8, -8, 3, 0, 0, 26);
-    mg.addColorStop(0, '#f8fafc'); mg.addColorStop(0.65, '#94a3b8'); mg.addColorStop(1, '#1e293b');
-    c.fillStyle = mg; c.beginPath(); c.arc(0, 0, 24, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(30, 41, 59, 0.35)';
-    c.beginPath(); c.arc(-7, -4, 4.5, 0, Math.PI * 2); c.arc(6, 5, 6, 0, Math.PI * 2); c.arc(3, -10, 3, 0, Math.PI * 2); c.fill();
-    c.restore();
+    const n1 = c.createRadialGradient(W * 0.22, H * 0.28, 12, W * 0.22, H * 0.28, W * 0.40);
+    n1.addColorStop(0, 'rgba(139, 92, 246, 0.24)'); n1.addColorStop(0.55, 'rgba(56, 189, 248, 0.10)'); n1.addColorStop(1, 'transparent');
+    c.fillStyle = n1; c.fillRect(0, 0, W, H);
 
-    // 3. Distant Turquoise Ice Planet lower-left
-    const bx = W * 0.72, by = ((H * 0.78 + time * 2.2) % (H + 100)) - 50;
-    c.save(); c.translate(bx, by);
-    const bg = c.createRadialGradient(-5, -5, 2, 0, 0, 17);
-    bg.addColorStop(0, '#67e8f9'); bg.addColorStop(0.6, '#0284c7'); bg.addColorStop(1, '#082f49');
-    c.fillStyle = bg; c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill();
-    c.restore();
+    const n2 = c.createRadialGradient(W * 0.78, H * 0.68, 10, W * 0.78, H * 0.68, W * 0.36);
+    n2.addColorStop(0, 'rgba(236, 72, 153, 0.18)'); n2.addColorStop(0.55, 'rgba(250, 204, 21, 0.06)'); n2.addColorStop(1, 'transparent');
+    c.fillStyle = n2; c.fillRect(0, 0, W, H);
+
+    // Distant Spiral Galaxies drifting slowly
+    drawSpiralGalaxy(c, W * 0.28, ((H * 0.18 + time * 1.4) % (H + 100)) - 50, 44, 18, -0.35, time, 'violet', 0.52);
+    drawSpiralGalaxy(c, W * 0.74, ((H * 0.54 + time * 1.1) % (H + 100)) - 50, 38, 15, 0.42, time, 'gold', 0.44);
+
+    // Vertically scrolling warp stars + sparkling 4-point diamond stars
+    for (let i = 0; i < BG_STARS.length; i++) {
+      const st = BG_STARS[i];
+      const sy = ((st.ny * H) + time * 46 * st.spd) % H;
+      const sx = st.nx * W;
+      c.globalAlpha = 0.45 + 0.55 * Math.sin(time * 3 + st.p);
+      c.fillStyle = st.c;
+      if (i % 10 === 0) {
+        const sr = st.r * 2.1;
+        c.beginPath();
+        c.moveTo(sx, sy - sr); c.lineTo(sx + sr * 0.3, sy - sr * 0.3); c.lineTo(sx + sr, sy);
+        c.lineTo(sx + sr * 0.3, sy + sr * 0.3); c.lineTo(sx, sy + sr); c.lineTo(sx - sr * 0.3, sy + sr * 0.3);
+        c.lineTo(sx - sr, sy); c.lineTo(sx - sr * 0.3, sy - sr * 0.3); c.closePath(); c.fill();
+      } else {
+        c.fillRect(sx, sy, st.r * 1.1, st.r * (1.2 + st.spd * 2.4));
+      }
+    }
+    c.globalAlpha = 1;
+
+    // 5 Richly Illustrated DECORATIVE Parallax Planets (intentionally soft ~0.62 alpha behind bright red enemies!)
+    drawIllustratedPlanet(c, 'rose_saturn',   W * 0.16, ((H * 0.28 + time * 6.0) % (H + 180)) - 90, 34, time, 0.64);
+    drawIllustratedPlanet(c, 'earth_like',    W * 0.85, ((H * 0.24 + time * 4.5) % (H + 180)) - 90, 30, time, 0.62);
+    drawIllustratedPlanet(c, 'amber_gas',     W * 0.72, ((H * 0.74 + time * 3.8) % (H + 180)) - 90, 26, time, 0.56);
+    drawIllustratedPlanet(c, 'violet_ringed', W * 0.20, ((H * 0.82 + time * 4.8) % (H + 180)) - 90, 22, time, 0.58);
+    drawIllustratedPlanet(c, 'crater_moon',   W * 0.52, ((H * 0.14 + time * 2.6) % (H + 150)) - 75, 19, time, 0.52);
+
+    // Gentle distant comet streak
+    const ct = time % 6.2;
+    if (ct < 1.5) {
+      const u = ct / 1.5;
+      drawCosmicComet(c, W * (0.06 + u * 0.88), H * (0.10 + u * 0.36), 72, 0.38, Math.sin(u * Math.PI) * 0.78);
+    }
+
+    // Soft distant decorative asteroid specks
+    c.fillStyle = 'rgba(148, 163, 184, 0.28)';
+    for (let a = 0; a < 9; a++) {
+      const ax = (a * 117 + W * 0.1) % W;
+      const ay = ((a * 79 + time * (16 + (a % 3) * 6)) % (H + 40)) - 20;
+      c.beginPath(); c.ellipse(ax, ay, 4 + (a % 3), 2.8 + (a % 2), a * 0.6 + time * 0.4, 0, Math.PI * 2); c.fill();
+    }
   }
 
   // MODE 03 BACKDROP: MEXICAN BARRIO / DIRT STREET WITH CURVED SKY, HILLS & HOUSES
@@ -1082,6 +1441,15 @@
       c.beginPath(); c.ellipse(-4, -2, 13, 4, 0, 0, Math.PI * 2); c.fill();
       c.fillStyle = '#fef08a'; c.font = '800 6.6px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center';
       c.fillText('BACHE', 0, -16);
+    } else if (kind === 'chipi_shipi') {
+      // TREN CHIPI SHIPI as a real aligned ground obstacle in Fuga del Horizonte!
+      // Drives RIGHT -> LEFT (facing = -1) straight toward the player dino on groundY!
+      drawOrizabaVector(c, 'tren_chipi', 0, -1, time, { scale: 0.78, facing: -1 });
+      // Crisp small warning label above roof
+      c.fillStyle = 'rgba(127, 29, 29, 0.88)'; c.strokeStyle = '#fda4af'; c.lineWidth = 1.0;
+      c.beginPath(); c.roundRect(-24, -44, 48, 12, 6); c.fill(); c.stroke();
+      c.fillStyle = '#fff8eb'; c.font = '800 6.2px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('CHIPI SHIPI', 0, -38);
     }
 
     c.restore();
@@ -1593,14 +1961,28 @@
      11. MODE 03 SUPER COSMIC BACKDROP (Corredor Orbital!)
      ----------------------------------------------------------------------- */
   function drawOrbitalCosmicBackdrop(c, W, H, time) {
-    const g = c.createRadialGradient(W * 0.5, H * 0.56, 30, W * 0.5, H * 0.56, Math.max(W, H) * 0.80);
-    g.addColorStop(0, '#190e3d'); g.addColorStop(0.45, '#080e2a'); g.addColorStop(1, '#02040d');
+    const g = c.createRadialGradient(W * 0.5, H * 0.54, 40, W * 0.5, H * 0.54, Math.max(W, H) * 0.84);
+    g.addColorStop(0, '#1c1045'); g.addColorStop(0.42, '#080e2b'); g.addColorStop(1, '#02040d');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
 
+    // Sweeping cosmic nebula ribbons framing the giant Black Hole
+    c.save();
+    c.globalAlpha = 0.22;
+    const ribG = c.createLinearGradient(0, H * 0.2, W, H * 0.8);
+    ribG.addColorStop(0, '#7c3aed'); ribG.addColorStop(0.45, '#06b6d4'); ribG.addColorStop(1, '#ec4899');
+    c.fillStyle = ribG;
+    c.beginPath();
+    c.moveTo(0, H * 0.72);
+    c.bezierCurveTo(W * 0.26, H * 0.90, W * 0.72, H * 0.14, W, H * 0.30);
+    c.lineTo(W, H * 0.12);
+    c.bezierCurveTo(W * 0.68, H * -0.02, W * 0.22, H * 0.72, 0, H * 0.54);
+    c.closePath(); c.fill();
+    c.restore();
+
     const neb = [
-      { x: W * (0.18 + Math.sin(time * 0.25) * 0.04), y: H * 0.24, r: W * 0.38, c1: 'rgba(139, 92, 246, 0.28)', c2: 'rgba(56, 189, 248, 0.09)' },
-      { x: W * (0.82 + Math.cos(time * 0.20) * 0.04), y: H * 0.72, r: W * 0.36, c1: 'rgba(236, 72, 153, 0.22)', c2: 'rgba(250, 204, 21, 0.08)' },
-      { x: W * 0.76, y: H * (0.20 + Math.sin(time * 0.3) * 0.03), r: W * 0.30, c1: 'rgba(45, 212, 191, 0.18)', c2: 'rgba(99, 102, 241, 0.07)' }
+      { x: W * (0.14 + Math.sin(time * 0.22) * 0.03), y: H * 0.24, r: W * 0.36, c1: 'rgba(139, 92, 246, 0.26)', c2: 'rgba(56, 189, 248, 0.09)' },
+      { x: W * (0.86 + Math.cos(time * 0.20) * 0.03), y: H * 0.74, r: W * 0.36, c1: 'rgba(236, 72, 153, 0.22)', c2: 'rgba(250, 204, 21, 0.08)' },
+      { x: W * 0.82, y: H * (0.20 + Math.sin(time * 0.28) * 0.02), r: W * 0.30, c1: 'rgba(45, 212, 191, 0.18)', c2: 'rgba(99, 102, 241, 0.07)' }
     ];
     neb.forEach(n => {
       const ng = c.createRadialGradient(n.x, n.y, 10, n.x, n.y, n.r);
@@ -1608,17 +1990,18 @@
       c.fillStyle = ng; c.fillRect(0, 0, W, H);
     });
 
+    // Distant rotating stars & 4-point diamond sparkles
     for (let i = 0; i < BG_STARS.length; i++) {
       const st = BG_STARS[i];
-      const ang = (st.nx * Math.PI * 2) + time * 0.042 * st.spd;
-      const dist = (0.18 + st.ny * 0.56) * Math.max(W, H);
+      const ang = (st.nx * Math.PI * 2) + time * 0.034 * st.spd;
+      const dist = (0.22 + st.ny * 0.56) * Math.max(W, H);
       const sx = W * 0.5 + Math.cos(ang) * dist;
-      const sy = H * 0.55 + Math.sin(ang) * dist * 0.78;
+      const sy = H * 0.54 + Math.sin(ang) * dist * 0.76;
       if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) continue;
-      c.globalAlpha = 0.42 + 0.58 * Math.sin(time * 2.8 + st.p);
+      c.globalAlpha = 0.44 + 0.56 * Math.sin(time * 2.8 + st.p);
       c.fillStyle = st.c;
-      if (i % 8 === 0) {
-        const r = st.r * 2.3;
+      if (i % 7 === 0) {
+        const r = st.r * 2.4;
         c.beginPath();
         c.moveTo(sx, sy - r); c.lineTo(sx + r * 0.3, sy - r * 0.3); c.lineTo(sx + r, sy);
         c.lineTo(sx + r * 0.3, sy + r * 0.3); c.lineTo(sx, sy + r); c.lineTo(sx - r * 0.3, sy + r * 0.3);
@@ -1629,34 +2012,34 @@
     }
     c.globalAlpha = 1;
 
-    const cometCycle = time % 5.5;
-    if (cometCycle < 1.35) {
-      const u = cometCycle / 1.35;
-      const cx = W * (0.08 + u * 0.85), cy = H * (0.12 + u * 0.30);
-      const cg = c.createLinearGradient(cx, cy, cx - 75, cy - 28);
-      cg.addColorStop(0, 'rgba(255, 248, 220, 0.92)');
-      cg.addColorStop(0.4, 'rgba(98, 230, 240, 0.45)');
-      cg.addColorStop(1, 'rgba(98, 230, 240, 0)');
-      c.strokeStyle = cg; c.lineWidth = 2.4;
-      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx - 75, cy - 28); c.stroke();
-      c.fillStyle = '#fffbeb'; c.beginPath(); c.arc(cx, cy, 2.8, 0, Math.PI * 2); c.fill();
+    // Spiral galaxies tucked gracefully around the deep outer corners
+    drawSpiralGalaxy(c, W * 0.22, H * 0.78, 46, 18, 0.38, time, 'violet', 0.68);
+    drawSpiralGalaxy(c, W * 0.80, H * 0.16, 40, 16, -0.34, time, 'gold', 0.62);
+
+    // Richly Illustrated Planets framing the universe (keeping center clear for the giant Black Hole!)
+    const isMob = W < 560;
+    const pScale = isMob ? 0.66 : 1.0;
+    drawIllustratedPlanet(c, 'rose_saturn',   W * 0.11, H * 0.22 + Math.sin(time * 0.6) * 5, 29 * pScale, time, 0.88);
+    drawIllustratedPlanet(c, 'earth_like',    W * 0.90, H * 0.34 + Math.cos(time * 0.5) * 6, 28 * pScale, time, 0.86);
+    drawIllustratedPlanet(c, 'amber_gas',     W * 0.88, H * 0.76 + Math.sin(time * 0.45) * 5, 32 * pScale, time, 0.84);
+    drawIllustratedPlanet(c, 'violet_ringed', W * 0.09, H * 0.60 + Math.cos(time * 0.55) * 5, 21 * pScale, time, 0.86);
+    drawIllustratedPlanet(c, 'crater_moon',   W * 0.29, H * 0.14 + Math.sin(time * 0.7) * 4, 15 * pScale, time, 0.80);
+
+    // Subtle distant asteroid belt arc dots
+    c.fillStyle = 'rgba(203, 213, 225, 0.38)';
+    for (let a = 0; a < 10; a++) {
+      const ang = -0.35 + a * 0.16 + time * 0.08;
+      const ax = W * 0.5 + Math.cos(ang) * Math.min(W * 0.45, 360);
+      const ay = H * 0.54 + Math.sin(ang) * Math.min(H * 0.44, 240);
+      c.beginPath(); c.ellipse(ax, ay, 3.2 + (a % 2), 2.1, ang, 0, Math.PI * 2); c.fill();
     }
 
-    c.save(); c.translate(W * 0.12, H * 0.22);
-    c.strokeStyle = 'rgba(235, 208, 140, 0.44)'; c.lineWidth = 3;
-    c.beginPath(); c.ellipse(0, 0, 32, 9, -0.32, Math.PI, Math.PI * 2); c.stroke();
-    const p1 = c.createRadialGradient(-6, -6, 2, 0, 0, 17);
-    p1.addColorStop(0, '#f9a8d4'); p1.addColorStop(0.6, '#7c3aed'); p1.addColorStop(1, '#1e1b4b');
-    c.fillStyle = p1; c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = 'rgba(255, 238, 185, 0.72)'; c.lineWidth = 3;
-    c.beginPath(); c.ellipse(0, 0, 32, 9, -0.32, 0, Math.PI); c.stroke();
-    c.restore();
-
-    c.save(); c.translate(W * 0.88, H * 0.24);
-    const p2 = c.createRadialGradient(-5, -5, 2, 0, 0, 15);
-    p2.addColorStop(0, '#a5f3fc'); p2.addColorStop(0.6, '#0284c7'); p2.addColorStop(1, '#082f49');
-    c.fillStyle = p2; c.beginPath(); c.arc(0, 0, 14, 0, Math.PI * 2); c.fill();
-    c.restore();
+    // Periodic sparkling shooting comet across upper cosmos
+    const cometCycle = time % 5.2;
+    if (cometCycle < 1.45) {
+      const u = cometCycle / 1.45;
+      drawCosmicComet(c, W * (0.05 + u * 0.90), H * (0.08 + u * 0.28), 86, 0.30, Math.sin(u * Math.PI) * 0.92);
+    }
   }
 
   /* -----------------------------------------------------------------------
@@ -1687,60 +2070,136 @@
     'and your time is up!'
   ];
 
-  function drawAxolotlRopePuller(c, x, y, time, pullAmt = 0, scale = 1) {
+  function drawAxolotlRopePuller(c, x, y, time, pullAmt = 0, scale = 1, mood = 'idle') {
     c.save();
     c.translate(x, y);
     c.scale(scale, scale);
-    // Lean back when tugging the rope!
-    const lean = pullAmt * 0.24;
+
+    // Expressive body pose by mood!
+    const bounce = mood === 'defeat'
+      ? Math.abs(Math.sin(time * 9)) * 7
+      : (mood === 'hit' ? Math.sin(time * 36) * 2.5 : (mood === 'warn' ? 3 : Math.sin(time * 3.5) * 1.5));
+    const lean = mood === 'pull' ? (0.28 + pullAmt * 0.14) : (mood === 'warn' ? -0.14 : (mood === 'hit' ? 0.16 : pullAmt * 0.18));
+    c.translate(0, -bounce);
     c.rotate(lean);
 
-    // Cute tail
+    // Cute animated tail
+    const tailWag = mood === 'pull' ? Math.sin(time * 16) * 6 : (mood === 'defeat' ? Math.sin(time * 12) * 5 : Math.sin(time * 5) * 3);
     c.fillStyle = '#f9a8d4'; c.strokeStyle = '#db2777'; c.lineWidth = 1.4;
-    c.beginPath(); c.moveTo(8, -8); c.quadraticCurveTo(24, -12, 26, -22 + Math.sin(time * 6) * 3); c.quadraticCurveTo(18, -2, 6, -1); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(8, -8); c.quadraticCurveTo(24, -12, 27, -22 + tailWag); c.quadraticCurveTo(18, -2, 6, -1); c.closePath(); c.fill(); c.stroke();
 
-    // Little feet planted firmly on the patio
+    // Little feet planted firmly (or hopping on defeat)
     c.fillStyle = '#fbcfe8'; c.strokeStyle = '#db2777'; c.lineWidth = 1.3;
-    c.beginPath(); c.ellipse(-6, -2, 5, 3, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.beginPath(); c.ellipse(6, -2, 5, 3, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(-6, -2, 5.2, 3, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(6, -2, 5.2, 3, 0, 0, Math.PI * 2); c.fill(); c.stroke();
 
-    // Body + festive bandana
-    c.beginPath(); c.ellipse(0, -14, 12, 13, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    // Body + festive red bandana
+    c.beginPath(); c.ellipse(0, -14, 12.5, 13, 0, 0, Math.PI * 2); c.fill(); c.stroke();
     c.fillStyle = '#ef4444';
-    c.beginPath(); c.moveTo(-10, -22); c.lineTo(10, -22); c.lineTo(0, -14); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-10.5, -22); c.lineTo(10.5, -22); c.lineTo(0, -13); c.closePath(); c.fill();
 
-    // Frilly gills
-    c.strokeStyle = '#ec4899'; c.lineWidth = 3.0; c.lineCap = 'round';
-    [[-11, -34, -21, -39], [-12, -30, -22, -30], [-11, -26, -19, -23],
-     [11, -34, 21, -39], [12, -30, 22, -30], [11, -26, 19, -23]].forEach(([x1, y1, x2, y2]) => {
+    // Frilly gills (perk up when startled/pulling!)
+    const gillPerk = mood === 'hit' ? -5 : (mood === 'pull' ? -2 : 0);
+    c.strokeStyle = mood === 'pull' ? '#f43f5e' : '#ec4899'; c.lineWidth = 3.2; c.lineCap = 'round';
+    [[-11, -34, -22, -40 + gillPerk], [-12, -30, -23, -30 + gillPerk * 0.5], [-11, -26, -20, -23],
+     [11, -34, 22, -40 + gillPerk],   [12, -30, 23, -30 + gillPerk * 0.5],   [11, -26, 20, -23]].forEach(([x1, y1, x2, y2]) => {
       c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
     });
 
-    // Head + cheeky grin
+    // Head
     c.fillStyle = '#fbcfe8'; c.strokeStyle = '#db2777'; c.lineWidth = 1.5;
-    c.beginPath(); c.ellipse(0, -31, 14, 11, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#0f172a';
-    c.beginPath(); c.arc(-5, -32, 2.0, 0, Math.PI * 2); c.arc(5, -32, 2.0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#ffffff';
-    c.beginPath(); c.arc(-5.6, -32.7, 0.8, 0, Math.PI * 2); c.arc(4.4, -32.7, 0.8, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#be185d'; c.lineWidth = 1.5;
-    c.beginPath(); c.arc(0, -28.5, 4.0, 0.15, Math.PI - 0.15); c.stroke();
+    c.beginPath(); c.ellipse(0, -31, 14.5, 11.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
 
-    // Arms reaching up/forward holding the rope!
-    const handY = -20 + pullAmt * 10;
-    c.strokeStyle = '#fbcfe8'; c.lineWidth = 4.6;
-    c.beginPath(); c.moveTo(-6, -18); c.lineTo(-15, handY); c.moveTo(4, -18); c.lineTo(-11, handY + 2); c.stroke();
-    c.strokeStyle = '#db2777'; c.lineWidth = 1.2;
-    c.beginPath(); c.arc(-14, handY, 3.2, 0, Math.PI * 2); c.stroke();
+    // Rosy flushed cheeks (extra rosy when pulling hard!)
+    c.fillStyle = mood === 'pull' ? 'rgba(225, 29, 72, 0.58)' : 'rgba(244, 63, 94, 0.34)';
+    c.beginPath(); c.ellipse(-8.8, -28.5, 2.8, 1.8, 0, 0, Math.PI * 2); c.ellipse(8.8, -28.5, 2.8, 1.8, 0, 0, Math.PI * 2); c.fill();
 
-    // Effort sparkles when tugging hard!
-    if (pullAmt > 0.25) {
-      c.fillStyle = '#fde047'; c.font = '800 10px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center';
-      c.fillText('¡JALÓN!', 0, -49);
+    // 5 DISTINCT ANIMATED FACIAL EXPRESSIONS!
+    c.strokeStyle = '#0f172a'; c.fillStyle = '#0f172a'; c.lineWidth = 1.8;
+    if (mood === 'pull') {
+      // Tight squeezed > < effort eyes + wide laughing/straining grin + sweat drops!
+      c.beginPath();
+      c.moveTo(-8, -34); c.lineTo(-4, -32); c.lineTo(-8, -30);
+      c.moveTo(8, -34);  c.lineTo(4, -32);  c.lineTo(8, -30);
+      c.stroke();
+      // Open straining D-grin
+      c.fillStyle = '#be185d';
+      c.beginPath(); c.roundRect(-5, -28.5, 10, 5.2, [1, 1, 4, 4]); c.fill();
+      c.fillStyle = '#ffffff'; c.fillRect(-3.8, -28.2, 7.6, 1.8);
+      // Flying cyan sweat drops!
+      const sw = (time * 32) % 10;
+      c.fillStyle = '#38bdf8';
+      c.beginPath(); c.arc(14 + sw * 0.4, -39 + sw * 0.5, 2.3, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(-14 - sw * 0.3, -38 + sw * 0.4, 1.8, 0, Math.PI * 2); c.fill();
+    } else if (mood === 'warn') {
+      // Mischievous cheeky crouched anticipation face! Wide sparkling eyes + puckered "o"
+      c.beginPath(); c.arc(-5, -32, 2.5, 0, Math.PI * 2); c.arc(5, -32, 2.5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(-5.6, -32.9, 1.0, 0, Math.PI * 2); c.arc(4.4, -32.9, 1.0, 0, Math.PI * 2); c.fill();
+      // Raised mischievous eyebrows
+      c.strokeStyle = '#9d174d'; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(-8, -36.5); c.lineTo(-3, -35.5); c.moveTo(8, -37.2); c.lineTo(3, -35.5); c.stroke();
+      c.fillStyle = '#be185d';
+      c.beginPath(); c.ellipse(0, -27.5, 2.8, 2.4, 0, 0, Math.PI * 2); c.fill();
+    } else if (mood === 'hit') {
+      // Startled shocked O_O eyes + tiny shock sparks!
+      c.fillStyle = '#ffffff'; c.strokeStyle = '#0f172a'; c.lineWidth = 1.4;
+      c.beginPath(); c.arc(-5.2, -32, 3.2, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.arc(5.2, -32, 3.2, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#0f172a';
+      c.beginPath(); c.arc(-5.2, -32, 1.2, 0, Math.PI * 2); c.arc(5.2, -32, 1.2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#be185d';
+      c.beginPath(); c.ellipse(0, -27.2, 2.4, 3.2, 0, 0, Math.PI * 2); c.fill();
+      // Shock ticks near head
+      c.strokeStyle = '#fde047'; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(-16, -42); c.lineTo(-11, -39); c.moveTo(16, -42); c.lineTo(11, -39); c.stroke();
+    } else if (mood === 'defeat') {
+      // Cheerful celebratory ^ ^ eyes when player wins!
+      c.strokeStyle = '#0f172a'; c.lineWidth = 2.0;
+      c.beginPath(); c.arc(-5.2, -31.5, 2.8, Math.PI, 0); c.stroke();
+      c.beginPath(); c.arc(5.2, -31.5, 2.8, Math.PI, 0); c.stroke();
+      c.fillStyle = '#be185d';
+      c.beginPath(); c.arc(0, -28, 4.4, 0, Math.PI); c.fill();
+    } else {
+      // Idle playful sly grin glancing toward the piñata!
+      c.beginPath(); c.arc(-6, -32, 2.1, 0, Math.PI * 2); c.arc(4, -32, 2.1, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(-6.6, -32.8, 0.85, 0, Math.PI * 2); c.arc(3.4, -32.8, 0.85, 0, Math.PI * 2); c.fill();
+      // Playful smirk
+      c.strokeStyle = '#be185d'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(-3.5, -28.2); c.quadraticCurveTo(1, -25.8, 5, -29.2); c.stroke();
     }
-    c.restore();
 
-    return { handX: x - 14 * scale + pullAmt * 5, handY: y + (-20 + pullAmt * 10) * scale };
+    // Arms holding the rope (or raised cheering on defeat!)
+    const handY = mood === 'defeat' ? -30 : (-20 + pullAmt * 11);
+    const handX = mood === 'defeat' ? -15 : (-15 + pullAmt * 4);
+    c.strokeStyle = '#fbcfe8'; c.lineWidth = 4.6; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-6, -18); c.lineTo(handX, handY);
+    c.moveTo(4, -18);  c.lineTo(mood === 'defeat' ? 14 : (handX + 4), mood === 'defeat' ? -30 : (handY + 2));
+    c.stroke();
+    c.strokeStyle = '#db2777'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(handX, handY, 3.2, 0, Math.PI * 2); c.stroke();
+
+    // Crisp expressive speech pill above Axolotl!
+    const callouts = {
+      pull:   { txt: '¡JALÓN!', col: '#fb7185' },
+      warn:   { txt: '¡JEJE...!', col: '#facc15' },
+      hit:    { txt: '¡AY!', col: '#67e8f9' },
+      defeat: { txt: '¡BRAVO!', col: '#34d399' }
+    };
+    if (callouts[mood]) {
+      const co = callouts[mood];
+      c.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
+      const tw = c.measureText(co.txt).width + 12;
+      c.fillStyle = 'rgba(8, 12, 26, 0.88)'; c.strokeStyle = co.col; c.lineWidth = 1.3;
+      c.beginPath(); c.roundRect(-tw * 0.5, -58, tw, 17, 8.5); c.fill(); c.stroke();
+      c.fillStyle = co.col; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(co.txt, 0, -49.5);
+    }
+
+    c.restore();
+    return { handX: x + handX * scale, handY: y + (handY - bounce) * scale };
   }
 
   // Pure Canvas 2D Monument Statue: "CRI-KRÍ" (static, respectful bronze plaza sculpture)
@@ -1866,7 +2325,7 @@
     c.restore();
   }
 
-  function drawPinataPlazaBackdrop(c, W, H, time, selectedDino, cheerPulse = 0, lang = 'es', pullLift = 0) {
+  function drawPinataPlazaBackdrop(c, W, H, time, selectedDino, cheerPulse = 0, lang = 'es', pullLift = 0, axoMood = 'idle') {
     const isMob = W < 560;
     const horizY = H * 0.69;
 
@@ -2153,12 +2612,26 @@
     c.fillRect(pilW - 2, beamY - 5, W - (pilW - 2) * 2, 8);
     c.strokeRect(pilW - 2, beamY - 5, W - (pilW - 2) * 2, 8);
 
-    // 8. Static Bronze Monument Statue "CRI-KRÍ" on the left patio (NO jarocha, NO fake animated cricket!)
-    drawCriKriStatue(c, W * (isMob ? 0.095 : 0.09), H * 0.90, isMob ? 0.80 : 1.02);
+    // Soft warm hanging fiesta lanterns along the upper wooden beam
+    const lanCols = ['#f43f5e', '#facc15', '#06b6d4', '#a855f7'];
+    for (let l = 0; l < 4; l++) {
+      const lx = W * (0.14 + l * 0.24);
+      const ly = beamY + 18 + Math.sin(time * 2.1 + l) * 1.5;
+      const lg = c.createRadialGradient(lx, ly, 2, lx, ly, 24);
+      lg.addColorStop(0, 'rgba(255, 240, 180, 0.45)'); lg.addColorStop(1, 'rgba(255, 200, 100, 0)');
+      c.fillStyle = lg; c.beginPath(); c.arc(lx, ly, 24, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#fde68a'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(lx, beamY + 3); c.lineTo(lx, ly - 7); c.stroke();
+      c.fillStyle = lanCols[l]; c.strokeStyle = '#fffbeb'; c.lineWidth = 0.9;
+      c.beginPath(); c.ellipse(lx, ly, 7.5, 9, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    }
 
-    // 9. Axolotl standing on the right patio physically pulling the rope!
-    const axoX = W * (isMob ? 0.88 : 0.87), axoY = H * 0.88;
-    const ropeHand = drawAxolotlRopePuller(c, axoX, axoY, time, pullLift, isMob ? 0.82 : 1.0);
+    // 8. ENLARGED Static Bronze Monument Statue "CRI-KRÍ" on the left patio!
+    drawCriKriStatue(c, W * (isMob ? 0.115 : 0.10), H * 0.92, isMob ? 1.06 : 1.40);
+
+    // 9. Hyper-Expressive Axolotl standing on the right patio physically pulling the rope!
+    const axoX = W * (isMob ? 0.88 : 0.87), axoY = H * 0.89;
+    const ropeHand = drawAxolotlRopePuller(c, axoX, axoY, time, pullLift, isMob ? 0.86 : 1.06, axoMood);
 
     // 10. 4 Cheering & Singing Dinos reciting the COMPLETE traditional piñata song!
     const cheering = DINO_IDS.filter(id => id !== selectedDino);
@@ -2701,6 +3174,16 @@
     if (!isMob) drawOrizabaVector(c, 'pambazo', deskX + deskW * 0.80, deskY + 3, time, { scale: 0.56 });
     c.restore();
 
+    // Subtle floating golden dust motes illuminated by the classroom pendant lamps!
+    c.fillStyle = 'rgba(255, 242, 195, 0.42)';
+    for (let d = 0; d < 12; d++) {
+      const mx = bx + ((d * 61 + Math.sin(time * 0.7 + d) * 18) % Math.max(40, bw));
+      const my = ceilH + 22 + ((d * 43 + Math.cos(time * 0.6 + d * 1.3) * 14) % Math.max(40, H * 0.36));
+      c.globalAlpha = 0.25 + 0.4 * Math.sin(time * 2.2 + d);
+      c.beginPath(); c.arc(mx, my, 1.3 + (d % 2) * 0.6, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+
     return { bx, by, bw, bh, wallBot, rugY, rugH, deskX, deskY };
   }
 
@@ -2834,88 +3317,329 @@
   /* -----------------------------------------------------------------------
      14. MODE 06 VOLCANIC PICO DE ORIZABA + RICH FUMAROLAS (Escudo de Obsidiana!)
      ----------------------------------------------------------------------- */
-  function drawObsidianVolcanoBackdrop(c, W, H, time, intensity = 0.3, flash = 0) {
-    const sg = c.createLinearGradient(0, 0, 0, H);
-    sg.addColorStop(0, '#070614'); sg.addColorStop(0.45, '#2b0f26'); sg.addColorStop(0.78, '#7c1d1d'); sg.addColorStop(1, '#1c0c12');
-    c.fillStyle = sg; c.fillRect(0, 0, W, H);
+  // Helper: Draw a stylized burning pine tree with animated flickering flames & rising smoke
+  function drawBurningPine(c, x, y, h, time, seed = 0) {
+    c.save();
+    c.translate(x, y);
+    // Rising smoke wisp from charred canopy
+    const su = (time * 0.38 + seed * 0.23) % 1;
+    c.fillStyle = `rgba(38, 26, 32, ${(0.42 * Math.sin(su * Math.PI)).toFixed(2)})`;
+    c.beginPath(); c.arc(Math.sin(time + seed) * 5 + su * 14, -h - su * 28, 6 + su * 10, 0, Math.PI * 2); c.fill();
 
+    // Charred pine trunk & tiered dark evergreen silhouette
+    c.fillStyle = '#1c0f13';
+    c.fillRect(-2.5, -h * 0.35, 5, h * 0.35);
+    c.beginPath();
+    c.moveTo(0, -h); c.lineTo(-h * 0.30, -h * 0.56); c.lineTo(-h * 0.14, -h * 0.56);
+    c.lineTo(-h * 0.38, -h * 0.26); c.lineTo(h * 0.38, -h * 0.26);
+    c.lineTo(h * 0.14, -h * 0.56); c.lineTo(h * 0.30, -h * 0.56);
+    c.closePath(); c.fill();
+
+    // Warm orange rim backlit glow on canopy
+    c.strokeStyle = 'rgba(251, 146, 60, 0.52)'; c.lineWidth = 1.3; c.stroke();
+
+    // Live animated layered flames licking up the burning tree!
+    const flicker = Math.sin(time * 13 + seed * 3.1);
+    const flames = [
+      { fx: -h * 0.16, fy: -h * 0.32, fw: 5.5, fh: 11 + flicker * 2.5 },
+      { fx:  h * 0.12, fy: -h * 0.38, fw: 5.0, fh: 10 - flicker * 2.0 },
+      { fx:  0,        fy: -h * 0.66, fw: 6.2, fh: 13 + flicker * 3.0 }
+    ];
+    flames.forEach(fl => {
+      c.fillStyle = 'rgba(239, 68, 68, 0.85)';
+      c.beginPath();
+      c.moveTo(fl.fx - fl.fw, fl.fy);
+      c.quadraticCurveTo(fl.fx - fl.fw * 0.4, fl.fy - fl.fh * 0.65, fl.fx + flicker * 1.6, fl.fy - fl.fh);
+      c.quadraticCurveTo(fl.fx + fl.fw * 0.4, fl.fy - fl.fh * 0.65, fl.fx + fl.fw, fl.fy);
+      c.closePath(); c.fill();
+      c.fillStyle = 'rgba(251, 191, 36, 0.92)';
+      c.beginPath();
+      c.moveTo(fl.fx - fl.fw * 0.55, fl.fy);
+      c.quadraticCurveTo(fl.fx, fl.fy - fl.fh * 0.55, fl.fx + flicker * 1.0, fl.fy - fl.fh * 0.68);
+      c.quadraticCurveTo(fl.fx + fl.fw * 0.4, fl.fy - fl.fh * 0.35, fl.fx + fl.fw * 0.55, fl.fy);
+      c.closePath(); c.fill();
+    });
+    c.restore();
+  }
+
+  // Helper: Draw realistic multi-layered glowing lava river stream
+  function drawLavaRiver(c, pts, width, time, seed = 0) {
+    c.save();
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    function trace() {
+      c.beginPath();
+      c.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i += 2) {
+        c.quadraticCurveTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+      }
+      c.stroke();
+    }
+    // 1. Dark cooled basalt crust halo
+    c.strokeStyle = 'rgba(40, 12, 10, 0.92)'; c.lineWidth = width + 7; trace();
+    // 2. Deep crimson radiating glow
+    c.strokeStyle = 'rgba(185, 28, 28, 0.90)'; c.shadowColor = '#ea580c'; c.shadowBlur = 18; c.lineWidth = width + 2.5; trace();
+    // 3. Vibrant molten orange flow
+    const pulse = 0.85 + 0.15 * Math.sin(time * 5.2 + seed);
+    c.strokeStyle = `rgba(249, 115, 22, ${pulse.toFixed(2)})`; c.lineWidth = width * 0.78; c.shadowBlur = 10; trace();
+    // 4. White-hot flowing inner magma vein!
+    c.strokeStyle = 'rgba(254, 240, 138, 0.94)'; c.lineWidth = width * 0.32; c.shadowBlur = 6;
+    c.setLineDash([14, 9]); c.lineDashOffset = -(time * (28 + seed * 4));
+    trace();
+    c.setLineDash([]);
+    c.restore();
+  }
+
+  // Helper: 4 Panicked Classmate Dinos running wildly left & right on both flanks!
+  function drawPanickedFleeingDinos(c, W, groundY, time, selectedDino, lang = 'es') {
+    const isMob = W < 540;
+    const runners = DINO_IDS.filter(id => id !== selectedDino);
+    const panicEs = ['¡CORRAN!', '¡LA LAVA!', '¡ESCÚDATE!', '¡QUÉ CALOR!'];
+    const panicEn = ['RUN!!', 'THE LAVA!', 'SHIELD UP!', 'TOO HOT!'];
+    const shoutIdx = Math.floor(time * 1.1) % runners.length;
+
+    runners.forEach((dinoId, i) => {
+      const onRight = i >= 2;
+      const laneIdx = i % 2;
+      // Keep them strictly on left & right flanks so center hero dino & falling meteors stay crystal clear!
+      const minX = onRight ? W * 0.65 : W * 0.05;
+      const maxX = onRight ? W * 0.95 : W * 0.35;
+      const span = Math.max(24, maxX - minX);
+      const speed = 1.45 + laneIdx * 0.42 + (i % 3) * 0.18;
+      const wave = Math.sin(time * speed + i * 2.1);
+      const dir = Math.cos(time * speed + i * 2.1) >= 0 ? 1 : -1;
+      const x = minX + ((wave + 1) * 0.5) * span;
+      const hop = Math.abs(Math.sin(time * (14 + i * 1.5))) * (isMob ? 7 : 10);
+      const y = groundY - hop - (laneIdx === 1 ? 1 : 0);
+      const sc = isMob ? 0.52 : 0.68;
+
+      c.save();
+      // Tiny scared shadow
+      c.fillStyle = 'rgba(0,0,0,0.42)';
+      c.beginPath(); c.ellipse(x, groundY + 1, 14 * sc, 4 * sc, 0, 0, Math.PI * 2); c.fill();
+      drawDino(c, dinoId, x, y, { scale: sc, facing: dir, legPhase: time * 24 + i * 2 });
+
+      // Little flying panic sweat drop & exclamation mark!
+      c.fillStyle = '#38bdf8';
+      c.beginPath(); c.arc(x - dir * 10 * sc, y - 34 * sc, 2.2, 0, Math.PI * 2); c.fill();
+
+      if (i === shoutIdx) {
+        const txt = (lang === 'es' ? panicEs : panicEn)[i];
+        c.font = `800 ${isMob ? 7.5 : 9}px "Plus Jakarta Sans", sans-serif`;
+        const tw = c.measureText(txt).width + 10;
+        const bx = Math.max(tw * 0.5 + 4, Math.min(W - tw * 0.5 - 4, x));
+        const by = y - (isMob ? 36 : 44);
+        c.fillStyle = 'rgba(127, 29, 29, 0.90)'; c.strokeStyle = '#fde047'; c.lineWidth = 1.1;
+        c.beginPath(); c.roundRect(bx - tw * 0.5, by - 8, tw, 16, 8); c.fill(); c.stroke();
+        c.fillStyle = '#fef9c3'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(txt, bx, by);
+      }
+      c.restore();
+    });
+  }
+
+  function drawObsidianVolcanoBackdrop(c, W, H, time, intensity = 0.3, flash = 0, selectedDino = 'rex', lang = 'es') {
+    const vx = W * 0.50;
+    const craterY = H * 0.27;
+    const groundY = H * 0.83;
+
+    // 1. Dramatic Layered Volcanic Storm Sky (deep twilight indigo -> plum -> fiery magma horizon!)
+    const sg = c.createLinearGradient(0, 0, 0, groundY);
+    sg.addColorStop(0.00, '#09091e');
+    sg.addColorStop(0.28, '#231333');
+    sg.addColorStop(0.56, '#5c1824');
+    sg.addColorStop(0.82, '#b9361c');
+    sg.addColorStop(1.00, '#f59e0b');
+    c.fillStyle = sg; c.fillRect(0, 0, W, groundY + 4);
+
+    // Subtle stars peeking high above the smoke layer
+    for (let i = 0; i < 24; i++) {
+      const st = BG_STARS[i];
+      if (st.ny > 0.24) continue;
+      c.globalAlpha = 0.35 + 0.45 * Math.sin(time * 2.5 + st.p);
+      c.fillStyle = '#fde68a';
+      c.beginPath(); c.arc(st.nx * W, st.ny * H, st.r * 0.9, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+
+    // Drifting fire-lit volcanic ash clouds high across the sky
+    for (let i = 0; i < 5; i++) {
+      const clx = ((i * 220 + time * (10 + i * 2.2)) % (W + 220)) - 110;
+      const cly = H * (0.14 + (i % 3) * 0.08);
+      const clG = c.createLinearGradient(clx, cly - 14, clx, cly + 14);
+      clG.addColorStop(0, 'rgba(30, 18, 36, 0.72)');
+      clG.addColorStop(1, 'rgba(180, 60, 30, 0.38)');
+      c.fillStyle = clG;
+      c.beginPath();
+      c.ellipse(clx, cly, 62, 16, 0, 0, Math.PI * 2);
+      c.ellipse(clx + 34, cly - 5, 42, 13, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Volcanic storm lightning flash!
     if (flash > 0.05) {
       c.fillStyle = `rgba(255, 224, 150, ${(flash * 0.22).toFixed(2)})`;
       c.fillRect(0, 0, W, H);
-      c.strokeStyle = `rgba(255, 240, 190, ${flash.toFixed(2)})`; c.lineWidth = 2.2;
+      c.strokeStyle = `rgba(255, 248, 210, ${flash.toFixed(2)})`; c.lineWidth = 2.4;
+      c.shadowColor = '#fde047'; c.shadowBlur = 12;
       c.beginPath();
-      c.moveTo(W * 0.24, 0); c.lineTo(W * 0.21, H * 0.18); c.lineTo(W * 0.26, H * 0.22); c.lineTo(W * 0.22, H * 0.42);
+      c.moveTo(W * 0.22, 0); c.lineTo(W * 0.19, H * 0.15); c.lineTo(W * 0.24, H * 0.19); c.lineTo(W * 0.20, H * 0.36);
       c.stroke();
+      c.shadowBlur = 0;
     }
 
-    const vx = W * 0.50, craterY = H * 0.32, groundY = H * 0.83;
+    // 2. Distant Smoking Mountain Ridge Silhouettes behind the volcano
+    c.fillStyle = '#26121d';
+    c.beginPath(); c.moveTo(0, groundY);
+    c.quadraticCurveTo(W * 0.14, H * 0.56, W * 0.32, H * 0.68);
+    c.lineTo(W * 0.68, H * 0.68);
+    c.quadraticCurveTo(W * 0.86, H * 0.54, W, H * 0.64);
+    c.lineTo(W, groundY); c.closePath(); c.fill();
 
-    // Rich billowing volcanic FUMAROLAS rising continuously from Pico de Orizaba!
-    drawFumarola(c, vx, craterY + 2, time, {
-      scale: Math.max(0.95, W / 720),
-      driftX: 62, riseY: 130, count: 10,
-      tint: 'rgba(195, 165, 165, ', speed: 0.34 + intensity * 0.18, warmGlow: true
+    // 3. Erupting Lava Fountain Arcs & Billowing Fumarolas from Pico de Orizaba!
+    drawFumarola(c, vx, craterY + 4, time, {
+      scale: Math.max(1.0, W / 680),
+      driftX: 72, riseY: 140, count: 11,
+      tint: 'rgba(180, 145, 148, ', speed: 0.34 + intensity * 0.18, warmGlow: true
     });
-    drawFumarola(c, vx - 6, craterY + 4, time + 0.5, {
-      scale: Math.max(0.8, W / 820),
-      driftX: -40, riseY: 108, count: 7,
-      tint: 'rgba(140, 110, 125, ', speed: 0.28 + intensity * 0.14, warmGlow: true
+    drawFumarola(c, vx - 8, craterY + 6, time + 0.45, {
+      scale: Math.max(0.82, W / 800),
+      driftX: -52, riseY: 115, count: 8,
+      tint: 'rgba(120, 88, 102, ', speed: 0.28 + intensity * 0.14, warmGlow: true
     });
 
-    const cg = c.createRadialGradient(vx, craterY, 8, vx, craterY, 95 + Math.sin(time * 6) * 14);
-    cg.addColorStop(0, 'rgba(255, 240, 150, 0.92)');
-    cg.addColorStop(0.35, 'rgba(249, 115, 22, 0.56)');
+    // Incandescent crater bloom
+    const cg = c.createRadialGradient(vx, craterY, 8, vx, craterY, 118 + Math.sin(time * 6) * 14);
+    cg.addColorStop(0, 'rgba(255, 248, 195, 0.96)');
+    cg.addColorStop(0.28, 'rgba(251, 146, 60, 0.68)');
+    cg.addColorStop(0.62, 'rgba(220, 38, 38, 0.28)');
     cg.addColorStop(1, 'rgba(220, 38, 38, 0)');
-    c.fillStyle = cg; c.beginPath(); c.arc(vx, craterY, 110, 0, Math.PI * 2); c.fill();
+    c.fillStyle = cg; c.beginPath(); c.arc(vx, craterY, 128, 0, Math.PI * 2); c.fill();
 
-    c.fillStyle = '#18101c';
-    c.beginPath();
-    c.moveTo(W * 0.04, groundY);
-    c.quadraticCurveTo(W * 0.28, H * 0.58, vx - 28, craterY);
-    c.lineTo(vx + 28, craterY);
-    c.quadraticCurveTo(W * 0.72, H * 0.58, W * 0.96, groundY);
-    c.closePath(); c.fill();
-
-    c.fillStyle = 'rgba(226, 232, 240, 0.24)';
-    c.beginPath();
-    c.moveTo(vx - 28, craterY); c.lineTo(vx - 72, craterY + 56); c.lineTo(vx - 36, craterY + 42);
-    c.lineTo(vx - 12, craterY + 62); c.lineTo(vx + 20, craterY + 38); c.lineTo(vx + 68, craterY + 54);
-    c.lineTo(vx + 28, craterY); c.closePath(); c.fill();
-
-    const lavaPulse = 0.72 + 0.28 * Math.sin(time * 5.2);
-    c.strokeStyle = `rgba(251, 146, 60, ${lavaPulse.toFixed(2)})`; c.lineWidth = 4.2;
-    c.shadowColor = '#f97316'; c.shadowBlur = 12;
-    c.beginPath();
-    c.moveTo(vx - 10, craterY + 4); c.quadraticCurveTo(vx - 40, craterY + 65, vx - 88, groundY - 24);
-    c.moveTo(vx + 8, craterY + 4);  c.quadraticCurveTo(vx + 45, craterY + 75, vx + 96, groundY - 18);
-    c.moveTo(vx, craterY + 4);      c.quadraticCurveTo(vx + 6, craterY + 55, vx - 14, groundY - 30);
-    c.stroke();
+    // Parabolic molten magma fountain droplets arcing out of the caldera!
+    for (let b = 0; b < 8; b++) {
+      const u = (time * 0.85 + b * 0.125) % 1;
+      const spread = (b % 2 === 0 ? 1 : -1) * (24 + (b % 4) * 16);
+      const bx = vx + spread * u;
+      const by = craterY - Math.sin(u * Math.PI) * (54 + (b % 3) * 20) + u * 28;
+      c.fillStyle = u < 0.4 ? '#fef08a' : '#f97316';
+      c.shadowColor = '#f97316'; c.shadowBlur = 8;
+      c.beginPath(); c.arc(bx, by, 2.4 + (1 - u) * 2.0, 0, Math.PI * 2); c.fill();
+    }
     c.shadowBlur = 0;
 
+    // 4. Sculpted Detailed Stratovolcano: PICO DE ORIZABA (Citlaltépetl)!
+    const baseL = W * 0.01, baseR = W * 0.99;
+    const vBodyG = c.createLinearGradient(vx, craterY, vx, groundY);
+    vBodyG.addColorStop(0.0, '#2a1826');
+    vBodyG.addColorStop(0.45, '#1d121f');
+    vBodyG.addColorStop(1.0, '#120a13');
+    c.fillStyle = vBodyG;
+    c.beginPath();
+    c.moveTo(baseL, groundY);
+    c.lineTo(W * 0.16, H * 0.65);
+    c.lineTo(W * 0.30, H * 0.51);
+    c.lineTo(W * 0.41, H * 0.37);
+    c.lineTo(vx - 34, craterY);
+    c.lineTo(vx - 12, craterY + 7);
+    c.lineTo(vx + 10, craterY + 2);
+    c.lineTo(vx + 34, craterY);
+    c.lineTo(W * 0.60, H * 0.38);
+    c.lineTo(W * 0.72, H * 0.52);
+    c.lineTo(W * 0.85, H * 0.67);
+    c.lineTo(baseR, groundY);
+    c.closePath(); c.fill();
+
+    // Warm magma-bounced rim lighting along jagged rocky ridges!
+    c.fillStyle = 'rgba(234, 88, 12, 0.18)';
+    c.beginPath();
+    c.moveTo(vx - 34, craterY); c.lineTo(W * 0.30, H * 0.51); c.lineTo(W * 0.37, H * 0.55);
+    c.lineTo(vx - 18, craterY + 34); c.closePath(); c.fill();
+    c.beginPath();
+    c.moveTo(vx + 34, craterY); c.lineTo(W * 0.72, H * 0.52); c.lineTo(W * 0.65, H * 0.56);
+    c.lineTo(vx + 18, craterY + 34); c.closePath(); c.fill();
+
+    // Ash-streaked glacial snow ridges clinging to the upper cone!
+    c.fillStyle = 'rgba(241, 215, 210, 0.24)';
+    c.beginPath();
+    c.moveTo(vx - 34, craterY); c.lineTo(vx - 82, craterY + 64); c.lineTo(vx - 44, craterY + 46);
+    c.lineTo(vx - 16, craterY + 72); c.lineTo(vx + 14, craterY + 46); c.lineTo(vx + 48, craterY + 68);
+    c.lineTo(vx + 86, craterY + 58); c.lineTo(vx + 34, craterY); c.closePath(); c.fill();
+
+    // Glowing crater caldera rim
+    c.strokeStyle = '#fef08a'; c.lineWidth = 3.2;
+    c.shadowColor = '#f97316'; c.shadowBlur = 14;
+    c.beginPath(); c.moveTo(vx - 32, craterY + 2); c.lineTo(vx - 12, craterY + 8); c.lineTo(vx + 10, craterY + 3); c.lineTo(vx + 32, craterY + 2); c.stroke();
+    c.shadowBlur = 0;
+
+    // 5. Realistic Multi-Layered Flowing Lava Rivers cascading down the volcano!
+    drawLavaRiver(c, [
+      [vx - 14, craterY + 8], [vx - 42, craterY + 52], [vx - 36, craterY + 96],
+      [vx - 84, craterY + 138], [vx - 142, groundY - 22]
+    ], 7.5, time, 0);
+    drawLavaRiver(c, [
+      [vx + 10, craterY + 5], [vx + 38, craterY + 56], [vx + 62, craterY + 92],
+      [vx + 96, craterY + 136], [vx + 158, groundY - 18]
+    ], 8.2, time, 1.3);
+    drawLavaRiver(c, [
+      [vx - 2, craterY + 8], [vx + 14, craterY + 62], [vx - 12, craterY + 114],
+      [vx - 28, groundY - 24]
+    ], 6.4, time, 2.4);
+
+    // Subtle editorial mountain name plaque
     c.save();
     const label = '▲ PICO DE ORIZABA · CITLALTÉPETL ▲';
     c.font = '700 10px "Plus Jakarta Sans", sans-serif';
     const tw = c.measureText(label).width + 20;
-    c.fillStyle = 'rgba(10, 6, 18, 0.62)'; c.strokeStyle = 'rgba(235, 208, 140, 0.42)'; c.lineWidth = 1;
+    c.fillStyle = 'rgba(10, 6, 18, 0.72)'; c.strokeStyle = 'rgba(235, 208, 140, 0.50)'; c.lineWidth = 1.1;
     c.beginPath(); c.roundRect(vx - tw * 0.5, craterY - 26, tw, 18, 9); c.fill(); c.stroke();
     c.fillStyle = '#ebd08c'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(label, vx, craterY - 17);
     c.restore();
 
-    for (let i = 0; i < 28; i++) {
+    // 6. BURNING PINE FOREST & SCORCHING GRASS along the volcano foothills!
+    const isMob = W < 540;
+    const pinePositions = isMob
+      ? [[0.08, 40], [0.20, 48], [0.80, 46], [0.92, 38]]
+      : [[0.05, 50], [0.12, 62], [0.21, 46], [0.29, 38], [0.71, 42], [0.79, 54], [0.88, 60], [0.95, 44]];
+    pinePositions.forEach(([fx, fh], idx) => {
+      drawBurningPine(c, W * fx, groundY + 2, fh, time, idx);
+    });
+
+    // Flickering burning grass tufts right along the ridge (flanks)
+    for (let gx = 10; gx < W - 10; gx += (isMob ? 26 : 32)) {
+      if (Math.abs(gx - vx) < 58) continue; // keep center platform clean for hero dino
+      const fl = Math.sin(time * 12 + gx * 0.25) * 3;
+      c.strokeStyle = '#dc2626'; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(gx, groundY); c.lineTo(gx - 3 + fl * 0.4, groundY - 9 - Math.abs(fl)); c.stroke();
+      c.strokeStyle = '#facc15'; c.lineWidth = 1.3;
+      c.beginPath(); c.moveTo(gx + 4, groundY); c.lineTo(gx + 6 - fl * 0.4, groundY - 7 - Math.abs(fl * 0.8)); c.stroke();
+    }
+
+    // Glowing molten ground cracks along volcanic ridge
+    c.fillStyle = 'rgba(249, 115, 22, 0.28)';
+    c.fillRect(0, groundY - 4, W, 8);
+
+    // 7. Rising volcanic embers & ash sparks
+    for (let i = 0; i < 34; i++) {
       const ex = ((i * 97 + Math.sin(time * 1.4 + i) * 35) % W + W) % W;
-      const ey = H - (((time * (32 + (i % 5) * 14) + i * 47) % H));
-      c.fillStyle = i % 3 === 0 ? '#fde047' : '#fb923c';
-      c.globalAlpha = 0.35 + 0.55 * Math.sin(time * 5 + i);
-      c.beginPath(); c.arc(ex, ey, 1.4 + (i % 2), 0, Math.PI * 2); c.fill();
+      const ey = H - (((time * (36 + (i % 5) * 16) + i * 47) % H));
+      c.fillStyle = i % 3 === 0 ? '#fef08a' : '#fb923c';
+      c.globalAlpha = 0.40 + 0.55 * Math.sin(time * 5.5 + i);
+      c.beginPath(); c.arc(ex, ey, 1.4 + (i % 2) * 0.9, 0, Math.PI * 2); c.fill();
     }
     c.globalAlpha = 1;
 
+    // 8. Dark Basalt Foreground Ridge & Molten Seam
     const bg = c.createLinearGradient(0, groundY, 0, H);
-    bg.addColorStop(0, '#271929'); bg.addColorStop(1, '#09060e');
+    bg.addColorStop(0, '#2c161e'); bg.addColorStop(0.35, '#180c14'); bg.addColorStop(1, '#09050b');
     c.fillStyle = bg; c.fillRect(0, groundY, W, H - groundY);
-    c.strokeStyle = '#fb923c'; c.lineWidth = 2;
+    c.strokeStyle = '#fb923c'; c.lineWidth = 2.2;
+    c.shadowColor = '#f97316'; c.shadowBlur = 10;
     c.beginPath(); c.moveTo(0, groundY); c.lineTo(W, groundY); c.stroke();
+    c.shadowBlur = 0;
+
+    // 9. 4 PANICKED CLASSMATE DINOS running wildly back & forth on the left & right flanks!
+    drawPanickedFleeingDinos(c, W, groundY, time, selectedDino, lang);
 
     return groundY;
   }
@@ -3015,6 +3739,8 @@
     drawPinata,
     drawMexItem,
     drawFumarola,
+    drawIllustratedPlanet,
+    drawSpiralGalaxy,
     drawOrizabaVector,
     drawOrbitalCosmicBackdrop,
     drawPinataPlazaBackdrop,
