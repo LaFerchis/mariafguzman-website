@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=75" />
-  <link rel="stylesheet" href="css/research.css?v=75" />
-  <link rel="stylesheet" href="css/game.css?v=75" />
-  <link rel="stylesheet" href="css/atlas.css?v=75" />
+  <link rel="stylesheet" href="css/styles.css?v=78" />
+  <link rel="stylesheet" href="css/research.css?v=78" />
+  <link rel="stylesheet" href="css/game.css?v=78" />
+  <link rel="stylesheet" href="css/atlas.css?v=78" />
 </head>
 <body data-sky="game">
   <div class="sky-backdrop" aria-hidden="true"></div>
@@ -148,7 +148,7 @@
             <button type="button" class="diff-pill" data-diff="easy" data-gcopy="diffEasy">Easy</button>
             <button type="button" class="diff-pill is-active" data-diff="medium" data-gcopy="diffMedium">Medium</button>
             <button type="button" class="diff-pill" data-diff="hard" data-gcopy="diffHard">Hard</button>
-          </div>
+
         </div>
 
         <div class="arena-frame" id="arena-frame">
@@ -263,6 +263,11 @@
               <a href="research.html" class="go-disc-link" id="go-disc-link">Explore →</a>
             </div>
           </div>
+
+          <div class="fs-quick-pad is-hidden" id="fs-quick-pad" aria-label="Fullscreen controls">
+            <button type="button" class="fs-qbtn" id="fs-drop-btn" aria-label="Drop / Duck">↓</button>
+            <button type="button" class="fs-qbtn" id="fs-jump-btn" aria-label="Jump">↑</button>
+          </div>
         </div>
 
         <!-- Adaptive Mobile / Touch Controls (clean, roomy, zero overlap!) -->
@@ -290,7 +295,7 @@
         <section class="legend-panel" id="legend-panel" aria-labelledby="legend-title">
           <div class="legend-head">
             <p class="legend-kicker" id="legend-title" data-gcopy="legendTitle">✦ Visual Guide · Auto-Items</p>
-            <span class="legend-auto-pill" data-gcopy="legendAutoPill">AUTO ★</span>
+            <span class="legend-auto-pill" data-gcopy="legendAutoPill">AUTO ITEMS</span>
           </div>
           <div class="legend-group" id="legend-grab-group">
             <span class="legend-lbl is-grab" id="legend-grab-lbl">✅ GRAB (Auto-activates!)</span>
@@ -331,11 +336,11 @@
   </footer>
 
   <!-- NO js/audio.js here: site ambient audio never plays inside the arcade! -->
-  <script src="js/sky.js?v=75"></script>
-  <script src="js/supermenu.js?v=75"></script>
-  <script src="js/arcade-art.js?v=75"></script>
-  <script src="js/game.js?v=75"></script>
-  <script src="js/atlas-map.js?v=75"></script>
-  <script src="js/atlas.js?v=75"></script>
+  <script src="js/sky.js?v=78"></script>
+  <script src="js/supermenu.js?v=78"></script>
+  <script src="js/arcade-art.js?v=78"></script>
+  <script src="js/game.js?v=78"></script>
+  <script src="js/atlas-map.js?v=78"></script>
+  <script src="js/atlas.js?v=78"></script>
 </body>
 </html>

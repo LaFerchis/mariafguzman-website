@@ -39,8 +39,8 @@
     SPRITES[key] = { img, loaded: false };
     img.onload = () => { SPRITES[key].loaded = true; };
   }
-  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=75');
-  loadSprite('familia', 'assets/arcade/familia-orizaba.png?v=75');
+  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=78');
+  loadSprite('familia', 'assets/arcade/familia-orizaba.png?v=78');
 
   // Reusable animated volcanic fumarola plume (for Pico de Orizaba & Popocatépetl!)
   function drawFumarola(c, x, y, time, opts = {}) {
@@ -951,48 +951,50 @@
     c.lineTo(W, baseLine); c.closePath(); c.fill();
     c.restore();
 
-    // Layer 2: Detailed Pico de Orizaba (Citlaltépetl) w/ fumarola!
+    // Layer 2: Proportional Pico de Orizaba (Citlaltépetl) w/ fumarola (v78 mobile-safe!)
     const pSlow = (scrollX * 0.06) % (W + 340);
     const peakX = W * 0.64 - pSlow * 0.22;
-    const peakY = baseLine - Math.min(148, H * 0.30);
+    const peakH = Math.min(148, H * 0.30, W * 0.34);
+    const peakY = baseLine - peakH;
+    const halfW = peakH * 1.48;
+    const topW  = Math.max(7, peakH * 0.095);
+    const snH   = peakH * 0.35;
+    const snW   = halfW * 0.37;
     c.save();
     c.fillStyle = th.hillA;
     c.beginPath();
-    c.moveTo(peakX - 220, baseLine);
-    c.quadraticCurveTo(peakX - 88, peakY + 78, peakX - 14, peakY);
-    c.lineTo(peakX + 14, peakY);
-    c.quadraticCurveTo(peakX + 88, peakY + 78, peakX + 220, baseLine);
+    c.moveTo(peakX - halfW, baseLine);
+    c.quadraticCurveTo(peakX - halfW * 0.42, peakY + peakH * 0.54, peakX - topW, peakY);
+    c.lineTo(peakX + topW, peakY);
+    c.quadraticCurveTo(peakX + halfW * 0.42, peakY + peakH * 0.54, peakX + halfW, baseLine);
     c.closePath(); c.fill();
-    // Shaded eastern flank
     c.fillStyle = 'rgba(10, 8, 28, 0.34)';
     c.beginPath();
-    c.moveTo(peakX + 2, peakY); c.lineTo(peakX + 14, peakY);
-    c.quadraticCurveTo(peakX + 88, peakY + 78, peakX + 220, baseLine);
-    c.lineTo(peakX + 36, baseLine);
-    c.quadraticCurveTo(peakX + 16, peakY + 72, peakX + 2, peakY);
+    c.moveTo(peakX + topW * 0.15, peakY); c.lineTo(peakX + topW, peakY);
+    c.quadraticCurveTo(peakX + halfW * 0.42, peakY + peakH * 0.54, peakX + halfW, baseLine);
+    c.lineTo(peakX + halfW * 0.16, baseLine);
+    c.quadraticCurveTo(peakX + halfW * 0.08, peakY + peakH * 0.50, peakX + topW * 0.15, peakY);
     c.closePath(); c.fill();
-    // Proportional snow cap & ridges following the volcanic cone silhouette
-    const snH = Math.min(54, (baseLine - peakY) * 0.36);
-    c.fillStyle = th.sun === 'moon' ? 'rgba(226, 232, 240, 0.78)' : 'rgba(255, 248, 240, 0.88)';
+    c.fillStyle = th.sun === 'moon' ? 'rgba(226, 232, 240, 0.80)' : 'rgba(255, 248, 240, 0.90)';
     c.beginPath();
-    c.moveTo(peakX - 14, peakY);
-    c.lineTo(peakX + 14, peakY);
-    c.quadraticCurveTo(peakX + 34, peakY + snH * 0.62, peakX + 54, peakY + snH);
-    c.lineTo(peakX + 33, peakY + snH * 0.78);
-    c.lineTo(peakX + 16, peakY + snH * 1.05);
-    c.lineTo(peakX + 1,  peakY + snH * 0.74);
-    c.lineTo(peakX - 16, peakY + snH * 1.02);
-    c.lineTo(peakX - 33, peakY + snH * 0.78);
-    c.quadraticCurveTo(peakX - 44, peakY + snH * 0.88, peakX - 54, peakY + snH);
-    c.quadraticCurveTo(peakX - 34, peakY + snH * 0.62, peakX - 14, peakY);
+    c.moveTo(peakX - topW, peakY);
+    c.lineTo(peakX + topW, peakY);
+    c.quadraticCurveTo(peakX + snW * 0.62, peakY + snH * 0.60, peakX + snW, peakY + snH);
+    c.lineTo(peakX + snW * 0.62, peakY + snH * 0.78);
+    c.lineTo(peakX + snW * 0.30, peakY + snH * 1.04);
+    c.lineTo(peakX,              peakY + snH * 0.76);
+    c.lineTo(peakX - snW * 0.30, peakY + snH * 1.02);
+    c.lineTo(peakX - snW * 0.62, peakY + snH * 0.78);
+    c.lineTo(peakX - snW,        peakY + snH);
+    c.quadraticCurveTo(peakX - snW * 0.62, peakY + snH * 0.60, peakX - topW, peakY);
     c.closePath(); c.fill();
     c.fillStyle = 'rgba(15, 23, 42, 0.22)';
     c.beginPath();
-    c.moveTo(peakX + 2, peakY); c.lineTo(peakX + 14, peakY);
-    c.quadraticCurveTo(peakX + 34, peakY + snH * 0.62, peakX + 54, peakY + snH);
-    c.lineTo(peakX + 16, peakY + snH * 0.72);
+    c.moveTo(peakX + topW * 0.15, peakY); c.lineTo(peakX + topW, peakY);
+    c.quadraticCurveTo(peakX + snW * 0.62, peakY + snH * 0.60, peakX + snW, peakY + snH);
+    c.lineTo(peakX + snW * 0.30, peakY + snH * 0.72);
     c.closePath(); c.fill();
-    drawFumarola(c, peakX, peakY - 1, time, { scale: 0.76, driftX: -48, riseY: 50, count: 7, speed: 0.22 });
+    drawFumarola(c, peakX, peakY - 1, time, { scale: Math.max(0.45, peakH / 195), driftX: -46 * (peakH / 145), riseY: 44 * (peakH / 145), count: 7, speed: 0.22 });
     c.restore();
 
     // Layer 3: Midground lush rolling Veracruz hills + soft Palacio de Hierro dome silhouette in distance!
@@ -2392,65 +2394,67 @@
     c.quadraticCurveTo(W * 0.88, horizY - 66, W, horizY - 30);
     c.lineTo(W, horizY + 12); c.closePath(); c.fill();
 
-    // 3. MAJESTIC VOLCÁN POPOCATÉPETL (right-center, pure clean Canvas 2D vector!)
-    const vx = W * 0.68, vy = horizY - H * 0.45;
-    const vHalfW = Math.min(W * 0.36, 300);
+    // 3. MAJESTIC VOLCÁN POPOCATÉPETL (v78 — 100% proportional on portrait & landscape mobile!)
+    const vx = W * 0.68;
+    const vH = Math.min(horizY * 0.62, W * 0.38, 225);
+    const vy = horizY - vH;
+    const vHalfW = vH * 1.38;
+    const topW = Math.max(8, vH * 0.088);
+    const snH  = vH * 0.35;
+    const snW  = vHalfW * 0.37;
 
-    // Live animated fumarola drifting gracefully across the golden sky!
     drawFumarola(c, vx - 2, vy + 2, time, {
-      scale: Math.max(0.75, W / 840),
-      driftX: -72, riseY: 68, count: 9,
+      scale: Math.max(0.48, vH / 230),
+      driftX: -58 * (vH / 200), riseY: 56 * (vH / 200), count: 9,
       tint: 'rgba(255, 244, 232, ', speed: 0.19
     });
 
-    // Volcano main cone body (warm sunset-lit left slope, cool twilight right slope)
-    const vLeftG = c.createLinearGradient(vx - vHalfW, horizY, vx + 30, vy);
+    const vLeftG = c.createLinearGradient(vx - vHalfW, horizY, vx + topW * 1.6, vy);
     vLeftG.addColorStop(0, '#3a2b56'); vLeftG.addColorStop(0.65, '#614678'); vLeftG.addColorStop(1, '#8c698c');
     c.fillStyle = vLeftG;
     c.beginPath();
     c.moveTo(vx - vHalfW, horizY + 4);
-    c.quadraticCurveTo(vx - vHalfW * 0.42, vy + (horizY - vy) * 0.48, vx - 18, vy);
-    c.lineTo(vx + 18, vy);
-    c.quadraticCurveTo(vx + vHalfW * 0.42, vy + (horizY - vy) * 0.48, vx + vHalfW, horizY + 4);
+    c.quadraticCurveTo(vx - vHalfW * 0.42, vy + vH * 0.48, vx - topW, vy);
+    c.lineTo(vx + topW, vy);
+    c.quadraticCurveTo(vx + vHalfW * 0.42, vy + vH * 0.48, vx + vHalfW, horizY + 4);
     c.closePath(); c.fill();
 
-    // Shaded eastern flank
     c.fillStyle = 'rgba(28, 18, 48, 0.44)';
     c.beginPath();
-    c.moveTo(vx + 2, vy);
-    c.lineTo(vx + 18, vy);
-    c.quadraticCurveTo(vx + vHalfW * 0.42, vy + (horizY - vy) * 0.48, vx + vHalfW, horizY + 4);
+    c.moveTo(vx + topW * 0.12, vy);
+    c.lineTo(vx + topW, vy);
+    c.quadraticCurveTo(vx + vHalfW * 0.42, vy + vH * 0.48, vx + vHalfW, horizY + 4);
     c.lineTo(vx + vHalfW * 0.18, horizY + 4);
-    c.quadraticCurveTo(vx + 14, vy + (horizY - vy) * 0.50, vx + 2, vy);
+    c.quadraticCurveTo(vx + topW * 0.8, vy + vH * 0.50, vx + topW * 0.12, vy);
     c.closePath(); c.fill();
 
-    // Iconic snow cap (glinting warm peach-white on sunlit side, soft lavender-blue on shaded side)
-    const snL = c.createLinearGradient(vx - 60, vy, vx + 60, vy + 78);
+    const snL = c.createLinearGradient(vx - snW, vy, vx + snW, vy + snH);
     snL.addColorStop(0, '#fff7ed'); snL.addColorStop(0.55, '#fce7d6'); snL.addColorStop(1, '#cbd5e1');
     c.fillStyle = snL;
     c.beginPath();
-    c.moveTo(vx - 18, vy); c.lineTo(vx + 18, vy);
-    c.lineTo(vx + 86, vy + 76);
-    c.lineTo(vx + 56, vy + 66);
-    c.lineTo(vx + 34, vy + 82);
-    c.lineTo(vx + 12, vy + 68);
-    c.lineTo(vx - 10, vy + 84);
-    c.lineTo(vx - 34, vy + 70);
-    c.lineTo(vx - 58, vy + 80);
-    c.lineTo(vx - 82, vy + 72);
+    c.moveTo(vx - topW, vy); c.lineTo(vx + topW, vy);
+    c.quadraticCurveTo(vx + snW * 0.62, vy + snH * 0.58, vx + snW, vy + snH);
+    c.lineTo(vx + snW * 0.66, vy + snH * 0.82);
+    c.lineTo(vx + snW * 0.38, vy + snH * 1.05);
+    c.lineTo(vx + snW * 0.12, vy + snH * 0.84);
+    c.lineTo(vx - snW * 0.12, vy + snH * 1.06);
+    c.lineTo(vx - snW * 0.40, vy + snH * 0.84);
+    c.lineTo(vx - snW * 0.68, vy + snH * 1.00);
+    c.lineTo(vx - snW,        vy + snH * 0.94);
+    c.quadraticCurveTo(vx - snW * 0.62, vy + snH * 0.58, vx - topW, vy);
     c.closePath(); c.fill();
 
-    // Subtle shaded ridge lines inside the snow cap
     c.fillStyle = 'rgba(99, 102, 155, 0.28)';
     c.beginPath();
-    c.moveTo(vx + 4, vy); c.lineTo(vx + 18, vy);
-    c.lineTo(vx + 86, vy + 76); c.lineTo(vx + 56, vy + 66);
-    c.lineTo(vx + 34, vy + 82); c.lineTo(vx + 18, vy + 46);
+    c.moveTo(vx + topW * 0.2, vy); c.lineTo(vx + topW, vy);
+    c.quadraticCurveTo(vx + snW * 0.62, vy + snH * 0.58, vx + snW, vy + snH);
+    c.lineTo(vx + snW * 0.66, vy + snH * 0.82);
+    c.lineTo(vx + snW * 0.38, vy + snH * 1.05);
+    c.lineTo(vx + snW * 0.20, vy + snH * 0.60);
     c.closePath(); c.fill();
 
-    // Soft glowing caldera rim line
     c.strokeStyle = 'rgba(255, 224, 178, 0.65)'; c.lineWidth = 1.6;
-    c.beginPath(); c.moveTo(vx - 17, vy + 0.5); c.lineTo(vx + 17, vy + 0.5); c.stroke();
+    c.beginPath(); c.moveTo(vx - topW * 0.95, vy + 0.5); c.lineTo(vx + topW * 0.95, vy + 0.5); c.stroke();
 
     // 4. Midground Valley Haze & Distant Puebla Church Domes
     c.fillStyle = '#332044';
@@ -3454,10 +3458,13 @@
 
   function drawObsidianVolcanoBackdrop(c, W, H, time, intensity = 0.3, flash = 0, selectedDino = 'rex', lang = 'es') {
     const vx = W * 0.50;
-    const craterY = H * 0.27;
     const groundY = H * 0.83;
+    const vH = Math.min(groundY - H * 0.27, W * 0.56);
+    const craterY = groundY - vH;
+    const coneHalfW = Math.max(W * 0.49, vH * 1.48);
+    const craterHalfW = Math.min(34, Math.max(16, coneHalfW * 0.088));
+    const vSc = Math.min(1.0, vH / 250);
 
-    // 1. Dramatic Layered Volcanic Storm Sky (deep twilight indigo -> plum -> fiery magma horizon!)
     const sg = c.createLinearGradient(0, 0, 0, groundY);
     sg.addColorStop(0.00, '#09091e');
     sg.addColorStop(0.28, '#231333');
@@ -3466,7 +3473,6 @@
     sg.addColorStop(1.00, '#f59e0b');
     c.fillStyle = sg; c.fillRect(0, 0, W, groundY + 4);
 
-    // Subtle stars peeking high above the smoke layer
     for (let i = 0; i < 24; i++) {
       const st = BG_STARS[i];
       if (st.ny > 0.24) continue;
@@ -3476,7 +3482,6 @@
     }
     c.globalAlpha = 1;
 
-    // Drifting fire-lit volcanic ash clouds high across the sky
     for (let i = 0; i < 5; i++) {
       const clx = ((i * 220 + time * (10 + i * 2.2)) % (W + 220)) - 110;
       const cly = H * (0.14 + (i % 3) * 0.08);
@@ -3490,7 +3495,6 @@
       c.fill();
     }
 
-    // Volcanic storm lightning flash!
     if (flash > 0.05) {
       c.fillStyle = `rgba(255, 224, 150, ${(flash * 0.22).toFixed(2)})`;
       c.fillRect(0, 0, W, H);
@@ -3502,109 +3506,119 @@
       c.shadowBlur = 0;
     }
 
-    // 2. Distant Smoking Mountain Ridge Silhouettes behind the volcano
     c.fillStyle = '#26121d';
     c.beginPath(); c.moveTo(0, groundY);
-    c.quadraticCurveTo(W * 0.14, H * 0.56, W * 0.32, H * 0.68);
-    c.lineTo(W * 0.68, H * 0.68);
-    c.quadraticCurveTo(W * 0.86, H * 0.54, W, H * 0.64);
+    c.quadraticCurveTo(W * 0.14, groundY - vH * 0.48, W * 0.32, groundY - vH * 0.26);
+    c.lineTo(W * 0.68, groundY - vH * 0.26);
+    c.quadraticCurveTo(W * 0.86, groundY - vH * 0.50, W, groundY - vH * 0.34);
     c.lineTo(W, groundY); c.closePath(); c.fill();
 
-    // 3. Erupting Lava Fountain Arcs & Billowing Fumarolas from Pico de Orizaba!
     drawFumarola(c, vx, craterY + 4, time, {
-      scale: Math.max(1.0, W / 680),
-      driftX: 72, riseY: 140, count: 11,
+      scale: Math.max(0.65, vSc * 1.15),
+      driftX: 64 * vSc, riseY: 120 * vSc, count: 10,
       tint: 'rgba(180, 145, 148, ', speed: 0.34 + intensity * 0.18, warmGlow: true
     });
-    drawFumarola(c, vx - 8, craterY + 6, time + 0.45, {
-      scale: Math.max(0.82, W / 800),
-      driftX: -52, riseY: 115, count: 8,
+    drawFumarola(c, vx - 6, craterY + 6, time + 0.45, {
+      scale: Math.max(0.55, vSc * 0.92),
+      driftX: -48 * vSc, riseY: 98 * vSc, count: 8,
       tint: 'rgba(120, 88, 102, ', speed: 0.28 + intensity * 0.14, warmGlow: true
     });
 
-    // Incandescent crater bloom
-    const cg = c.createRadialGradient(vx, craterY, 8, vx, craterY, 118 + Math.sin(time * 6) * 14);
+    const bloomR = (96 + Math.sin(time * 6) * 12) * Math.max(0.7, vSc);
+    const cg = c.createRadialGradient(vx, craterY, 6, vx, craterY, bloomR);
     cg.addColorStop(0, 'rgba(255, 248, 195, 0.96)');
     cg.addColorStop(0.28, 'rgba(251, 146, 60, 0.68)');
     cg.addColorStop(0.62, 'rgba(220, 38, 38, 0.28)');
     cg.addColorStop(1, 'rgba(220, 38, 38, 0)');
-    c.fillStyle = cg; c.beginPath(); c.arc(vx, craterY, 128, 0, Math.PI * 2); c.fill();
+    c.fillStyle = cg; c.beginPath(); c.arc(vx, craterY, bloomR * 1.1, 0, Math.PI * 2); c.fill();
 
-    // Parabolic molten magma fountain droplets arcing out of the caldera!
     for (let b = 0; b < 8; b++) {
       const u = (time * 0.85 + b * 0.125) % 1;
-      const spread = (b % 2 === 0 ? 1 : -1) * (24 + (b % 4) * 16);
+      const spread = (b % 2 === 0 ? 1 : -1) * (20 + (b % 4) * 14) * Math.max(0.7, vSc);
       const bx = vx + spread * u;
-      const by = craterY - Math.sin(u * Math.PI) * (54 + (b % 3) * 20) + u * 28;
+      const by = craterY - Math.sin(u * Math.PI) * (48 + (b % 3) * 16) * Math.max(0.65, vSc) + u * 24 * vSc;
       c.fillStyle = u < 0.4 ? '#fef08a' : '#f97316';
       c.shadowColor = '#f97316'; c.shadowBlur = 8;
-      c.beginPath(); c.arc(bx, by, 2.4 + (1 - u) * 2.0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(bx, by, 2.2 + (1 - u) * 1.8, 0, Math.PI * 2); c.fill();
     }
     c.shadowBlur = 0;
 
-    // 4. Sculpted Detailed Stratovolcano: PICO DE ORIZABA (Citlaltépetl)!
-    const baseL = W * 0.01, baseR = W * 0.99;
     const vBodyG = c.createLinearGradient(vx, craterY, vx, groundY);
     vBodyG.addColorStop(0.0, '#2a1826');
     vBodyG.addColorStop(0.45, '#1d121f');
     vBodyG.addColorStop(1.0, '#120a13');
     c.fillStyle = vBodyG;
     c.beginPath();
-    c.moveTo(baseL, groundY);
-    c.lineTo(W * 0.16, H * 0.65);
-    c.lineTo(W * 0.30, H * 0.51);
-    c.lineTo(W * 0.41, H * 0.37);
-    c.lineTo(vx - 34, craterY);
-    c.lineTo(vx - 12, craterY + 7);
-    c.lineTo(vx + 10, craterY + 2);
-    c.lineTo(vx + 34, craterY);
-    c.lineTo(W * 0.60, H * 0.38);
-    c.lineTo(W * 0.72, H * 0.52);
-    c.lineTo(W * 0.85, H * 0.67);
-    c.lineTo(baseR, groundY);
+    c.moveTo(vx - coneHalfW, groundY);
+    c.lineTo(vx - coneHalfW * 0.68, craterY + vH * 0.68);
+    c.lineTo(vx - coneHalfW * 0.42, craterY + vH * 0.42);
+    c.lineTo(vx - coneHalfW * 0.20, craterY + vH * 0.18);
+    c.lineTo(vx - craterHalfW, craterY);
+    c.lineTo(vx - craterHalfW * 0.35, craterY + 6 * vSc);
+    c.lineTo(vx + craterHalfW * 0.30, craterY + 2 * vSc);
+    c.lineTo(vx + craterHalfW, craterY);
+    c.lineTo(vx + coneHalfW * 0.20, craterY + vH * 0.18);
+    c.lineTo(vx + coneHalfW * 0.44, craterY + vH * 0.43);
+    c.lineTo(vx + coneHalfW * 0.70, craterY + vH * 0.70);
+    c.lineTo(vx + coneHalfW, groundY);
     c.closePath(); c.fill();
 
-    // Warm magma-bounced rim lighting along jagged rocky ridges!
     c.fillStyle = 'rgba(234, 88, 12, 0.18)';
     c.beginPath();
-    c.moveTo(vx - 34, craterY); c.lineTo(W * 0.30, H * 0.51); c.lineTo(W * 0.37, H * 0.55);
-    c.lineTo(vx - 18, craterY + 34); c.closePath(); c.fill();
+    c.moveTo(vx - craterHalfW, craterY); c.lineTo(vx - coneHalfW * 0.42, craterY + vH * 0.42); c.lineTo(vx - coneHalfW * 0.28, craterY + vH * 0.48);
+    c.lineTo(vx - craterHalfW * 0.55, craterY + vH * 0.14); c.closePath(); c.fill();
     c.beginPath();
-    c.moveTo(vx + 34, craterY); c.lineTo(W * 0.72, H * 0.52); c.lineTo(W * 0.65, H * 0.56);
-    c.lineTo(vx + 18, craterY + 34); c.closePath(); c.fill();
+    c.moveTo(vx + craterHalfW, craterY); c.lineTo(vx + coneHalfW * 0.44, craterY + vH * 0.43); c.lineTo(vx + coneHalfW * 0.30, craterY + vH * 0.49);
+    c.lineTo(vx + craterHalfW * 0.55, craterY + vH * 0.14); c.closePath(); c.fill();
 
-    // Ash-streaked glacial snow ridges clinging to the upper cone!
+    const snH = vH * 0.26, snW = coneHalfW * 0.24;
     c.fillStyle = 'rgba(241, 215, 210, 0.24)';
     c.beginPath();
-    c.moveTo(vx - 34, craterY); c.lineTo(vx - 82, craterY + 64); c.lineTo(vx - 44, craterY + 46);
-    c.lineTo(vx - 16, craterY + 72); c.lineTo(vx + 14, craterY + 46); c.lineTo(vx + 48, craterY + 68);
-    c.lineTo(vx + 86, craterY + 58); c.lineTo(vx + 34, craterY); c.closePath(); c.fill();
+    c.moveTo(vx - craterHalfW, craterY);
+    c.lineTo(vx - snW, craterY + snH);
+    c.lineTo(vx - snW * 0.54, craterY + snH * 0.72);
+    c.lineTo(vx - snW * 0.20, craterY + snH * 1.12);
+    c.lineTo(vx + snW * 0.18, craterY + snH * 0.72);
+    c.lineTo(vx + snW * 0.56, craterY + snH * 1.06);
+    c.lineTo(vx + snW, craterY + snH * 0.92);
+    c.lineTo(vx + craterHalfW, craterY);
+    c.closePath(); c.fill();
 
-    // Glowing crater caldera rim
-    c.strokeStyle = '#fef08a'; c.lineWidth = 3.2;
+    c.strokeStyle = '#fef08a'; c.lineWidth = Math.max(2.2, 3.2 * vSc);
     c.shadowColor = '#f97316'; c.shadowBlur = 14;
-    c.beginPath(); c.moveTo(vx - 32, craterY + 2); c.lineTo(vx - 12, craterY + 8); c.lineTo(vx + 10, craterY + 3); c.lineTo(vx + 32, craterY + 2); c.stroke();
+    c.beginPath();
+    c.moveTo(vx - craterHalfW * 0.94, craterY + 2);
+    c.lineTo(vx - craterHalfW * 0.35, craterY + 7 * vSc);
+    c.lineTo(vx + craterHalfW * 0.30, craterY + 3 * vSc);
+    c.lineTo(vx + craterHalfW * 0.94, craterY + 2);
+    c.stroke();
     c.shadowBlur = 0;
 
-    // 5. Realistic Multi-Layered Flowing Lava Rivers cascading down the volcano!
     drawLavaRiver(c, [
-      [vx - 14, craterY + 8], [vx - 42, craterY + 52], [vx - 36, craterY + 96],
-      [vx - 84, craterY + 138], [vx - 142, groundY - 22]
-    ], 7.5, time, 0);
+      [vx - craterHalfW * 0.40, craterY + 6],
+      [vx - coneHalfW * 0.14, craterY + vH * 0.24],
+      [vx - coneHalfW * 0.18, craterY + vH * 0.48],
+      [vx - coneHalfW * 0.30, craterY + vH * 0.72],
+      [vx - coneHalfW * 0.44, groundY - 14]
+    ], Math.max(4.5, 7.2 * vSc), time, 0);
     drawLavaRiver(c, [
-      [vx + 10, craterY + 5], [vx + 38, craterY + 56], [vx + 62, craterY + 92],
-      [vx + 96, craterY + 136], [vx + 158, groundY - 18]
-    ], 8.2, time, 1.3);
+      [vx + craterHalfW * 0.32, craterY + 4],
+      [vx + coneHalfW * 0.13, craterY + vH * 0.26],
+      [vx + coneHalfW * 0.22, craterY + vH * 0.46],
+      [vx + coneHalfW * 0.33, craterY + vH * 0.70],
+      [vx + coneHalfW * 0.48, groundY - 12]
+    ], Math.max(5.0, 7.8 * vSc), time, 1.3);
     drawLavaRiver(c, [
-      [vx - 2, craterY + 8], [vx + 14, craterY + 62], [vx - 12, craterY + 114],
-      [vx - 28, groundY - 24]
-    ], 6.4, time, 2.4);
+      [vx - craterHalfW * 0.08, craterY + 6],
+      [vx + coneHalfW * 0.05, craterY + vH * 0.30],
+      [vx - coneHalfW * 0.05, craterY + vH * 0.56],
+      [vx - coneHalfW * 0.10, groundY - 16]
+    ], Math.max(4.0, 6.2 * vSc), time, 2.4);
 
-    // Subtle editorial mountain name plaque
     c.save();
-    const label = '▲ PICO DE ORIZABA · CITLALTÉPETL ▲';
-    c.font = '700 10px "Plus Jakarta Sans", sans-serif';
-    const tw = c.measureText(label).width + 20;
+    const label = W < 420 ? '▲ PICO DE ORIZABA ▲' : '▲ PICO DE ORIZABA · CITLALTÉPETL ▲';
+    c.font = `700 ${W < 420 ? 8.5 : 10}px "Plus Jakarta Sans", sans-serif`;
+    const tw = c.measureText(label).width + 18;
     c.fillStyle = 'rgba(10, 6, 18, 0.72)'; c.strokeStyle = 'rgba(235, 208, 140, 0.50)'; c.lineWidth = 1.1;
     c.beginPath(); c.roundRect(vx - tw * 0.5, craterY - 26, tw, 18, 9); c.fill(); c.stroke();
     c.fillStyle = '#ebd08c'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -3813,6 +3827,7 @@
   }
 
   function drawAbueloBackdrop(c, W, H, time, opts = {}) {
+    // Canonical logical Orizaba world: W = 1000, H = 580 (scaled uniformly in game.js!)
     const {
       cheerPulse = 0,
       steamBoost = 0,
@@ -3820,20 +3835,19 @@
       parroquiaGlow = 0,
       selectedDino = 'rex'
     } = opts;
-    const isMob = W < 560;
-    const groundY = H * 0.465;
+    const groundY = 268;
 
-    // 1. Rich Orizaba Twilight Sky
+    // 1. Rich Orizaba Twilight Sky (extended wide for seamless fullscreen / ultra-wide monitors!)
     const skyG = c.createLinearGradient(0, 0, 0, groundY);
     skyG.addColorStop(0.00, '#0c1230');
     skyG.addColorStop(0.45, '#2b1846');
     skyG.addColorStop(0.82, '#5c2854');
     skyG.addColorStop(1.00, '#8a3d58');
-    c.fillStyle = skyG; c.fillRect(0, 0, W, groundY + 4);
+    c.fillStyle = skyG; c.fillRect(-1200, -800, W + 2400, groundY + 804);
 
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 46; i++) {
       const st = BG_STARS[i];
-      if (st.ny > 0.40) continue;
+      if (st.ny > 0.42) continue;
       const tw = 0.35 + 0.65 * Math.sin(time * 2.2 + st.p);
       c.globalAlpha = 0.72 * tw;
       c.fillStyle = st.c;
@@ -3841,59 +3855,54 @@
     }
     c.globalAlpha = 1;
 
-    // Soft drifting twilight clouds
     c.fillStyle = 'rgba(220, 180, 210, 0.14)';
     for (let i = 0; i < 4; i++) {
-      const clx = ((i * 250 + time * (6 + i * 1.4)) % (W + 200)) - 100;
-      const cly = H * (0.09 + (i % 2) * 0.08);
+      const clx = ((i * 260 + time * (6 + i * 1.4)) % (W + 200)) - 100;
+      const cly = 56 + (i % 2) * 44;
       c.beginPath();
-      c.ellipse(clx, cly, 42, 9, 0, 0, Math.PI * 2);
-      c.ellipse(clx + 24, cly - 4, 26, 8, 0, 0, Math.PI * 2);
+      c.ellipse(clx, cly, 44, 9.5, 0, 0, Math.PI * 2);
+      c.ellipse(clx + 24, cly - 4, 28, 8.5, 0, 0, Math.PI * 2);
       c.fill();
     }
 
     // 2. FAR LEFT: Proportional Snow-Capped PICO DE ORIZABA (Citlaltépetl) + Fumarola!
-    const peakX = W * 0.24;
-    const peakH = Math.min(138, H * 0.285);
-    const peakY = groundY - peakH;
+    const peakX = 224, peakH = 148, peakY = groundY - peakH, pHalfW = 195;
     c.save();
-    const pGrad = c.createLinearGradient(peakX - 120, groundY, peakX + 120, peakY);
+    const pGrad = c.createLinearGradient(peakX - pHalfW, groundY, peakX + pHalfW, peakY);
     pGrad.addColorStop(0, '#1f1636'); pGrad.addColorStop(0.55, '#302452'); pGrad.addColorStop(1, '#1a132e');
     c.fillStyle = pGrad;
     c.beginPath();
-    c.moveTo(peakX - 195, groundY);
-    c.quadraticCurveTo(peakX - 88, peakY + peakH * 0.56, peakX - 11, peakY);
-    c.lineTo(peakX + 11, peakY);
-    c.quadraticCurveTo(peakX + 88, peakY + peakH * 0.56, peakX + 195, groundY);
+    c.moveTo(peakX - pHalfW, groundY);
+    c.quadraticCurveTo(peakX - pHalfW * 0.44, peakY + peakH * 0.56, peakX - 13, peakY);
+    c.lineTo(peakX + 13, peakY);
+    c.quadraticCurveTo(peakX + pHalfW * 0.44, peakY + peakH * 0.56, peakX + pHalfW, groundY);
     c.closePath(); c.fill();
-    // Proportional glacial snow cap following the exact cone slope!
-    const snowDrop = peakH * 0.34;
-    const snG = c.createLinearGradient(peakX - 42, peakY, peakX + 42, peakY + snowDrop);
+    const snowDrop = peakH * 0.35, snowW = pHalfW * 0.33;
+    const snG = c.createLinearGradient(peakX - snowW, peakY, peakX + snowW, peakY + snowDrop);
     snG.addColorStop(0, '#ffffff'); snG.addColorStop(0.65, '#f1f5f9'); snG.addColorStop(1, '#cbd5e1');
     c.fillStyle = snG;
     c.beginPath();
-    c.moveTo(peakX - 11, peakY);
-    c.lineTo(peakX + 11, peakY);
-    c.lineTo(peakX + 54, peakY + snowDrop);
-    c.lineTo(peakX + 34, peakY + snowDrop - 9);
-    c.lineTo(peakX + 18, peakY + snowDrop + 6);
-    c.lineTo(peakX + 2,  peakY + snowDrop - 10);
-    c.lineTo(peakX - 18, peakY + snowDrop + 4);
-    c.lineTo(peakX - 36, peakY + snowDrop - 8);
-    c.lineTo(peakX - 54, peakY + snowDrop);
+    c.moveTo(peakX - 13, peakY); c.lineTo(peakX + 13, peakY);
+    c.quadraticCurveTo(peakX + snowW * 0.62, peakY + snowDrop * 0.58, peakX + snowW, peakY + snowDrop);
+    c.lineTo(peakX + snowW * 0.62, peakY + snowDrop - 8);
+    c.lineTo(peakX + snowW * 0.30, peakY + snowDrop + 6);
+    c.lineTo(peakX,                peakY + snowDrop - 9);
+    c.lineTo(peakX - snowW * 0.30, peakY + snowDrop + 5);
+    c.lineTo(peakX - snowW * 0.62, peakY + snowDrop - 8);
+    c.lineTo(peakX - snowW,        peakY + snowDrop);
+    c.quadraticCurveTo(peakX - snowW * 0.62, peakY + snowDrop * 0.58, peakX - 13, peakY);
     c.closePath(); c.fill();
-    // Subtle shaded eastern snow ridge
-    c.fillStyle = 'rgba(100, 116, 139, 0.28)';
+    c.fillStyle = 'rgba(100, 116, 139, 0.26)';
     c.beginPath();
-    c.moveTo(peakX + 2, peakY); c.lineTo(peakX + 11, peakY);
-    c.lineTo(peakX + 54, peakY + snowDrop); c.lineTo(peakX + 18, peakY + snowDrop * 0.65);
+    c.moveTo(peakX + 2, peakY); c.lineTo(peakX + 13, peakY);
+    c.quadraticCurveTo(peakX + snowW * 0.62, peakY + snowDrop * 0.58, peakX + snowW, peakY + snowDrop);
+    c.lineTo(peakX + snowW * 0.30, peakY + snowDrop * 0.68);
     c.closePath(); c.fill();
-    drawFumarola(c, peakX, peakY - 1, time, { scale: 0.52, driftX: -34, riseY: 36, count: 6, speed: 0.22 });
+    drawFumarola(c, peakX, peakY - 1, time, { scale: 0.54, driftX: -34, riseY: 36, count: 6, speed: 0.22 });
     c.restore();
 
-    // 3. FAR RIGHT: Authentic CERRO EL ESCAMELA (inspired by B628D3EF photo: lush rounded green dome + limestone crag on right!)
-    const escX = W * 0.77;
-    const escH = Math.min(118, H * 0.25);
+    // 3. FAR RIGHT: Authentic CERRO EL ESCAMELA (rounded lush green dome + limestone crag!)
+    const escX = 770, escH = 128;
     c.save();
     const escG = c.createLinearGradient(escX, groundY - escH, escX, groundY);
     escG.addColorStop(0.0, '#448b48');
@@ -3901,143 +3910,178 @@
     escG.addColorStop(1.0, '#183c26');
     c.fillStyle = escG;
     c.beginPath();
-    c.moveTo(W * 0.55, groundY);
-    c.bezierCurveTo(W * 0.62, groundY - escH * 0.65, W * 0.70, groundY - escH * 0.96, escX, groundY - escH);
-    c.bezierCurveTo(W * 0.85, groundY - escH * 0.95, W * 0.92, groundY - escH * 0.58, W + 24, groundY - 8);
-    c.lineTo(W + 24, groundY); c.closePath(); c.fill();
-
-    // Subtle lush rounded tree-canopy texture domes across El Escamela
+    c.moveTo(565, groundY);
+    c.bezierCurveTo(630, groundY - escH * 0.65, 700, groundY - escH * 0.96, escX, groundY - escH);
+    c.bezierCurveTo(848, groundY - escH * 0.95, 922, groundY - escH * 0.58, 1060, groundY);
+    c.closePath(); c.fill();
     const cCols = ['#1f502d', '#337541', '#4b914c', '#235933'];
-    for (let i = 0; i < 16; i++) {
-      const u = (i / 15) * 0.82 - 0.41;
-      const bx = escX + u * (W * 0.36);
+    for (let i = 0; i < 15; i++) {
+      const u = (i / 14) * 0.80 - 0.40;
+      const bx = escX + u * 340;
       const arch = Math.max(0, 1 - (u / 0.46) * (u / 0.46));
-      const by = groundY - escH * arch * 0.62 + Math.sin(i * 2.4) * 8;
+      const by = groundY - escH * arch * 0.62 + Math.sin(i * 2.4) * 7;
       c.fillStyle = cCols[i % cCols.length];
       c.beginPath(); c.arc(bx, by, 13 + (i % 4) * 4, 0, Math.PI * 2); c.fill();
     }
-    // Signature pale limestone rocky cliff crag on right slope of El Escamela!
     c.fillStyle = '#cbd5e1'; c.globalAlpha = 0.52;
     c.beginPath();
-    c.moveTo(escX + W * 0.088, groundY - escH * 0.66);
-    c.lineTo(escX + W * 0.118, groundY - escH * 0.46);
-    c.lineTo(escX + W * 0.098, groundY - escH * 0.36);
-    c.lineTo(escX + W * 0.072, groundY - escH * 0.54);
+    c.moveTo(escX + 86, groundY - escH * 0.66);
+    c.lineTo(escX + 116, groundY - escH * 0.46);
+    c.lineTo(escX + 96, groundY - escH * 0.36);
+    c.lineTo(escX + 70, groundY - escH * 0.54);
     c.closePath(); c.fill();
     c.globalAlpha = 1;
     c.restore();
 
-    // 4. CENTER (100% UNCOVERED!): EXACT FRONT FACADE OF LA CASA DEL ABUELO (from IMG-20261208-WA0018.jpg)
-    const houseX = W * 0.50;
-    const hSc = Math.min(1.02, Math.max(0.58, W / 880));
+    // 4. CENTER (100% UNCOVERED!): EXACT LA CASA DE LOS ABUELOS (faithful to 9A849F09-E31F-4B06-9676-BCF9D9BB29DA.png!)
     c.save();
-    c.translate(houseX, groundY);
-    c.scale(hSc, hSc);
+    c.translate(486, groundY);
+    c.scale(0.84, 0.84);
 
-    // Graceful tall arched palm tree at left side of house
-    drawNicePalm(c, -110, -10, 86, time, 0.2);
+    // Pretty palm behind upper-left roof + neighbor white wall behind hedge
+    drawNicePalm(c, -108, -14, 96, time, 0.25);
+    c.fillStyle = '#f1f5f9'; c.fillRect(-156, -54, 48, 34);
+    c.fillStyle = '#334155'; c.fillRect(-142, -46, 22, 18);
 
-    // Upper white second story (recessed with dual low white/red gables + barred windows)
-    c.fillStyle = '#f8fafc';
-    c.fillRect(-72, -84, 142, 34);
-    // Left upper gable
-    c.fillStyle = '#b93126';
-    c.beginPath(); c.moveTo(-76, -82); c.lineTo(-40, -96); c.lineTo(-4, -82); c.closePath(); c.fill();
-    c.fillStyle = '#f8fafc';
-    c.beginPath(); c.moveTo(-72, -80); c.lineTo(-40, -92); c.lineTo(-8, -80); c.closePath(); c.fill();
-    // Center-right upper gable
-    c.fillStyle = '#b93126';
-    c.beginPath(); c.moveTo(-4, -82); c.lineTo(32, -96); c.lineTo(68, -82); c.closePath(); c.fill();
-    c.fillStyle = '#f8fafc';
-    c.beginPath(); c.moveTo(0, -80); c.lineTo(32, -92); c.lineTo(64, -80); c.closePath(); c.fill();
-    // Upper mullioned windows with white frames
-    c.fillStyle = '#334155';
-    [[-52, -79, 26, 15], [14, -79, 28, 15]].forEach(([wx, wy, ww, wh]) => {
-      c.fillRect(wx, wy, ww, wh);
-      c.strokeStyle = '#f1f5f9'; c.lineWidth = 0.85;
-      for (let gx = wx + 4.5; gx < wx + ww; gx += 4.5) { c.beginPath(); c.moveTo(gx, wy); c.lineTo(gx, wy + wh); c.stroke(); }
+    // SECOND FLOOR (3 crisp white bays with thin terracotta-red roof trims & white-barred windows)
+    c.fillStyle = '#f8f6f0';
+    c.beginPath(); c.moveTo(-76, -86); c.lineTo(-47, -104); c.lineTo(-18, -86); c.lineTo(-18, -62); c.lineTo(-76, -62); c.closePath(); c.fill();
+    c.strokeStyle = '#b9382c'; c.lineWidth = 3.0;
+    c.beginPath(); c.moveTo(-80, -85); c.lineTo(-47, -105); c.lineTo(-16, -85); c.stroke();
+    c.fillStyle = '#f8f6f0'; c.fillRect(-20, -96, 40, 34);
+    c.fillStyle = '#b9382c'; c.fillRect(-23, -99, 46, 4);
+    c.fillStyle = '#f8f6f0';
+    c.beginPath(); c.moveTo(18, -86); c.lineTo(54, -104); c.lineTo(90, -86); c.lineTo(90, -62); c.lineTo(18, -62); c.closePath(); c.fill();
+    c.strokeStyle = '#b9382c'; c.lineWidth = 3.0;
+    c.beginPath(); c.moveTo(16, -85); c.lineTo(54, -105); c.lineTo(92, -85); c.stroke();
+
+    function drawBarredWin(wx, wy, ww, wh, step = 4.6) {
+      c.fillStyle = '#3b4a5e'; c.fillRect(wx, wy, ww, wh);
+      c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.1; c.strokeRect(wx, wy, ww, wh);
+      c.strokeStyle = '#e5e7eb'; c.lineWidth = 0.85;
+      for (let gx = wx + step; gx < wx + ww; gx += step) {
+        c.beginPath(); c.moveTo(gx, wy); c.lineTo(gx, wy + wh); c.stroke();
+      }
       c.beginPath(); c.moveTo(wx, wy + wh * 0.5); c.lineTo(wx + ww, wy + wh * 0.5); c.stroke();
-    });
-
-    // Iconic right-side terracotta-red crenelated tower
-    c.fillStyle = '#b93126';
-    c.fillRect(68, -94, 34, 94);
-    c.fillRect(68, -99, 8, 6); c.fillRect(81, -99, 8, 6); c.fillRect(94, -99, 8, 6);
-    c.fillStyle = '#7f1d1d';
-    c.fillRect(73, -86, 8, 14); c.fillRect(87, -86, 8, 14);
-
-    // Side driveway alcove & long red side perimeter wall
-    c.fillStyle = '#f1f5f9';
-    c.fillRect(102, -50, 26, 50);
-    c.fillStyle = '#1e293b';
-    c.fillRect(106, -42, 16, 42);
-    c.fillStyle = '#b93126';
-    c.fillRect(126, -54, 42, 54);
-
-    // MAIN GROUND-FLOOR FRONT FACADE (Terracotta red angled roof + crisp vertical white stripes!)
-    c.fillStyle = '#f8fafc';
-    c.fillRect(-98, -56, 172, 56);
-    // Bold terracotta-red wide facade wings & center pitched wedge
-    c.fillStyle = '#c0392b';
-    c.beginPath();
-    c.moveTo(-100, -54); c.lineTo(-10, -72); c.lineTo(74, -54);
-    c.lineTo(74, 0); c.lineTo(-100, 0); c.closePath(); c.fill();
-    // Crisp white angled roofline fascia trim (exact photo signature!)
-    c.strokeStyle = '#ffffff'; c.lineWidth = 3.6;
-    c.beginPath(); c.moveTo(-102, -52); c.lineTo(-10, -72); c.lineTo(76, -52); c.stroke();
-    // Vertical white architectural stripes flanking the front windows!
-    c.fillStyle = '#f8fafc';
-    [-92, -85, -36, -30, 12, 18, 52, 59].forEach(sx => {
-      c.fillRect(sx, -54, 3.6, 54);
-    });
-    // Left & Right large ground-floor barred windows (white steel security bars!)
-    c.fillStyle = '#1e293b';
-    [[-81, -46, 38, 30], [23, -46, 26, 30]].forEach(([wx, wy, ww, wh]) => {
-      c.fillRect(wx, wy, ww, wh);
-      c.strokeStyle = '#e2e8f0'; c.lineWidth = 0.85;
-      for (let gx = wx + 4.5; gx < wx + ww; gx += 4.5) { c.beginPath(); c.moveTo(gx, wy); c.lineTo(gx, wy + wh); c.stroke(); }
-      c.beginPath(); c.moveTo(wx, wy + wh * 0.5); c.lineTo(wx + ww, wy + wh * 0.5); c.stroke();
-    });
-
-    // Lush garden shrubs, nopal & tall organ-pipe cacti right behind the fence!
-    c.fillStyle = '#2d7a47';
-    c.beginPath(); c.ellipse(-66, -15, 24, 11, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#389652';
-    [[-34, -36, 4.5, 26], [-20, -44, 5.2, 34], [-8, -33, 4.2, 23], [6, -35, 4.2, 25], [34, -27, 4.0, 17]].forEach(([cx, cy, cw, ch]) => {
-      c.beginPath(); c.roundRect(cx - cw * 0.5, cy, cw, ch, 3); c.fill();
-    });
-
-    // Red front perimeter wall with crisp white top trim stripe + black wrought-iron fence!
-    c.fillStyle = '#c0392b';
-    c.fillRect(-108, -11, 186, 11);
-    c.fillStyle = '#f8fafc';
-    c.fillRect(-108, -13.5, 186, 2.5);
-    c.strokeStyle = '#0f172a'; c.lineWidth = 1.3;
-    for (let fx = -104; fx <= 76; fx += 6.5) {
-      c.beginPath(); c.moveTo(fx, -13.5); c.lineTo(fx, -29); c.stroke();
     }
-    c.beginPath(); c.moveTo(-108, -27.5); c.lineTo(78, -27.5); c.stroke();
+    drawBarredWin(-62, -84, 28, 16, 4.5);
+    drawBarredWin(-16, -92, 32, 22, 4.0);
+    drawBarredWin(30, -84, 42, 16, 4.5);
 
-    // Right-side black gate + iconic red mailbox pillar numbered "1360"!
-    c.strokeStyle = '#0f172a'; c.lineWidth = 1.4;
-    for (let fx = 80; fx <= 112; fx += 6) { c.beginPath(); c.moveTo(fx, 0); c.lineTo(fx, -29); c.stroke(); }
-    c.beginPath(); c.moveTo(78, -27.5); c.lineTo(116, -27.5); c.stroke();
-    c.fillStyle = '#b93126';
-    c.fillRect(114, -33, 18, 33);
-    c.fillStyle = '#0f172a';
-    c.fillRect(118, -28, 10, 8);
-    c.fillStyle = '#ffffff'; c.font = '800 5.2px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center';
-    c.fillText('1360', 123, -15);
+    // TALL TERRACOTTA-RED CRENELATED TOWER ON RIGHT
+    c.fillStyle = '#b9382c';
+    c.fillRect(88, -106, 40, 106);
+    c.fillRect(88, -113, 10, 8); c.fillRect(103, -113, 10, 8); c.fillRect(118, -113, 10, 8);
+    c.fillStyle = '#992b21';
+    c.fillRect(88, -68, 40, 4);
+    c.fillRect(116, -106, 12, 106);
+    c.fillStyle = '#2a3441';
+    c.fillRect(96, -96, 4.5, 18); c.fillRect(111, -96, 4.5, 18);
+
+    // RIGHT COVERED WHITE CARPORT ALCOVE + DRIVEWAY + LONG RED PERIMETER WALL
+    c.fillStyle = '#f8f6f0'; c.fillRect(128, -56, 42, 56);
+    c.fillStyle = '#64748b'; c.fillRect(130, -48, 28, 48);
+    c.fillStyle = '#94a3b8'; c.fillRect(142, -48, 16, 48);
+    c.fillStyle = '#b9382c'; c.fillRect(166, -64, 58, 64);
+    c.fillStyle = '#992b21'; c.fillRect(166, -64, 58, 3.5);
+    c.fillStyle = '#4d7c3f'; c.fillRect(124, -14, 46, 14);
+    c.fillStyle = '#e2e8f0';
+    c.beginPath(); c.moveTo(132, -14); c.lineTo(140, -14); c.lineTo(148, 0); c.lineTo(136, 0); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(150, -14); c.lineTo(158, -14); c.lineTo(166, 0); c.lineTo(154, 0); c.closePath(); c.fill();
+
+    // MAIN FIRST-FLOOR FACADE (WHITE/CREAM WALLS + TERRACOTTA TRIM & CENTER BLOCK!)
+    c.fillStyle = '#f8f6f0';
+    c.beginPath();
+    c.moveTo(-108, -64); c.lineTo(-14, -84); c.lineTo(88, -64);
+    c.lineTo(88, 0); c.lineTo(-108, 0); c.closePath(); c.fill();
+    c.fillStyle = '#e2dfd7';
+    c.beginPath();
+    c.moveTo(-108, -61); c.lineTo(-14, -81); c.lineTo(88, -61);
+    c.lineTo(88, -55); c.lineTo(-14, -75); c.lineTo(-108, -55); c.closePath(); c.fill();
+    c.strokeStyle = '#b9382c'; c.lineWidth = 3.2;
+    c.beginPath(); c.moveTo(-110, -64); c.lineTo(-14, -85); c.lineTo(90, -64); c.stroke();
+    c.fillStyle = '#b9382c'; c.fillRect(-17.5, -90, 7, 6);
+
+    // 2 terracotta-red vertical strips on far left
+    c.fillStyle = '#b9382c';
+    c.fillRect(-114, -68, 7, 68);
+    c.fillRect(-100, -65, 6.5, 65);
+    c.fillStyle = '#992b21';
+    c.fillRect(-116, -70, 11, 3); c.fillRect(-102, -67, 10, 3);
+
+    // Left large ground-floor barred window
+    drawBarredWin(-88, -52, 46, 38, 5.2);
+
+    // SOLID TERRACOTTA-RED CENTER RECTANGULAR BLOCK
+    c.fillStyle = '#c0392b';
+    c.fillRect(-38, -62, 44, 62);
+    c.fillStyle = '#992b21';
+    c.fillRect(-38, -62, 44, 3);
+
+    // Right large ground-floor barred window
+    drawBarredWin(10, -52, 48, 38, 5.2);
+
+    // 3 terracotta-red vertical strips on the right
+    c.fillStyle = '#b9382c';
+    c.fillRect(62, -65, 6, 65);
+    c.fillRect(72, -67, 6, 67);
+    c.fillRect(82, -68, 7, 68);
+    c.fillStyle = '#992b21';
+    c.fillRect(60, -67, 10, 3); c.fillRect(70, -69, 10, 3); c.fillRect(80, -70, 11, 3);
+
+    // Recessed white wall + tall narrow vertical barred window beneath red tower
+    c.fillStyle = '#f8f6f0'; c.fillRect(89, -56, 20, 56);
+    drawBarredWin(93, -48, 12, 36, 4.0);
+
+    // LUSH FRONT LAWN, LEFT HEDGE & TALL CACTI
+    c.fillStyle = '#386e34';
+    c.beginPath(); c.roundRect(-172, -52, 62, 52, [10, 8, 0, 0]); c.fill();
+    c.fillStyle = '#4c8c42';
+    for (let h = 0; h < 6; h++) {
+      c.beginPath(); c.arc(-162 + h * 10, -46 + (h % 2) * 5, 10, 0, Math.PI * 2); c.fill();
+    }
+    c.fillStyle = '#4f853c'; c.fillRect(-114, -14, 212, 14);
+    c.fillStyle = '#2d7a47';
+    c.beginPath(); c.ellipse(-66, -24, 14, 10, -0.2, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(24, -22, 12, 9, 0.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3d944e';
+    [[-34, -40, 4.6, 30], [-20, -49, 5.4, 39], [-8, -36, 4.2, 26], [36, -34, 4.0, 24], [-78, -32, 4.0, 22]].forEach(([cx, cy, cw, ch]) => {
+      c.beginPath(); c.roundRect(cx - cw * 0.5, cy, cw, ch, 2.5); c.fill();
+    });
+
+    // FRONT LOW RED WALL WITH WHITE STRIPE + BLACK WROUGHT-IRON FENCE
+    c.fillStyle = '#c0392b'; c.fillRect(-174, -12, 298, 12);
+    c.fillStyle = '#ffffff'; c.fillRect(-174, -14.2, 298, 2.2);
+    c.fillStyle = '#b9382c'; c.fillRect(-176, -36, 6, 36); c.fillRect(118, -36, 6, 36);
+    c.strokeStyle = '#111827'; c.lineWidth = 1.3;
+    for (let fx = -170; fx <= 118; fx += 6.5) {
+      c.beginPath(); c.moveTo(fx, -14); c.lineTo(fx, -33); c.stroke();
+    }
+    c.beginPath(); c.moveTo(-174, -31); c.lineTo(124, -31); c.stroke();
+    c.beginPath(); c.moveTo(-174, -22); c.lineTo(124, -22); c.stroke();
+
+    // RIGHT DRIVEWAY BLACK GATE + ICONIC RED MAILBOX PILLAR NUMBERED "1360"
+    c.strokeStyle = '#111827'; c.lineWidth = 1.35;
+    for (let fx = 126; fx <= 152; fx += 5.8) { c.beginPath(); c.moveTo(fx, 0); c.lineTo(fx, -33); c.stroke(); }
+    c.beginPath(); c.moveTo(124, -31); c.lineTo(154, -31); c.moveTo(124, -16); c.lineTo(154, -16); c.stroke();
+    for (let fx = 180; fx <= 222; fx += 5.8) { c.beginPath(); c.moveTo(fx, 0); c.lineTo(fx, -33); c.stroke(); }
+    c.beginPath(); c.moveTo(178, -31); c.lineTo(224, -31); c.moveTo(178, -16); c.lineTo(224, -16); c.stroke();
+    c.fillStyle = '#c0392b'; c.fillRect(154, -44, 24, 44);
+    c.fillStyle = '#992b21'; c.fillRect(152, -46, 28, 3.5);
+    c.fillStyle = '#1e293b'; c.fillRect(158, -38, 12, 11);
+    c.strokeStyle = '#475569'; c.lineWidth = 0.7;
+    for (let mx = 160; mx < 170; mx += 2.5) { c.beginPath(); c.moveTo(mx, -38); c.lineTo(mx, -27); c.stroke(); }
+    c.fillStyle = '#111827'; c.fillRect(160, -21, 9, 1.8);
+    // Crisp vertical white house number "1360"
+    c.fillStyle = '#ffffff'; c.font = '800 5.4px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    ['1', '3', '6', '0'].forEach((dig, di) => { c.fillText(dig, 174.2, -36 + di * 5.2); });
     c.restore();
 
-    // 5. FAR LEFT SIDEWALK: Streetlamp + Toño & "Tamales Jarochos" Cart!
-    const tonoX = W * (isMob ? 0.105 : 0.10);
-    const lSc = Math.min(0.98, Math.max(0.58, W / 880));
+    // 5. FAR LEFT SIDEWALK (x = 96): Streetlamp + Toño & "Tamal Jarocho" Cart!
     c.save();
-    c.translate(tonoX, groundY);
-    c.scale(lSc, lSc);
-
-    const lampX = -68;
+    c.translate(96, groundY);
+    c.scale(0.95, 0.95);
+    const lampX = -66;
     const lg = c.createRadialGradient(lampX, -82, 4, lampX, -82, 34);
     lg.addColorStop(0, 'rgba(255, 240, 175, 0.72)'); lg.addColorStop(1, 'rgba(255, 210, 120, 0)');
     c.fillStyle = lg; c.beginPath(); c.arc(lampX, -82, 34, 0, Math.PI * 2); c.fill();
@@ -4048,8 +4092,7 @@
     c.fillStyle = '#1e293b';
     c.beginPath(); c.moveTo(lampX - 9, -90); c.lineTo(lampX, -98); c.lineTo(lampX + 9, -90); c.closePath(); c.fill();
 
-    // Friendly Tamalero
-    const tx = -42;
+    const tx = -40;
     const tBob = Math.sin(time * 3.0) * 1.2 + steamBoost * 3;
     c.save(); c.translate(tx, -tBob);
     c.fillStyle = '#1e3a5f'; c.fillRect(-7, -22, 6, 20); c.fillRect(1, -22, 6, 20);
@@ -4067,8 +4110,8 @@
     c.restore();
 
     c.fillStyle = '#cbd5e1'; c.strokeStyle = '#475569'; c.lineWidth = 1.1;
-    c.beginPath(); c.roundRect(-24, -22, 12, 20, 4); c.fill(); c.stroke();
-    c.fillStyle = '#94a3b8'; c.fillRect(-21, -26, 6, 4);
+    c.beginPath(); c.roundRect(-22, -22, 12, 20, 4); c.fill(); c.stroke();
+    c.fillStyle = '#94a3b8'; c.fillRect(-19, -26, 6, 4);
 
     c.strokeStyle = '#cbd5e1'; c.lineWidth = 2.0;
     c.beginPath(); c.moveTo(-8, -42); c.lineTo(-8, -76); c.moveTo(48, -42); c.lineTo(48, -76); c.stroke();
@@ -4103,7 +4146,7 @@
     c.fillRect(-10, -42, 60, 34); c.strokeRect(-10, -42, 60, 34);
     c.fillStyle = '#f7fee7'; c.strokeStyle = '#4d7c0f'; c.lineWidth = 1.3;
     c.beginPath(); c.roundRect(-5, -37, 50, 24, 4); c.fill(); c.stroke();
-    c.fillStyle = '#365314'; c.font = '800 8.2px "Cormorant Garamond", Georgia, serif';
+    c.fillStyle = '#365314'; c.font = '800 8.5px "Cormorant Garamond", Georgia, serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText('Tamal', 20, -29);
     c.fillText('Jarocho', 20, -20);
@@ -4112,14 +4155,13 @@
     c.beginPath(); c.arc(38, -7, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
     c.restore();
 
-    // 6. LEFT SIDEWALK GARDEN: ELBITA + SAYRA + FER + ROSITA
+    // 6. LEFT SIDEWALK GARDEN (x = 248): ELBITA + SAYRA + FER + ROSITA (completely clear of the house!)
     const famSp = SPRITES.familia;
-    const famX = W * (isMob ? 0.275 : 0.27);
-    const famH = Math.min(78, H * (isMob ? 0.15 : 0.175));
+    const famH = 88;
     const famBounce = Math.abs(Math.sin(time * (cheerPulse > 0.05 ? 11 : 2.6))) * (cheerPulse > 0.05 ? 8 : 1.8);
     const famSway = Math.sin(time * 1.9) * 0.015;
     c.save();
-    c.translate(famX, groundY - famBounce);
+    c.translate(248, groundY - famBounce);
     c.rotate(famSway);
     c.fillStyle = 'rgba(10, 6, 18, 0.34)';
     c.beginPath(); c.ellipse(0, famBounce + 1, famH * 0.68, 4.5, 0, 0, Math.PI * 2); c.fill();
@@ -4130,26 +4172,25 @@
     if (cheerPulse > 0.08) {
       c.fillStyle = '#fde047';
       for (let k = 0; k < 4; k++) {
-        const sx = (k - 1.5) * 24 + Math.sin(time * 9 + k) * 4;
+        const sx = (k - 1.5) * 26 + Math.sin(time * 9 + k) * 4;
         const sy = -famH - 4 - (1 - cheerPulse) * 18 - (k % 2) * 8;
         c.globalAlpha = cheerPulse;
-        c.font = '700 11px sans-serif'; c.textAlign = 'center';
+        c.font = '700 12px sans-serif'; c.textAlign = 'center';
         c.fillText('✦', sx, sy);
       }
       c.globalAlpha = 1;
     }
     c.restore();
 
-    drawAxolotl(c, W * (isMob ? 0.362 : 0.364), groundY - 12 - cheerPulse * 6, time, isMob ? 0.56 : 0.68);
+    drawAxolotl(c, 330, groundY - 12 - cheerPulse * 6, time, 0.68);
 
-    // 7. RIGHT SIDE: Don Juanito & "NIEVES DON JUANITO" + "LIMÓN · COCO"
-    const juanX = W * (isMob ? 0.745 : 0.728);
+    // 7. RIGHT SIDE (x = 736): Don Juanito & "NIEVES DON JUANITO" + "LIMÓN · COCO" (zero overlap!)
     c.save();
-    c.translate(juanX, groundY);
-    c.scale(lSc, lSc);
+    c.translate(736, groundY);
+    c.scale(0.92, 0.92);
 
     const jBob = Math.sin(time * 2.8 + 1) * 1.1 + nievePulse * 4;
-    c.save(); c.translate(22, -jBob);
+    c.save(); c.translate(20, -jBob);
     c.fillStyle = '#334155'; c.fillRect(-6, -22, 5.5, 20); c.fillRect(1, -22, 5.5, 20);
     c.fillStyle = '#dbeafe'; c.strokeStyle = '#93c5fd'; c.lineWidth = 1.0;
     c.beginPath(); c.roundRect(-10, -45, 20, 24, 4); c.fill(); c.stroke();
@@ -4179,24 +4220,23 @@
     c.beginPath(); c.arc(8, -5, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
 
     c.fillStyle = '#ea580c'; c.strokeStyle = '#7c2d12'; c.lineWidth = 1.2;
-    c.beginPath(); c.roundRect(24, -29, 20, 28, 3); c.fill(); c.stroke();
-    c.fillStyle = '#94a3b8'; c.fillRect(24, -22, 20, 2.5); c.fillRect(24, -10, 20, 2.5);
-    c.fillStyle = '#e2e8f0'; c.beginPath(); c.ellipse(34, -29, 9.5, 2.8, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.roundRect(22, -29, 20, 28, 3); c.fill(); c.stroke();
+    c.fillStyle = '#94a3b8'; c.fillRect(22, -22, 20, 2.5); c.fillRect(22, -10, 20, 2.5);
+    c.fillStyle = '#e2e8f0'; c.beginPath(); c.ellipse(32, -29, 9.5, 2.8, 0, 0, Math.PI * 2); c.fill();
 
-    c.fillStyle = '#78350f'; c.fillRect(48, -28, 28, 28);
-    c.fillStyle = '#0f172a'; c.fillRect(50, -26, 24, 21);
-    c.fillStyle = '#84cc16'; c.beginPath(); c.arc(54, -20, 2.0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(54, -11, 2.0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#78350f'; c.fillRect(46, -28, 28, 28);
+    c.fillStyle = '#0f172a'; c.fillRect(48, -26, 24, 21);
+    c.fillStyle = '#84cc16'; c.beginPath(); c.arc(52, -20, 2.0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(52, -11, 2.0, 0, Math.PI * 2); c.fill();
     c.font = '800 5.4px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
-    c.fillStyle = '#fef08a'; c.fillText('LIMÓN', 57.5, -20);
-    c.fillStyle = '#ffffff'; c.fillText('COCO', 57.5, -11);
+    c.fillStyle = '#fef08a'; c.fillText('LIMÓN', 55.5, -20);
+    c.fillStyle = '#ffffff'; c.fillText('COCO', 55.5, -11);
     c.restore();
 
-    // 8. FAR RIGHT: LA PARROQUIA DE SAN MIGUEL ARCÁNGEL + NICE PALM + TWO GREEN PARROTS (pericos verdes)!
-    const parX = W * (isMob ? 0.905 : 0.895);
+    // 8. FAR RIGHT (x = 905): LA PARROQUIA DE SAN MIGUEL ARCÁNGEL + NICE PALM + TWO GREEN PARROTS!
     c.save();
-    c.translate(parX, groundY);
-    c.scale(lSc * 0.96, lSc * 0.96);
+    c.translate(905, groundY);
+    c.scale(0.92, 0.92);
 
     c.fillStyle = '#f8fafc'; c.strokeStyle = '#b91c1c'; c.lineWidth = 1.2;
     c.beginPath(); c.arc(-50, -58, 16, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
@@ -4237,40 +4277,32 @@
     c.strokeStyle = '#fde68a'; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(34, -129); c.lineTo(34, -140); c.moveTo(30, -136); c.lineTo(38, -136); c.stroke();
 
-    // Lush pretty arched palm tree beside La Parroquia + EXACTLY TWO green parrots perched together!
-    const palmTop = drawNicePalm(c, 58, 0, 62, time, 1.4);
-    drawPericoVerde(c, palmTop.topX - 16, palmTop.topY - 12, time, 0.92, 1, 0);
-    drawPericoVerde(c, palmTop.topX + 16, palmTop.topY - 14, time, 0.92, -1, 1.7);
+    const palmTop = drawNicePalm(c, 60, 0, 66, time, 1.4);
+    drawPericoVerde(c, palmTop.topX - 15, palmTop.topY - 12, time, 0.94, 1, 0);
+    drawPericoVerde(c, palmTop.topX + 15, palmTop.topY - 14, time, 0.94, -1, 1.7);
     c.restore();
 
-    // 9. Sidewalk Strip & Golden Ground Line
-    c.fillStyle = '#e7d5b2'; c.fillRect(0, groundY - 3, W, 6);
-    c.fillStyle = '#d4a359'; c.fillRect(0, groundY + 3, W, 4);
+    // 9. Sidewalk Strip & Golden Ground Line (extended edge-to-edge!)
+    c.fillStyle = '#e7d5b2'; c.fillRect(-1200, groundY - 3, W + 2400, 6);
+    c.fillStyle = '#d4a359'; c.fillRect(-1200, groundY + 3, W + 2400, 4);
 
-    // 10. UPGRADED UNDERGROUND CROSS-SECTION: Multi-strata soil, wooden mine beams, stone arches, keystones & lanterns!
-    const soilG = c.createLinearGradient(0, groundY + 6, 0, H);
+    // 10. UNDERGROUND CROSS-SECTION (Canonical 1000x580 coords -> NEVER distorts!)
+    const soilG = c.createLinearGradient(0, groundY + 6, 0, H + 120);
     soilG.addColorStop(0.00, '#8f522c');
     soilG.addColorStop(0.24, '#6e3a1c');
     soilG.addColorStop(0.60, '#4a2410');
     soilG.addColorStop(1.00, '#2a1207');
-    c.fillStyle = soilG; c.fillRect(0, groundY + 6, W, H - groundY - 6);
+    c.fillStyle = soilG; c.fillRect(-1200, groundY + 6, W + 2400, H - groundY + 900);
 
-    // Geological strata waves & subtle pebbles
     c.fillStyle = 'rgba(28, 12, 4, 0.24)';
-    c.fillRect(0, groundY + (H - groundY) * 0.30, W, 12);
-    c.fillRect(0, groundY + (H - groundY) * 0.64, W, 16);
+    c.fillRect(-1200, 360, W + 2400, 14);
+    c.fillRect(-1200, 470, W + 2400, 18);
     c.fillStyle = 'rgba(214, 178, 138, 0.14)';
     for (let p = 0; p < 18; p++) {
-      c.beginPath(); c.ellipse((p * 67 + 22) % W, groundY + 18 + ((p * 41) % Math.max(40, H - groundY - 30)), 5 + (p % 4), 3, 0.2, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse((p * 67 + 22) % W, 290 + ((p * 41) % 250), 5 + (p % 4), 3, 0.2, 0, Math.PI * 2); c.fill();
     }
 
-    const soilSpan = Math.max(120, H - groundY);
-    const tunY = groundY + Math.min(82, soilSpan * 0.22);
-    const tunH = Math.max(76, Math.min(soilSpan - (tunY - groundY) - 24, soilSpan * 0.54));
-    const shaftL = W * 0.12;
-    const shaftR = W * 0.855;
-
-    // Deep warm cavern backdrop + brick retaining backwall texture
+    const tunY = 340, tunH = 212, shaftL = 104, shaftR = 860;
     const cavG = c.createLinearGradient(0, tunY, 0, tunY + tunH);
     cavG.addColorStop(0, '#180c06'); cavG.addColorStop(0.5, '#261209'); cavG.addColorStop(1, '#140804');
     c.fillStyle = cavG;
@@ -4278,16 +4310,13 @@
     c.strokeStyle = 'rgba(168, 138, 108, 0.18)'; c.lineWidth = 2;
     c.beginPath(); c.roundRect(shaftL, tunY + 14, shaftR - shaftL, tunH, 16); c.stroke();
 
-    // Wooden timber support beams framing the tunnels
     c.fillStyle = '#5c3317'; c.strokeStyle = '#291508'; c.lineWidth = 1.2;
-    [W * 0.22, W * 0.46, W * 0.70].forEach(bx => {
+    [220, 460, 700].forEach(bx => {
       c.fillRect(bx - 5, tunY + 14, 10, tunH);
       c.strokeRect(bx - 5, tunY + 14, 10, tunH);
     });
-    // Cross-beam lintel
     c.fillRect(shaftL + 10, tunY + 14, shaftR - shaftL - 20, 8);
 
-    // Left vertical shaft with iron ladder rungs!
     c.fillStyle = 'rgba(20, 9, 4, 0.88)';
     c.fillRect(shaftL, groundY + 6, 26, tunY - groundY + 26);
     c.strokeStyle = '#9ca3af'; c.lineWidth = 3.2;
@@ -4297,24 +4326,19 @@
       c.beginPath(); c.moveTo(shaftL + 5, ly); c.lineTo(shaftL + 21, ly); c.stroke();
     }
 
-    // Two detailed colonial stone-brick arches beneath La Casa del Abuelo with keystones & flickering sconces!
-    [W * 0.34, W * 0.58].forEach((ax, idx) => {
-      const aw = Math.min(126, W * 0.15), ah = 50;
-      const ay = tunY + 2;
+    [340, 588].forEach((ax, idx) => {
+      const aw = 132, ah = 50, ay = tunY + 2;
       c.fillStyle = '#78716c'; c.strokeStyle = '#292524'; c.lineWidth = 1.4;
       c.fillRect(ax - aw * 0.5, ay, aw, ah); c.strokeRect(ax - aw * 0.5, ay, aw, ah);
       c.strokeStyle = 'rgba(28, 25, 23, 0.55)'; c.lineWidth = 1;
       for (let by = ay + 10; by < ay + ah; by += 10) {
         c.beginPath(); c.moveTo(ax - aw * 0.5, by); c.lineTo(ax + aw * 0.5, by); c.stroke();
       }
-      // Arch void
       c.fillStyle = '#120905';
       c.beginPath(); c.roundRect(ax - 19, ay + 12, 38, ah - 11, [19, 19, 0, 0]); c.fill();
       c.strokeStyle = '#d6d3d1'; c.lineWidth = 2.4;
       c.beginPath(); c.arc(ax, ay + 31, 19, Math.PI, 0); c.stroke();
-      // Keystone at top of arch
       c.fillStyle = '#a8a29e'; c.fillRect(ax - 4, ay + 8, 8, 7);
-      // Warm tiny tunnel wall lantern beside each arch
       const lx = ax + (idx === 0 ? -aw * 0.36 : aw * 0.36), ly = ay + 24;
       const sG = c.createRadialGradient(lx, ly, 1, lx, ly, 20 + Math.sin(time * 5 + idx) * 2);
       sG.addColorStop(0, 'rgba(255, 232, 148, 0.72)'); sG.addColorStop(1, 'rgba(251, 191, 36, 0)');
@@ -4322,9 +4346,7 @@
       c.fillStyle = '#fef08a'; c.beginPath(); c.arc(lx, ly, 2.5, 0, Math.PI * 2); c.fill();
     });
 
-    // Secret vaulted stone exit staircase rising directly beneath La Parroquia!
-    const exitX = shaftR - 6;
-    const exitW = W * 0.135;
+    const exitX = shaftR - 6, exitW = 132;
     c.save();
     c.fillStyle = '#160b06';
     c.beginPath();
@@ -4339,8 +4361,8 @@
     c.quadraticCurveTo(exitX + exitW * 0.65, groundY + 6, exitX + exitW * 0.98, tunY + 34);
     c.stroke();
     for (let st = 0; st < 6; st++) {
-      const sx = exitX - 4 + st * (exitW * 0.11);
-      const sy = tunY + tunH - 12 - st * 11;
+      const sx = exitX - 4 + st * 15;
+      const sy = tunY + tunH - 12 - st * 12;
       c.fillStyle = st % 2 === 0 ? '#a8a29e' : '#78716c';
       c.fillRect(sx, sy, 22, 6);
       c.fillStyle = '#292524'; c.fillRect(sx, sy + 6, 22, 2);
@@ -4359,9 +4381,8 @@
     c.beginPath(); c.roundRect(lanX + lanSway - 4, lanY, 8, 11, 2); c.fill(); c.stroke();
     c.restore();
 
-    // Branching organic tree roots
     c.strokeStyle = '#3f1e0e'; c.lineWidth = 2.4; c.lineCap = 'round';
-    [W * 0.26, W * 0.44, W * 0.68].forEach((rx, idx) => {
+    [260, 435, 685].forEach((rx, idx) => {
       c.beginPath();
       c.moveTo(rx, groundY + 6); c.quadraticCurveTo(rx - 14, groundY + 24, rx - 30, groundY + 32);
       c.moveTo(rx, groundY + 6); c.quadraticCurveTo(rx + 12, groundY + 22, rx + 26, groundY + 34);
@@ -4369,16 +4390,16 @@
       c.stroke();
     });
 
-    // Stone winch platform centered on the underground rim
-    const winchX = W * 0.50, winchY = groundY + Math.min(20, Math.max(10, (H - groundY) * 0.055));
+    // Stone winch platform centered on the underground rim (x=500, y=282)
+    const winchX = 500, winchY = 282;
     c.fillStyle = '#57534e'; c.strokeStyle = '#ebd08c'; c.lineWidth = 1.4;
     c.beginPath(); c.roundRect(winchX - 30, winchY - 6, 60, 11, 5); c.fill(); c.stroke();
 
     c.save();
-    const hlG = c.createRadialGradient(winchX + 12, winchY - 6, 2, winchX + 12, winchY + 28, 58);
+    const hlG = c.createRadialGradient(winchX + 12, winchY - 6, 2, winchX + 12, winchY + 28, 60);
     hlG.addColorStop(0, 'rgba(255, 245, 185, 0.36)'); hlG.addColorStop(1, 'rgba(255, 245, 185, 0)');
-    c.fillStyle = hlG; c.beginPath(); c.arc(winchX + 12, winchY + 20, 58, 0, Math.PI * 2); c.fill();
-    drawDino(c, selectedDino, winchX - 6, winchY + 2, { scale: isMob ? 0.56 : 0.68, legPhase: time * 4 });
+    c.fillStyle = hlG; c.beginPath(); c.arc(winchX + 12, winchY + 20, 60, 0, Math.PI * 2); c.fill();
+    drawDino(c, selectedDino, winchX - 6, winchY + 2, { scale: 0.70, legPhase: time * 4 });
     c.fillStyle = '#d97706'; c.strokeStyle = '#fef08a'; c.lineWidth = 1.8;
     c.beginPath(); c.arc(winchX, winchY + 8, 8.2, 0, Math.PI * 2); c.fill(); c.stroke();
     c.fillStyle = '#fffbeb'; c.beginPath(); c.arc(winchX, winchY + 8, 2.4, 0, Math.PI * 2); c.fill();

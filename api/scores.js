@@ -7,7 +7,7 @@
 
 const VALID_MODES = new Set(['horizon', 'shooter', 'orbital', 'pinata', 'exam', 'obsidian', 'gancho']);
 const VALID_DINOS = new Set(['rex', 'ptero', 'biblio', 'glosa', 'narraptor']);
-const MAX_SCORE = 99999;
+const MAX_SCORE = 999999;
 
 // Lightweight profanity / slur guard (EN + ES)
 const BLOCKED = [
@@ -75,7 +75,8 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const raw = await redisCmd(cfg, ['GET', key]);
-      const list = raw ? JSON.parse(raw) : [];
+      let list = [];
+      try { list = raw ? JSON.parse(raw) : []; } catch { list = []; }
       return res.status(200).json({
         ok: true,
         storage: 'global',
@@ -105,15 +106,16 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ ok: false, error: 'invalid_score' });
       }
       if (postMode === 'pinata') {
-        if (score > 12000) {
+        if (score > 999999) {
           return res.status(400).json({ ok: false, error: 'score_rate_invalid' });
         }
-      } else if (durationMs > 0 && score > Math.max(450, (durationMs / 1000) * 280)) {
+      } else if (durationMs > 0 && score > Math.max(5000, (durationMs / 1000) * 3500)) {
         return res.status(400).json({ ok: false, error: 'score_rate_invalid' });
       }
 
       const raw = await redisCmd(cfg, ['GET', postKey]);
-      const current = raw ? JSON.parse(raw) : [];
+      let current = [];
+      try { current = raw ? JSON.parse(raw) : []; } catch { current = []; }
       const list = Array.isArray(current) ? current : [];
 
       const entry = {

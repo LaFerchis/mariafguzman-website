@@ -1411,3 +1411,140 @@ body.is-playing-arcade .legend-panel {
     padding-bottom: 8px !important;
   }
 }
+
+
+/* =========================================================================
+   v76 UPGRADE — Fullscreen Floating Pads, Exam Swipe & Stable Framing
+   ========================================================================= */
+.fs-quick-pad {
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  z-index: 18;
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+.fs-quick-pad.is-hidden { display: none !important; }
+.fs-qbtn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid rgba(235, 208, 140, 0.85);
+  background: rgba(6, 14, 32, 0.84);
+  color: #fff8eb;
+  font-size: 1.35rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.fs-qbtn:active { transform: scale(0.92); background: rgba(235, 208, 140, 0.35); }
+
+.touch-dpad.is-floating-fs {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 20;
+  margin-top: 0;
+}
+.arena-frame:fullscreen .touch-controls,
+.arena-frame.is-expanded .touch-controls {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 20;
+  margin-top: 0;
+}
+
+
+/* =========================================================================
+   v78 UPGRADE — Bulletproof Fullscreen Controls + Logical Viewport Framing
+   ========================================================================= */
+.arena-frame:fullscreen,
+.arena-frame.is-expanded {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  z-index: 950 !important;
+  background: #040918 !important;
+}
+.arena-frame:fullscreen #game-canvas,
+.arena-frame.is-expanded #game-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none !important;
+}
+.fs-quick-pad {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.fs-quick-pad.is-hidden { display: none !important; }
+.fs-qbtn {
+  pointer-events: auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(235, 208, 140, 0.9);
+  background: rgba(6, 14, 34, 0.82);
+  color: #fff8eb;
+  font-size: 1.55rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.62);
+}
+.fs-qbtn:active { transform: scale(0.92); background: rgba(235, 208, 140, 0.38); }
+
+.touch-dpad.is-floating-fs {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 16px !important;
+  transform: translateX(-50%) !important;
+  z-index: 32 !important;
+  margin-top: 0 !important;
+  background: rgba(5, 11, 26, 0.72);
+  padding: 8px 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(235, 208, 140, 0.42);
+  backdrop-filter: blur(6px);
+  pointer-events: auto !important;
+}
+.arena-frame:fullscreen .touch-controls,
+.arena-frame.is-expanded .touch-controls {
+  position: absolute !important;
+  left: 14px !important;
+  right: 14px !important;
+  bottom: 14px !important;
+  z-index: 30 !important;
+  margin-top: 0 !important;
+  pointer-events: auto !important;
+}
+@media (max-width: 760px) {
+  .arena-frame.is-gancho-mode {
+    aspect-ratio: 16 / 10 !important;
+    min-height: 290px !important;
+    max-height: 440px !important;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .arena-frame.is-gancho-mode {
+    min-height: 280px !important;
+    max-height: 88vh !important;
+  }
+}

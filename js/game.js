@@ -85,7 +85,7 @@
         hallKicker: '♛ Hall of Fame · Top 10',
         hallFootnote: 'Beat any score to claim your spot on the global board.',
         legendTitle: '✦ Visual Guide · Auto-Items',
-        legendAutoPill: 'AUTO ★',
+        legendAutoPill: 'AUTO ITEMS',
         footerCredit: '© 2027 María F. Guzmán · Academic Rex Arcade',
         footerContact: 'Contact',
         nickPlaceholder: 'Your nickname...',
@@ -105,7 +105,7 @@
           pinata:   '♪ Plaza at High Noon',
           exam:     '♪ Golden Hour Lessons',
           obsidian: '♪ Beneath the Falling Sky',
-          gancho:   '♪ Plaza at High Noon (Orizaba)'
+          gancho:   '♪ Marimba · La Garra del Abuelo'
         },
         guides: {
           horizon: {
@@ -182,9 +182,11 @@
           { q: 'Under what pen name does the Literary Wing publish?', opts: ['M. Guzmán', 'Miss Fernanda', 'S. Samuels', 'R. Rodríguez'], ans: 2 },
           { q: 'What is the title of the published fantasy novel?', opts: ['Arcángel', 'Códice Sur', 'El cielo del alba', 'Niebla'], ans: 0 },
           { q: 'What are the names of @tumaestra_’s two stream dogs?', opts: ['Marta & Patricia', 'Mía & Kira', 'Laia & Firulais', 'Hana & Matilda'], ans: 3 },
-          { q: 'In which Mexican city did María Fernanda grow up?', opts: ['Orizaba', 'Puebla', 'Monterrey', 'Oaxaca'], ans: 0 },
+          { q: 'Where was María Fernanda born?', opts: ['Orizaba, Veracruz', 'Guadalajara, Jalisco', 'Mérida, Yucatán', 'Monterrey, Nuevo León'], ans: 0 },
+          { q: 'In which city did María Fernanda grow up?', opts: ['Oaxaca', 'Puebla', 'Querétaro', 'León'], ans: 1 },
+          { q: 'Which country does María Fernanda currently live in?', opts: ['Spain', 'Chile', 'Canada', 'Japan'], ans: 2 },
           { q: 'Which motto accompanies her gaming & digital culture community?', opts: ['Game First.', 'Press Start.', 'Play Brown. Play Loud.', 'Neon Dawn.'], ans: 2 },
-          { q: 'Which idea do her gaming and streaming spaces champion?', opts: ['High ranks only.', 'Play in silence.', 'Meta without voice.', 'Girls play too.'], ans: 3 }
+          { q: 'Where is María Fernanda currently studying?', opts: ['University of British Columbia', 'University of Toronto', 'Universidad de las Américas Puebla', 'Universidad de Salamanca'], ans: 1 }
         ],
         discoveries: [
           { text: 'Forthcoming chapter “Latinas in the Line of Fire” in Coded Latinx (University of Arizona Press).', url: 'research.html#publications', cta: 'Read Publications →' },
@@ -232,7 +234,7 @@
         hallKicker: '♛ Salón de la Fama · Top 10',
         hallFootnote: 'Supera cualquier récord para subir al marcador global.',
         legendTitle: '✦ Guía Visual · Ítems Auto',
-        legendAutoPill: 'AUTO ★',
+        legendAutoPill: 'ÍTEMS AUTO',
         footerCredit: '© 2027 María F. Guzmán · Academic Rex Arcade',
         footerContact: 'Contacto',
         nickPlaceholder: 'Tu apodo...',
@@ -252,7 +254,7 @@
           pinata:   '♪ Plaza at High Noon',
           exam:     '♪ Golden Hour Lessons',
           obsidian: '♪ Beneath the Falling Sky',
-          gancho:   '♪ Plaza at High Noon (Orizaba)'
+          gancho:   '♪ Marimba · La Garra del Abuelo'
         },
         guides: {
           horizon: {
@@ -329,9 +331,11 @@
           { q: '¿Con qué seudónimo firma en Literary Wing?', opts: ['M. Guzmán', 'Miss Fernanda', 'S. Samuels', 'R. Rodríguez'], ans: 2 },
           { q: '¿Cómo se llama su novela publicada de fantasía?', opts: ['Arcángel', 'Códice Sur', 'El cielo del alba', 'Niebla'], ans: 0 },
           { q: '¿Cómo se llaman las dos perritas de @tumaestra_ en el stream?', opts: ['Marta y Patricia', 'Mía y Kira', 'Laia y Firulais', 'Hana y Matilda'], ans: 3 },
-          { q: '¿En qué ciudad mexicana creció María Fernanda?', opts: ['Orizaba', 'Puebla', 'Monterrey', 'Oaxaca'], ans: 0 },
+          { q: '¿Dónde nació María Fernanda?', opts: ['Orizaba, Veracruz', 'Guadalajara, Jalisco', 'Mérida, Yucatán', 'Monterrey, Nuevo León'], ans: 0 },
+          { q: '¿En qué ciudad creció María Fernanda?', opts: ['Oaxaca', 'Puebla', 'Querétaro', 'León'], ans: 1 },
+          { q: '¿En qué país vive actualmente María Fernanda?', opts: ['España', 'Chile', 'Canadá', 'Japón'], ans: 2 },
           { q: '¿Qué lema acompaña su comunidad gamer y de cultura digital?', opts: ['Game First.', 'Press Start.', 'Play Brown. Play Loud.', 'Neon Dawn.'], ans: 2 },
-          { q: '¿Qué idea defienden sus espacios de juego y streaming?', opts: ['Solo ranks altos.', 'Jugar en silencio.', 'Meta sin voz.', 'Girls play too.'], ans: 3 }
+          { q: '¿Dónde estudia actualmente María Fernanda?', opts: ['University of British Columbia', 'University of Toronto', 'Universidad de las Américas Puebla', 'Universidad de Salamanca'], ans: 1 }
         ],
         discoveries: [
           { text: 'Capítulo próximo «Latinas in the Line of Fire» en Coded Latinx (University of Arizona Press).', url: 'research.html#publications', cta: 'Ver publicaciones →' },
@@ -352,7 +356,7 @@
         pinata:   'assets/arcade-pinata.m4a',
         exam:     'assets/arcade-exam.m4a',
         obsidian: 'assets/arcade-obsidian.m4a',
-        gancho:   'assets/arcade-pinata.m4a'
+        gancho:   'assets/arcade-gancho.m4a'
       };
       const TARGET_VOL = 0.34;
       const STORAGE_KEY = 'mfg_arcade_audio_v66';
@@ -554,7 +558,20 @@
         const data = await res.json();
         if (res.ok && data && data.ok && data.storage === 'global') {
           storageKind = 'global';
-          scoresByMode[m] = (data.scores && data.scores.length) ? data.scores : SEED_SCORES[m].slice();
+          const serverList = Array.isArray(data.scores) ? data.scores : [];
+          const localList = loadLocal(m).filter(x => String(x.id || '').startsWith('loc-'));
+          const merged = serverList.concat(localList);
+          merged.sort((a, b) => (b.score - a.score) || ((a.ts || 0) - (b.ts || 0)));
+          const dedup = [];
+          const seen = new Set();
+          for (const item of merged) {
+            const key = `${item.name}|${item.score}|${item.dino}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            dedup.push(item);
+          }
+          scoresByMode[m] = dedup.length ? dedup.slice(0, 10) : SEED_SCORES[m].slice();
+          saveLocal(m, scoresByMode[m]);
           renderLB();
         }
       } catch {}
@@ -572,7 +589,10 @@
         });
         const data = await res.json();
         if (res.ok && data && data.ok && data.storage === 'global') {
-          storageKind = 'global'; scoresByMode[m] = data.scores || []; renderLB();
+          storageKind = 'global';
+          scoresByMode[m] = (data.scores && data.scores.length) ? data.scores : [];
+          saveLocal(m, scoresByMode[m]);
+          renderLB();
           return { ok: true, global: true, rank: data.rank };
         }
       } catch {}
@@ -653,13 +673,15 @@
       btn.addEventListener('click', () => { ArcadeSound.setAudioMode(btn.dataset.setAudio); ArcadeSound.sfx('select'); });
     });
 
+    const refreshFsLayout = () => { resize(); syncTouchButtons(); };
     fsBtn.addEventListener('click', () => {
       if (document.fullscreenElement === arenaFrame) document.exitFullscreen().catch(() => {});
-      else if (arenaFrame.requestFullscreen) arenaFrame.requestFullscreen().catch(() => { arenaFrame.classList.toggle('is-expanded'); resize(); });
-      else { arenaFrame.classList.toggle('is-expanded'); resize(); }
-      setTimeout(resize, 120);
+      else if (arenaFrame.requestFullscreen) arenaFrame.requestFullscreen().catch(() => { arenaFrame.classList.toggle('is-expanded'); refreshFsLayout(); });
+      else { arenaFrame.classList.toggle('is-expanded'); refreshFsLayout(); }
+      setTimeout(refreshFsLayout, 120);
     });
-    document.addEventListener('fullscreenchange', () => setTimeout(resize, 80));
+    document.addEventListener('fullscreenchange', () => setTimeout(refreshFsLayout, 80));
+    window.addEventListener('orientationchange', () => setTimeout(refreshFsLayout, 180));
 
     diffPills.querySelectorAll('.diff-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -715,6 +737,8 @@
         </li>`;
       }).join('');
       hudBest.textContent = `HI ${String(list.length ? Math.floor(list[0].score) : 0).padStart(4, '0')}`;
+      const pill = document.getElementById('hall-storage-pill');
+      if (pill) pill.textContent = storageKind === 'global' ? 'Global' : 'Local';
     }
 
     function updateNextRivalHud() {
@@ -970,7 +994,7 @@
       canvas.height = Math.round(stageH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    resize(); window.addEventListener('resize', resize);
+    resize(); window.addEventListener('resize', () => { resize(); syncTouchButtons(); });
 
     /* ---------------------------------------------------------------------
        SHARED STATE
@@ -1230,13 +1254,34 @@
       ArcadeSound.sfx('jump');
     }
 
+    const touchHomeParent = touchControls ? touchControls.parentElement : null;
     function syncTouchButtons() {
       const isEs = lang === 'es';
+      const isFs = document.fullscreenElement === arenaFrame || arenaFrame.classList.contains('is-expanded');
+      const isTouchDevice = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window) || window.innerWidth <= 900;
+
       if (touchDpad) {
-        touchDpad.classList.toggle('is-hidden', mode !== 'exam' || phase !== 'playing');
+        const showDpad = (mode === 'exam' && phase === 'playing');
+        touchDpad.classList.toggle('is-hidden', !showDpad);
+        touchDpad.classList.toggle('is-floating-fs', showDpad && isFs);
+        if (isFs && touchDpad.parentElement !== arenaFrame) arenaFrame.appendChild(touchDpad);
+        else if (!isFs && touchDpad.parentElement === arenaFrame && touchHomeParent) touchHomeParent.appendChild(touchDpad);
       }
+
+      const fsPad = document.getElementById('fs-quick-pad');
+      if (fsPad) {
+        const showPad = isFs && phase === 'playing' && (mode === 'horizon' || mode === 'orbital');
+        fsPad.classList.toggle('is-hidden', !showPad);
+      }
+
       if (touchControls) {
-        const hideBar = (mode === 'exam' && phase === 'playing') || phase === 'gameover';
+        const useFsQuick = isFs && (mode === 'horizon' || mode === 'orbital');
+        const hideBar = (mode === 'exam' && phase === 'playing') || phase === 'gameover' || useFsQuick || (isFs && !isTouchDevice && mode !== 'pinata' && mode !== 'obsidian' && mode !== 'gancho');
+        if (isFs && !hideBar && touchControls.parentElement !== arenaFrame) arenaFrame.appendChild(touchControls);
+        else if (!isFs && touchControls.parentElement === arenaFrame && touchHomeParent) {
+          if (touchDpad && touchDpad.parentElement === touchHomeParent) touchHomeParent.insertBefore(touchControls, touchDpad);
+          else touchHomeParent.appendChild(touchControls);
+        }
         touchControls.classList.toggle('is-hidden', hideBar);
         touchControls.classList.toggle('is-pinata-bar', mode === 'pinata');
       }
@@ -1289,7 +1334,7 @@
       drawItemBox();
       ArcadeSound.sfx(mode === 'pinata' && pi.won ? 'overtake' : 'gameover');
 
-      const finalScore = Math.min(99999, Math.floor(score));
+      const finalScore = Math.min(999999, Math.floor(score));
       const d = GCOPY[lang];
       document.getElementById('go-kicker').textContent = customKicker || d.goKicker[mode];
       document.getElementById('go-score').textContent = String(finalScore);
@@ -1347,7 +1392,7 @@
       if (submitted) return;
       const nick = document.getElementById('go-nick').value.trim();
       if (!nick) return;
-      const res = await submitScore(mode, nick, Math.min(99999, Math.floor(score)), selectedDino, themeIdx + 1, Math.max(1000, Math.round(performance.now() - runStart)), lastPinataTime);
+      const res = await submitScore(mode, nick, Math.min(999999, Math.floor(score)), selectedDino, themeIdx + 1, Math.max(1000, Math.round(performance.now() - runStart)), lastPinataTime);
       if (res.ok) {
         submitted = true;
         document.getElementById('go-submit-form').classList.add('is-hidden');
@@ -1518,8 +1563,10 @@
       });
     }
 
+    let swipeStartX = 0, swipeStartY = 0, swipeFired = false, swipeActive = false;
     canvas.addEventListener('pointerdown', e => {
-      if (phase !== 'playing') return;
+      swipeStartX = e.clientX; swipeStartY = e.clientY; swipeFired = false; swipeActive = true;
+      if (phase !== 'playing' || mode === 'exam') return;
       if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
       else if (mode === 'orbital') { startOrbitalJump(); }
       else if (mode === 'shooter') { sh.dragX = e.clientX; }
@@ -1538,7 +1585,19 @@
       else if (mode === 'obsidian') { setObsidianShield(true); }
       else if (mode === 'gancho') { launchGancho(); }
     });
+    canvas.addEventListener('pointerup', () => { swipeActive = false; });
+    canvas.addEventListener('pointercancel', () => { swipeActive = false; });
     canvas.addEventListener('pointermove', e => {
+      if (phase === 'playing' && mode === 'exam' && swipeActive && !swipeFired) {
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+        if (Math.hypot(dx, dy) > 26) {
+          swipeFired = true;
+          if (Math.abs(dx) > Math.abs(dy)) handleExamInput(dx > 0 ? 'right' : 'left');
+          else handleExamInput(dy > 0 ? 'down' : 'up');
+          return;
+        }
+      }
       if (phase !== 'playing') return;
       if (mode === 'shooter' && sh.dragX !== null) {
         sh.x = Math.max(32, Math.min(stageW - 32, sh.x + (e.clientX - sh.dragX) * 1.15));
@@ -2718,27 +2777,41 @@
 
 
     /* ---------------------------------------------------------------------
-       MODE 07: LA GARRA DEL ABUELO (Orizaba Tunnels · Gold Miner Pendulum!)
+       MODE 07: LA GARRA DEL ABUELO (v78 — Unified 1000×580 Logical World!)
+       100% consistent proportions across Desktop, Fullscreen, Mobile Portrait
+       and Mobile Landscape — zero overlapping, zero floating items on resize!
        --------------------------------------------------------------------- */
+    const GN_W = 1000, GN_H = 580, GN_GROUND_Y = 268, GN_WINCH_X = 500, GN_WINCH_Y = 290;
+
+    function getGanchoViewport() {
+      const scale = Math.min(stageW / GN_W, stageH / GN_H);
+      const ox = (stageW - GN_W * scale) * 0.5;
+      const oy = (stageH - GN_H * scale) * 0.5;
+      return { scale, ox, oy };
+    }
+
+    function gnToScreen(lx, ly) {
+      const vp = getGanchoViewport();
+      return { x: vp.ox + lx * vp.scale, y: vp.oy + ly * vp.scale };
+    }
+
     function spawnGanchoBoard(lvl = 1) {
-      const groundY = stageH * 0.465;
-      const soilSpan = Math.max(110, stageH - groundY);
-      const topY = groundY + Math.min(118, Math.max(58, soilSpan * 0.34));
-      const botY = stageH - Math.min(34, Math.max(18, soilSpan * 0.10));
-      const minX = stageW * 0.14;
-      const maxX = stageW * 0.83;
+      const topY = 368;
+      const botY = 548;
+      const minX = 142;
+      const maxX = 832;
       const items = [];
       let nextId = 1;
 
       function placeItem(spec, zone = 'any') {
-        const ySpan = Math.max(40, botY - topY);
-        const zMinY = zone === 'deep' ? (topY + ySpan * 0.44) : (zone === 'mid' ? (topY + ySpan * 0.12) : topY);
+        const ySpan = botY - topY;
+        const zMinY = zone === 'deep' ? (topY + ySpan * 0.44) : (zone === 'mid' ? (topY + ySpan * 0.14) : topY);
         const zMaxY = zone === 'shallow' ? (topY + ySpan * 0.42) : botY;
-        for (let attempt = 0; attempt < 55; attempt++) {
+        for (let attempt = 0; attempt < 70; attempt++) {
           const x = minX + Math.random() * (maxX - minX);
-          const y = zMinY + Math.random() * Math.max(18, zMaxY - zMinY);
-          if (Math.hypot(x - stageW * 0.50, y - (groundY + 24)) < 68) continue;
-          const ok = items.every(it => Math.hypot(it.x - x, it.y - y) >= (it.r + spec.r + 12));
+          const y = zMinY + Math.random() * Math.max(20, zMaxY - zMinY);
+          if (Math.hypot(x - GN_WINCH_X, y - GN_WINCH_Y) < 88) continue;
+          const ok = items.every(it => Math.hypot(it.x - x, it.y - y) >= (it.r + spec.r + 16));
           if (ok) {
             items.push({
               id: nextId++, kind: spec.kind, x, y, baseX: x, r: spec.r,
@@ -2771,9 +2844,9 @@
       for (let i = 0; i < 3; i++) placeItem({ kind: 'bone', r: 15, weight: 0.85, pts: 65  }, 'shallow');
 
       const bugCount = (diff === 'easy' ? 1 : (diff === 'hard' ? 3 : 2)) + Math.min(6, (lvl - 1) * 2);
-      const bugSpd = (diff === 'easy' ? 34 : (diff === 'hard' ? 68 : 48)) + (lvl - 1) * 10;
+      const bugSpd = (diff === 'easy' ? 42 : (diff === 'hard' ? 84 : 60)) + (lvl - 1) * 12;
       for (let b = 0; b < bugCount; b++) {
-        placeItem({ kind: 'bug', r: 15, weight: 1.3, pts: 0, vx: (b % 2 === 0 ? 1 : -1) * bugSpd, patrol: 70 + Math.random() * 45 }, 'mid');
+        placeItem({ kind: 'bug', r: 15, weight: 1.3, pts: 0, vx: (b % 2 === 0 ? 1 : -1) * bugSpd, patrol: 80 + Math.random() * 55 }, 'mid');
       }
 
       gn.items = items;
@@ -2786,9 +2859,6 @@
     }
 
     function updateGancho(dt) {
-      const winchX = stageW * 0.50;
-      const winchY = stageH * 0.465 + Math.min(28, Math.max(16, (stageH - stageH * 0.465) * 0.08));
-
       if (gn.cheerPulse > 0) gn.cheerPulse = Math.max(0, gn.cheerPulse - dt * 1.4);
       if (gn.steamBoost > 0) gn.steamBoost = Math.max(0, gn.steamBoost - dt * 1.2);
       if (gn.nievePulse > 0) gn.nievePulse = Math.max(0, gn.nievePulse - dt * 1.2);
@@ -2807,7 +2877,8 @@
           gn.bugShield = selectedDino === 'glosa';
           gn.state = 'swing'; gn.len = gn.minLen; gn.caught = null;
           spawnGanchoBoard(gn.level);
-          addToast(lang === 'es' ? `⛪ ¡NIVEL ${gn.level} · TÚNEL PROFUNDO!` : `⛪ LEVEL ${gn.level} · DEEPER TUNNEL!`, stageW * 0.5, stageH * 0.34, '#fef08a');
+          const sc = gnToScreen(500, 200);
+          addToast(lang === 'es' ? `⛪ ¡NIVEL ${gn.level} · TÚNEL PROFUNDO!` : `⛪ LEVEL ${gn.level} · DEEPER TUNNEL!`, sc.x, sc.y, '#fef08a');
         }
         return;
       }
@@ -2818,7 +2889,7 @@
         return;
       }
 
-      const minX = stageW * 0.12, maxX = stageW * 0.85;
+      const minX = 126, maxX = 846;
       for (let i = 0; i < gn.items.length; i++) {
         const it = gn.items[i];
         if (it.caught || it.kind !== 'bug' || gn.bugRepel > 0) continue;
@@ -2831,8 +2902,8 @@
 
       const baseSwing = (diff === 'easy' ? 1.45 : (diff === 'hard' ? 2.02 : 1.72)) + Math.min(0.45, (gn.level - 1) * 0.09);
       const swingSpd = baseSwing * (gn.slowSwing > 0 ? 0.45 : 1.0) * (selectedDino === 'ptero' ? 0.88 : 1.0);
-      const extSpd = (selectedDino === 'ptero' ? 560 : 475) * (gn.turboReel > 0 ? 1.24 : 1.0);
-      const maxReach = Math.hypot(stageW * 0.52, stageH - winchY);
+      const extSpd = (selectedDino === 'ptero' ? 620 : 525) * (gn.turboReel > 0 ? 1.24 : 1.0);
+      const maxReach = 590;
 
       if (gn.state === 'swing') {
         gn.angle += gn.swingDir * swingSpd * dt;
@@ -2840,30 +2911,31 @@
         else if (gn.angle <= 0.18) { gn.angle = 0.18; gn.swingDir = 1; }
       } else if (gn.state === 'extend') {
         gn.len += extSpd * dt;
-        const hx = winchX + Math.cos(gn.angle) * gn.len;
-        const hy = winchY + Math.sin(gn.angle) * gn.len;
+        const hx = GN_WINCH_X + Math.cos(gn.angle) * gn.len;
+        const hy = GN_WINCH_Y + Math.sin(gn.angle) * gn.len;
 
         for (let i = 0; i < gn.items.length; i++) {
           const it = gn.items[i];
           if (it.caught) continue;
           if (it.kind === 'bug' && gn.bugRepel > 0) continue;
-          const extraR = (selectedDino === 'biblio' && (it.kind === 'gem' || it.kind === 'bone')) ? 13 : 5;
+          const extraR = (selectedDino === 'biblio' && (it.kind === 'gem' || it.kind === 'bone')) ? 14 : 6;
           if (Math.hypot(hx - it.x, hy - it.y) <= it.r + extraR) {
             it.caught = true;
             gn.caught = it;
             gn.state = 'retract';
+            const sc = gnToScreen(it.x, it.y);
             if (it.kind === 'bug') {
               ArcadeSound.sfx('hit');
               screenShake = 6;
             } else {
               ArcadeSound.sfx('whack');
-              addBurst(it.x, it.y, '#ffd87a', 9);
+              addBurst(sc.x, sc.y, '#ffd87a', 9);
             }
             break;
           }
         }
 
-        if (gn.state === 'extend' && (hx < 16 || hx > stageW - 16 || hy > stageH - 14 || gn.len > maxReach)) {
+        if (gn.state === 'extend' && (hx < 24 || hx > GN_W - 24 || hy > GN_H - 16 || gn.len > maxReach)) {
           gn.state = 'retract';
           combo = 1; streak = 0;
           ArcadeSound.sfx('whiff');
@@ -2872,12 +2944,12 @@
         const w = gn.caught ? gn.caught.weight : 0.62;
         const dinoReel = selectedDino === 'narraptor' ? 1.32 : 1.0;
         const turboMult = gn.turboReel > 0 ? 1.85 : 1.0;
-        const retSpd = (390 / Math.max(0.65, w)) * dinoReel * turboMult;
+        const retSpd = (430 / Math.max(0.65, w)) * dinoReel * turboMult;
         gn.len -= retSpd * dt;
 
         if (gn.caught) {
-          gn.caught.x = winchX + Math.cos(gn.angle) * (gn.len + 10);
-          gn.caught.y = winchY + Math.sin(gn.angle) * (gn.len + 10);
+          gn.caught.x = GN_WINCH_X + Math.cos(gn.angle) * (gn.len + 10);
+          gn.caught.y = GN_WINCH_Y + Math.sin(gn.angle) * (gn.len + 10);
         }
 
         if (gn.len <= gn.minLen) {
@@ -2887,7 +2959,7 @@
             const it = gn.caught;
             gn.caught = null;
             gn.items = gn.items.filter(x => x.id !== it.id);
-            resolveGanchoCatch(it, winchX, winchY);
+            resolveGanchoCatch(it);
           }
         }
       }
@@ -2901,9 +2973,11 @@
       hudShield.classList.toggle('is-hidden', !gn.bugShield);
     }
 
-    function resolveGanchoCatch(it, ox, oy) {
+    function resolveGanchoCatch(it) {
       const lvlMult = 1 + (gn.level - 1) * 0.25;
       const diffMult = DIFF_MULT[diff];
+      const sc = gnToScreen(GN_WINCH_X, GN_WINCH_Y);
+      const ox = sc.x, oy = sc.y;
 
       if (it.kind === 'bug') {
         if (gn.bugShield) {
@@ -2999,14 +3073,36 @@
         gn.parroquiaGlow = 1.0;
         gn.cheerPulse = 1.0;
         ArcadeSound.sfx('overtake');
-        addBurst(stageW * 0.90, stageH * 0.54, '#ffd87a', 26);
-        addToast(lang === 'es' ? `⛪ ¡SALIDA A LA PARROQUIA! +${clearBonus} · +${bonusSec}s` : `⛪ LA PARROQUIA EXIT! +${clearBonus} · +${bonusSec}s`, stageW * 0.5, stageH * 0.36, '#fef08a');
+        const pSc = gnToScreen(900, 320);
+        const cSc = gnToScreen(500, 210);
+        addBurst(pSc.x, pSc.y, '#ffd87a', 26);
+        addToast(lang === 'es' ? `⛪ ¡SALIDA A LA PARROQUIA! +${clearBonus} · +${bonusSec}s` : `⛪ LA PARROQUIA EXIT! +${clearBonus} · +${bonusSec}s`, cSc.x, cSc.y, '#fef08a');
       }
     }
 
     function drawGanchoScene(time) {
       const isIdle = phase === 'idle';
-      const geo = ART.drawAbueloBackdrop(ctx, stageW, stageH, time, {
+      const vp = getGanchoViewport();
+
+      // Seamless full-bleed sky & soil backdrop outside logical 1000x580 frame (ZERO black bars!)
+      const splitY = vp.oy + GN_GROUND_Y * vp.scale;
+      const fullSky = ctx.createLinearGradient(0, 0, 0, Math.max(40, splitY));
+      fullSky.addColorStop(0.0, '#0c1230');
+      fullSky.addColorStop(0.55, '#2b1846');
+      fullSky.addColorStop(1.0, '#8a3d58');
+      ctx.fillStyle = fullSky; ctx.fillRect(0, 0, stageW, Math.max(0, splitY + 4));
+      const fullSoil = ctx.createLinearGradient(0, splitY, 0, stageH);
+      fullSoil.addColorStop(0.0, '#8f522c');
+      fullSoil.addColorStop(0.55, '#4a2410');
+      fullSoil.addColorStop(1.0, '#2a1207');
+      ctx.fillStyle = fullSoil; ctx.fillRect(0, splitY, stageW, Math.max(0, stageH - splitY));
+
+      // Render entire Orizaba world & gameplay in exact 1000x580 logical space!
+      ctx.save();
+      ctx.translate(vp.ox, vp.oy);
+      ctx.scale(vp.scale, vp.scale);
+
+      const geo = ART.drawAbueloBackdrop(ctx, GN_W, GN_H, time, {
         cheerPulse: isIdle ? (Math.sin(time * 2.2) > 0.7 ? 0.5 : 0) : gn.cheerPulse,
         steamBoost: isIdle ? 0.2 : gn.steamBoost,
         nievePulse: isIdle ? 0.1 : gn.nievePulse,
@@ -3014,15 +3110,13 @@
         selectedDino
       });
 
-      const isCompact = stageW < 560 || stageH < 360;
-      const itemScale = stageW < 460 ? 0.68 : (isCompact ? 0.78 : (stageH > 580 ? 1.02 : 0.92));
       gn.items.forEach(it => {
         if (it.kind === 'bug' && gn.bugRepel > 0 && !it.caught) {
           ctx.save(); ctx.globalAlpha = 0.28;
-          ART.drawAbueloRelic(ctx, it.kind, it.x, it.y, time, itemScale, false);
+          ART.drawAbueloRelic(ctx, it.kind, it.x, it.y, time, 0.96, false);
           ctx.restore();
         } else {
-          ART.drawAbueloRelic(ctx, it.kind, it.x, it.y, time, itemScale, it.caught);
+          ART.drawAbueloRelic(ctx, it.kind, it.x, it.y, time, 0.96, it.caught);
         }
       });
 
@@ -3030,7 +3124,7 @@
       let ang = gn.angle, len = gn.len, openAmt = gn.caught ? 0.15 : 1.0;
       if (isIdle) {
         ang = Math.PI * 0.5 + Math.sin(time * 1.55) * 1.15;
-        len = 36 + Math.abs(Math.sin(time * 1.1)) * 68;
+        len = 36 + Math.abs(Math.sin(time * 1.1)) * 78;
       }
       const hx = ox + Math.cos(ang) * len;
       const hy = oy + Math.sin(ang) * len;
@@ -3038,60 +3132,61 @@
 
       if (!isIdle && gn.state === 'swing') {
         ctx.save();
-        ctx.strokeStyle = gn.slowSwing > 0 ? 'rgba(163, 230, 53, 0.55)' : 'rgba(255, 216, 122, 0.34)';
-        ctx.lineWidth = 1.4;
-        ctx.setLineDash([5, 6]);
+        ctx.strokeStyle = gn.slowSwing > 0 ? 'rgba(163, 230, 53, 0.58)' : 'rgba(255, 216, 122, 0.36)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 6]);
         ctx.beginPath();
         ctx.moveTo(hx, hy);
-        ctx.lineTo(ox + Math.cos(ang) * (len + 88), oy + Math.sin(ang) * (len + 88));
+        ctx.lineTo(ox + Math.cos(ang) * (len + 96), oy + Math.sin(ang) * (len + 96));
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.restore();
       }
 
       if (!isIdle) {
-        const barY = geo.groundY + 26;
+        const barY = geo.groundY + 38;
         const urgent = gn.timeLeft <= 10;
         const clkTxt = `⏱ ${Math.ceil(gn.timeLeft)}s · ${lang === 'es' ? 'NV' : 'LV'} ${gn.level}`;
         ctx.save();
-        ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
-        const cw = ctx.measureText(clkTxt).width + 20;
-        const cx = Math.max(cw * 0.5 + 12, stageW * 0.19);
-        ctx.fillStyle = urgent ? 'rgba(159, 18, 57, 0.90)' : 'rgba(10, 16, 36, 0.86)';
-        ctx.strokeStyle = urgent ? '#fb7185' : '#ebd08c'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(cx - cw * 0.5, barY - 12, cw, 24, 12); ctx.fill(); ctx.stroke();
+        ctx.font = '800 12.5px "Plus Jakarta Sans", sans-serif';
+        const cw = ctx.measureText(clkTxt).width + 24;
+        const cx = 232;
+        ctx.fillStyle = urgent ? 'rgba(159, 18, 57, 0.92)' : 'rgba(10, 16, 36, 0.88)';
+        ctx.strokeStyle = urgent ? '#fb7185' : '#ebd08c'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(cx - cw * 0.5, barY - 13, cw, 26, 13); ctx.fill(); ctx.stroke();
         ctx.fillStyle = urgent ? '#ffe4e6' : '#fef08a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(clkTxt, cx, barY);
 
-        const slotW = stageW < 560 ? 22 : 26;
-        const trayW = GANCHO_KEY_TYPES.length * slotW + 22;
-        const tx = Math.min(stageW - trayW - 10, stageW * 0.58);
-        ctx.fillStyle = 'rgba(10, 16, 36, 0.86)';
-        ctx.strokeStyle = '#ebd08c'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.roundRect(tx, barY - 13, trayW, 26, 13); ctx.fill(); ctx.stroke();
+        const slotW = 28;
+        const trayW = GANCHO_KEY_TYPES.length * slotW + 24;
+        const tx = 615;
+        ctx.fillStyle = 'rgba(10, 16, 36, 0.88)';
+        ctx.strokeStyle = '#ebd08c'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(tx, barY - 14, trayW, 28, 14); ctx.fill(); ctx.stroke();
         GANCHO_KEY_TYPES.forEach((k, idx) => {
-          const sx = tx + 11 + idx * slotW + slotW * 0.5;
+          const sx = tx + 12 + idx * slotW + slotW * 0.5;
           const got = gn.collectedKeys.has(k);
           ctx.save();
           ctx.globalAlpha = got ? 1.0 : 0.25;
-          ART.drawAbueloRelic(ctx, k, sx, barY, 0, stageW < 560 ? 0.36 : 0.44, true);
+          ART.drawAbueloRelic(ctx, k, sx, barY, 0, 0.46, true);
           ctx.restore();
         });
         ctx.restore();
       }
 
-      // Radiant golden memorial dedication in the clear twilight sky band (never behind HUD or dock!)
+      // Radiant golden memorial dedication in the clear twilight sky (ALWAYS legible, never covered!)
       ctx.save();
       const memText = '✦ En memoria de mis abuelitas Elbita y Rosita, y de mi hermana, Sayrita ✦';
-      const fsPx = stageW < 480 ? 9.8 : (stageW < 760 ? 11.6 : Math.min(16.5, Math.max(13, stageH * 0.024)));
-      ctx.font = `italic 600 ${fsPx.toFixed(1)}px "Cormorant Garamond", Georgia, serif`;
+      ctx.font = 'italic 600 17px "Cormorant Garamond", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const skyBandY = isIdle ? Math.max(96, stageH * 0.165) : Math.max(58, stageH * 0.095);
-      ctx.fillStyle = '#ffe599';
-      ctx.shadowColor = 'rgba(255, 216, 122, 0.85)';
-      ctx.shadowBlur = 12;
-      ctx.fillText(memText, stageW * 0.5, skyBandY);
+      const skyBandY = isIdle ? 104 : 62;
+      ctx.fillStyle = '#ffe9a8';
+      ctx.shadowColor = 'rgba(255, 216, 122, 0.92)';
+      ctx.shadowBlur = 14;
+      ctx.fillText(memText, 500, skyBandY);
+      ctx.restore();
+
       ctx.restore();
     }
 
@@ -3369,6 +3464,27 @@
     applyLang(lang);
     resetIdle();
     if (arenaFrame) { arenaFrame.classList.toggle('is-orbital-mode', mode === 'orbital'); arenaFrame.classList.toggle('is-gancho-mode', mode === 'gancho'); resize(); }
+    const fsDropBtn = document.getElementById('fs-drop-btn');
+    const fsJumpBtn = document.getElementById('fs-jump-btn');
+    if (fsDropBtn) {
+      fsDropBtn.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation();
+        if (phase !== 'playing') return;
+        duckHeld = true;
+        if (mode === 'horizon' && hz.y > 4) { hz.vy = Math.min(hz.vy, -940); ArcadeSound.sfx('slam'); }
+        else if (mode === 'orbital' && orb.h > 4) { orb.vh = Math.min(orb.vh, -760); ArcadeSound.sfx('slam'); }
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => fsDropBtn.addEventListener(ev, () => { duckHeld = false; }));
+    }
+    if (fsJumpBtn) {
+      fsJumpBtn.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation();
+        if (phase !== 'playing') return;
+        if (mode === 'horizon') { jumpHeld = true; startHorizonJump(); }
+        else if (mode === 'orbital') startOrbitalJump();
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => fsJumpBtn.addEventListener(ev, () => { jumpHeld = false; }));
+    }
     MODES.forEach(m => fetchLB(m));
     requestAnimationFrame(loop);
   }
