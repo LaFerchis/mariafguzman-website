@@ -1274,39 +1274,53 @@
         fsPad.classList.toggle('is-hidden', !showPad);
       }
 
+      const isObsidian = (mode === 'obsidian');
+      const isGancho = (mode === 'gancho');
+      const isPinata = (mode === 'pinata');
+      const isLandscapeMobileFs = isFs && window.innerWidth > window.innerHeight && (window.innerHeight <= 560 || (isTouchDevice && window.innerWidth <= 1050));
+
       if (touchControls) {
         const useFsQuick = isFs && (mode === 'horizon' || mode === 'orbital');
-        const hideBar = (mode === 'exam' && phase === 'playing') || phase === 'gameover' || useFsQuick || (isFs && !isTouchDevice && mode !== 'pinata' && mode !== 'obsidian' && mode !== 'gancho');
+        const hideInFsIdle = isFs && phase !== 'playing';
+        const hideBar = hideInFsIdle || (mode === 'exam' && phase === 'playing') || phase === 'gameover' || useFsQuick || (isFs && !isTouchDevice && mode !== 'pinata' && mode !== 'obsidian' && mode !== 'gancho');
         if (isFs && !hideBar && touchControls.parentElement !== arenaFrame) arenaFrame.appendChild(touchControls);
-        else if (!isFs && touchControls.parentElement === arenaFrame && touchHomeParent) {
+        else if ((!isFs || hideBar) && touchControls.parentElement === arenaFrame && touchHomeParent) {
           if (touchDpad && touchDpad.parentElement === touchHomeParent) touchHomeParent.insertBefore(touchControls, touchDpad);
           else touchHomeParent.appendChild(touchControls);
         }
         touchControls.classList.toggle('is-hidden', hideBar);
-        touchControls.classList.toggle('is-pinata-bar', mode === 'pinata');
+        touchControls.classList.toggle('is-pinata-bar', isPinata);
+        touchControls.classList.toggle('is-gancho-bar', isGancho);
+        touchControls.classList.toggle('is-compact-claw', isGancho && isLandscapeMobileFs);
       }
-      const isObsidian = (mode === 'obsidian');
-      const isGancho = (mode === 'gancho');
-      const isPinata = (mode === 'pinata');
       if (touchLeft) touchLeft.classList.toggle('is-hidden', isObsidian || isGancho);
       if (touchRight) touchRight.classList.toggle('is-hidden', isObsidian || isGancho);
       if (touchJump) {
         touchJump.classList.toggle('is-hidden', !isPinata);
         touchJump.textContent = isEs ? '↑ Saltar' : '↑ Jump';
+        if (!touchJump.dataset.bound) {
+          touchJump.dataset.bound = '1';
+          touchJump.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            if (phase !== 'playing' || mode !== 'pinata') return;
+            startPinataJump();
+          });
+        }
       }
-      if (touchJump) {
-      touchJump.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        if (phase !== 'playing' || mode !== 'pinata') return;
-        startPinataJump();
-      });
-    }
 
-    if (touchAction) {
+      if (touchAction) {
         touchAction.classList.toggle('is-hidden', !isObsidian && !isPinata && !isGancho);
-        if (isPinata) touchAction.textContent = isEs ? '🪅 ¡DALE!' : '🪅 SWING!';
-        else if (isObsidian) touchAction.textContent = isEs ? '🛡️ ESCUDO (MANTENER)' : '🛡️ SHIELD (HOLD)';
-        else if (isGancho) touchAction.textContent = isEs ? '⚓ ¡LANZAR GANCHO!' : '⚓ LAUNCH HOOK!';
+        if (isPinata) {
+          touchAction.textContent = isEs ? '🪅 ¡DALE!' : '🪅 SWING!';
+          touchAction.setAttribute('aria-label', isEs ? 'Golpear piñata' : 'Swing at piñata');
+        } else if (isObsidian) {
+          touchAction.textContent = isEs ? '🛡️ ESCUDO (MANTENER)' : '🛡️ SHIELD (HOLD)';
+          touchAction.setAttribute('aria-label', isEs ? 'Mantener escudo' : 'Hold shield');
+        } else if (isGancho) {
+          const lbl = isEs ? '¡LANZAR GARRA!' : 'LAUNCH CLAW!';
+          touchAction.setAttribute('aria-label', lbl);
+          touchAction.innerHTML = `<svg class="gancho-claw-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><line x1="18" y1="3" x2="18" y2="12" stroke="#ebd08c" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="14" r="3.4" fill="#d97706" stroke="#fffbeb" stroke-width="1.5"/><path d="M15.5 16.5 C8.5 19.5 7.5 27.5 13 31.5" stroke="#ffd87a" stroke-width="2.8" stroke-linecap="round"/><path d="M20.5 16.5 C27.5 19.5 28.5 27.5 23 31.5" stroke="#ffd87a" stroke-width="2.8" stroke-linecap="round"/><path d="M18 19 L18 27 M15 24.5 L18 27.5 L21 24.5" stroke="#fff8db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="touch-action-lbl">${lbl}</span>`;
+        }
       }
       if (mode === 'horizon' || mode === 'orbital') {
         if (touchLeft) touchLeft.textContent = isEs ? '↓ Bajar' : '↓ Drop';

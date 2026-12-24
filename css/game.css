@@ -1548,3 +1548,55 @@ body.is-playing-arcade .legend-panel {
     max-height: 88vh !important;
   }
 }
+
+
+/* =========================================================================
+   v79 UPGRADE — Compact Round Claw Button in Mobile Landscape Fullscreen
+   (Portrait & Normal View keep full pill button; Desktop sidebar restored!)
+   ========================================================================= */
+.touch-controls.is-gancho-bar .touch-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.gancho-claw-svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.arena-frame:fullscreen .touch-controls.is-gancho-bar.is-compact-claw,
+.arena-frame.is-expanded .touch-controls.is-gancho-bar.is-compact-claw {
+  left: auto !important;
+  right: 16px !important;
+  bottom: 14px !important;
+  width: auto !important;
+  pointer-events: none !important;
+}
+.arena-frame:fullscreen .touch-controls.is-gancho-bar.is-compact-claw .touch-action,
+.arena-frame.is-expanded .touch-controls.is-gancho-bar.is-compact-claw .touch-action {
+  flex: none !important;
+  width: 60px !important;
+  height: 60px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 2px solid rgba(235, 208, 140, 0.92) !important;
+  background: rgba(6, 14, 34, 0.84) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.62), 0 0 14px rgba(235, 208, 140, 0.25) !important;
+  pointer-events: auto !important;
+}
+.arena-frame:fullscreen .touch-controls.is-gancho-bar.is-compact-claw .touch-action:active,
+.arena-frame.is-expanded .touch-controls.is-gancho-bar.is-compact-claw .touch-action:active {
+  transform: scale(0.92) !important;
+  background: rgba(235, 208, 140, 0.36) !important;
+}
+.arena-frame:fullscreen .touch-controls.is-gancho-bar.is-compact-claw .touch-action-lbl,
+.arena-frame.is-expanded .touch-controls.is-gancho-bar.is-compact-claw .touch-action-lbl {
+  display: none !important;
+}
+.arena-frame:fullscreen .touch-controls.is-gancho-bar.is-compact-claw .gancho-claw-svg,
+.arena-frame.is-expanded .touch-controls.is-gancho-bar.is-compact-claw .gancho-claw-svg {
+  width: 34px !important;
+  height: 34px !important;
+}
