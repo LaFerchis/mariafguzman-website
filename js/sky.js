@@ -2181,13 +2181,16 @@
   
   function getCanvasPoint(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    return { x: clientX - rect.left, y: clientY - rect.top };
+    const sx = rect.width ? (cw / rect.width) : 1;
+    const sy = rect.height ? (ch / rect.height) : 1;
+    return { x: (clientX - rect.left) * sx, y: (clientY - rect.top) * sy };
   }
   
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cw = window.innerWidth || document.documentElement.clientWidth || 1280;
-    ch = window.innerHeight || document.documentElement.clientHeight || 800;
+    const rect = canvas.getBoundingClientRect();
+    cw = Math.round(rect.width) || window.innerWidth || document.documentElement.clientWidth || 1280;
+    ch = Math.round(rect.height) || window.innerHeight || document.documentElement.clientHeight || 800;
     canvas.width = Math.floor(cw * dpr);
     canvas.height = Math.floor(ch * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2561,9 +2564,11 @@
     if (IS_LITERARY_SKY && blackHoleStars.length) {
       const bhEl = document.getElementById('literary-blackhole');
       if (bhEl) {
-        const bhRect = bhEl.getBoundingClientRect();
-        bhSurge.bx = bhRect.left + bhRect.width * 0.5;
-        bhSurge.by = bhRect.top + bhRect.height * 0.5;
+        const bhTarget = bhEl.querySelector('.lit-bh-img') || bhEl;
+        const bhRect = bhTarget.getBoundingClientRect();
+        const bhPt = getCanvasPoint(bhRect.left + bhRect.width * 0.5, bhRect.top + bhRect.height * 0.5);
+        bhSurge.bx = bhPt.x;
+        bhSurge.by = bhPt.y;
         if (bhRect.bottom > -40 && bhRect.top < ch + 80) {
           const bx = bhSurge.bx;
           const by = bhSurge.by;
@@ -3522,6 +3527,7 @@
   }
 
   window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 180));
 
   window.SITE_SKY = {
     resizeCanvas,
@@ -3536,9 +3542,11 @@
       if (!IS_LITERARY_SKY) return;
       const bhEl = document.getElementById('literary-blackhole');
       if (bhEl) {
-        const r = bhEl.getBoundingClientRect();
-        bhSurge.bx = r.left + r.width * 0.5;
-        bhSurge.by = r.top + r.height * 0.5;
+        const bhTarget = bhEl.querySelector('.lit-bh-img') || bhEl;
+        const r = bhTarget.getBoundingClientRect();
+        const bhPt = getCanvasPoint(r.left + r.width * 0.5, r.top + r.height * 0.5);
+        bhSurge.bx = bhPt.x;
+        bhSurge.by = bhPt.y;
         bhEl.classList.remove('is-surging');
         void bhEl.offsetWidth;
         bhEl.classList.add('is-surging');
@@ -3709,8 +3717,9 @@
         void nebBox.offsetWidth;
         nebBox.classList.add('is-blooming');
         const nr = nebBox.getBoundingClientRect();
-        nebulaBloom.bx = ox || (nr.left + nr.width * 0.62);
-        nebulaBloom.by = oy || (nr.top + nr.height * 0.56);
+        const nPt = getCanvasPoint(nr.left + nr.width * 0.62, nr.top + nr.height * 0.56);
+        nebulaBloom.bx = ox || nPt.x;
+        nebulaBloom.by = oy || nPt.y;
       } else {
         nebulaBloom.bx = ox || cw * 0.74;
         nebulaBloom.by = oy || ch * 0.76;

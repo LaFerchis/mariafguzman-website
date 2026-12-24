@@ -47,6 +47,17 @@ function parseHashReply(raw) {
   return out;
 }
 
+const BOT_UA_RE = /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|facebot|whatsapp|discordbot|telegrambot|slackbot|twitterbot|linkedinbot|pinterest|embedly|quora|outbrain|vkshare|w3c_validator|preview|headless|lighthouse|pagespeed|vercel|uptime|pingdom|datadog|statuscake|newrelic|gtmetrix|curl|wget|python|go-http|axios|node-fetch|postman|insomnia|ahrefs|semrush|mj12|dotbot|petalbot|bytespider|gptbot|oai-searchbot|chatgpt-user|claudebot|anthropic|perplexity|applebot|yandex|baidu|duckduckbot|bingpreview|sogou|exabot|ia_archiver|archive\.org/i;
+
+function isBotOrPrefetch(req) {
+  const h = (req && req.headers) || {};
+  const ua = String(h['user-agent'] || '').trim();
+  if (!ua || ua.length < 12 || BOT_UA_RE.test(ua)) return true;
+  const secPurpose = String(h['sec-purpose'] || h['purpose'] || '').toLowerCase();
+  if (secPurpose.includes('prefetch') || secPurpose.includes('preview') || secPurpose.includes('prerender')) return true;
+  return false;
+}
+
 function getVisitorCountry(req) {
   const h = (req && req.headers) || {};
   const raw = h['x-vercel-ip-country'] || h['cf-ipcountry'] || '';
@@ -94,15 +105,17 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'POST') {
-      const month = currentMonthKey();
-      const ops = [
-        redisCmd(cfg, ['INCR', TOTAL_KEY]),
-        redisCmd(cfg, ['HINCRBY', MONTHS_KEY, month, 1])
-      ];
-      if (visitorCountry) {
-        ops.push(redisCmd(cfg, ['HINCRBY', COUNTRIES_KEY, visitorCountry, 1]));
+      if (!isBotOrPrefetch(req)) {
+        const month = currentMonthKey();
+        const ops = [
+          redisCmd(cfg, ['INCR', TOTAL_KEY]),
+          redisCmd(cfg, ['HINCRBY', MONTHS_KEY, month, 1])
+        ];
+        if (visitorCountry) {
+          ops.push(redisCmd(cfg, ['HINCRBY', COUNTRIES_KEY, visitorCountry, 1]));
+        }
+        await Promise.all(ops);
       }
-      await Promise.all(ops);
       const stats = await readStats(cfg);
       return res.status(200).json({
         ok: true,

@@ -173,9 +173,17 @@
     } catch {}
   }
 
+  const LAST_COUNT_KEY = 'mfg_visit_last_ts_v1';
+  const COOLDOWN_MS = 30 * 60 * 1000; // 30 min per browser so reopening tabs won't double-count
+
   async function syncVisits() {
-    let alreadyCounted = false;
-    try { alreadyCounted = sessionStorage.getItem(SESSION_KEY) === '1'; } catch {}
+    const isAutomated = Boolean(navigator.webdriver) || document.visibilityState === 'prerender';
+    let alreadyCounted = isAutomated;
+    try {
+      if (sessionStorage.getItem(SESSION_KEY) === '1') alreadyCounted = true;
+      const lastTs = parseInt(localStorage.getItem(LAST_COUNT_KEY) || '0', 10);
+      if (Number.isFinite(lastTs) && (Date.now() - lastTs) < COOLDOWN_MS) alreadyCounted = true;
+    } catch {}
     const method = alreadyCounted ? 'GET' : 'POST';
 
     try {
@@ -188,7 +196,12 @@
           state.total = data.total || 0;
           state.countries = data.countries || {};
           state.months = data.months || {};
-          if (!alreadyCounted) { try { sessionStorage.setItem(SESSION_KEY, '1'); } catch {} }
+          if (!alreadyCounted) {
+            try {
+              sessionStorage.setItem(SESSION_KEY, '1');
+              localStorage.setItem(LAST_COUNT_KEY, String(Date.now()));
+            } catch {}
+          }
           updateUI();
           return;
         }
@@ -427,10 +440,10 @@
       const ring = document.createElementNS(NS, 'circle');
       ring.setAttribute('cx', vg.x);
       ring.setAttribute('cy', vg.y);
-      ring.setAttribute('r', '7');
+      ring.setAttribute('r', '8.5');
       ring.setAttribute('class', 'atlas-visitor-ring');
       sLayer.appendChild(ring);
-      sLayer.appendChild(makeFourPointStar(vg.x, vg.y, 9.2, '#ffffff', '0', 'atlas-const-star'));
+      sLayer.appendChild(makeFourPointStar(vg.x, vg.y, 11.2, '#fffef5', '0', 'atlas-visitor-star'));
     }
 
     modal.querySelector('#atlas-scale-max').textContent = maxCount.toLocaleString();
