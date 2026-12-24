@@ -19,7 +19,7 @@
     if (!ART) return;
 
     const DINO_IDS = ART.DINO_IDS;
-    const MODES = ['horizon', 'shooter', 'orbital', 'pinata', 'exam', 'obsidian'];
+    const MODES = ['horizon', 'shooter', 'orbital', 'pinata', 'exam', 'obsidian', 'gancho'];
     const DIFF_MULT = { easy: 1.0, medium: 1.25, hard: 1.55 };
 
     // Authentic Mexican & Orizaba Items!
@@ -48,7 +48,7 @@
       en: {
         pageTitle: 'Academic Rex Arcade — María F. Guzmán',
         backHome: '← Home',
-        eyebrow: 'Interactive Universe · 6 Modes · Original Soundtracks',
+        eyebrow: 'Interactive Universe · 7 Modes · Original Soundtracks',
         title: 'Academic Rex Arcade',
         modeHorizonTitle: 'Event Horizon Escape',
         modeHorizonSub: 'Runner · Outrun the black hole',
@@ -62,6 +62,8 @@
         modeExamSub: 'Axolotl Prof · Arrow Memory · 3 ♥',
         modeObsidianTitle: 'Escudo de Obsidiana',
         modeObsidianSub: 'Dino vs. Meteors · Parry & Survive',
+        modeGanchoTitle: 'El Gancho del Abuelo',
+        modeGanchoSub: 'Orizaba Tunnels · Relics & Family',
         pauseKicker: 'Paused',
         pauseTitle: 'Take a breath',
         pauseSub: 'Press P or click Resume to keep playing',
@@ -93,7 +95,8 @@
           orbital:  'LIVE PREVIEW · 03 CORREDOR ORBITAL (360°)',
           pinata:   'LIVE PREVIEW · 04 ROMPE LA PIÑATA (ORIZABA)',
           exam:     'LIVE PREVIEW · 05 EXAMEN RELÁMPAGO (3 ♥)',
-          obsidian: 'LIVE PREVIEW · 06 ESCUDO DE OBSIDIANA (METEORS)'
+          obsidian: 'LIVE PREVIEW · 06 ESCUDO DE OBSIDIANA (METEORS)',
+          gancho:   'LIVE PREVIEW · 07 EL GANCHO DEL ABUELO (ORIZABA)'
         },
         trackNames: {
           horizon:  '♪ The Perfect Run',
@@ -101,7 +104,8 @@
           orbital:  '♪ Gravity Defied',
           pinata:   '♪ Plaza at High Noon',
           exam:     '♪ Golden Hour Lessons',
-          obsidian: '♪ Beneath the Falling Sky'
+          obsidian: '♪ Beneath the Falling Sky',
+          gancho:   '♪ Plaza at High Noon (Orizaba)'
         },
         guides: {
           horizon: {
@@ -133,6 +137,11 @@
             avoid: 'Meteors rain from Pico de Orizaba! Unshielded hits hurt big',
             collect: 'Holding Obsidian Shield drains a little HP — time it right!',
             trick: 'Shield right before impact for PERFECT PARRY (+HP & Combo)!'
+          },
+          gancho: {
+            avoid: 'Watch out for crawling underground bugs (-4s & breaks combo!)',
+            collect: 'Hook Grandpa’s 6 relics + Toño’s Tamal (+10s) & Don Juanito’s Nieves!',
+            trick: 'One tap / Space / Click launches the golden hook · clear 6 relics to unlock La Parroquia!'
           }
         },
         goKicker: {
@@ -141,7 +150,8 @@
           orbital:  'Knocked into the Cosmic Abyss!',
           pinata:   'Piñata Shattered!',
           exam:     'Class Dismissed · Exam Complete!',
-          obsidian: 'The Meteor Storm Overwhelmed You!'
+          obsidian: 'The Meteor Storm Overwhelmed You!',
+          gancho:   'Time’s Up in Orizaba!'
         },
         nextRival: (rank, name, sc) => `✦ Next rival #${rank}: ${name} (${sc})`,
         leadingRival: '♛ You hold the #1 crown!',
@@ -157,7 +167,8 @@
           orbital:  'Cosmic Black Hole · Orizaba',
           pinata:   'Cholula · Popocatépetl · Fiesta',
           exam:     'Salón de Clases · Orizaba',
-          obsidian: 'Pico de Orizaba · Citlaltépetl'
+          obsidian: 'Pico de Orizaba · Citlaltépetl',
+          gancho:   'Orizaba · La Casa del Abuelo'
         },
         dinos: {
           rex:       { name: 'AcademicRex',     tag: '×2–×4 Combo', ability: 'Golden Streak — Faster ×2–×4 star combos with golden aura.' },
@@ -184,7 +195,7 @@
       es: {
         pageTitle: 'Academic Rex Arcade — María F. Guzmán',
         backHome: '← Inicio',
-        eyebrow: 'Universo Interactivo · 6 Modos · Soundtracks Originales',
+        eyebrow: 'Universo Interactivo · 7 Modos · Soundtracks Originales',
         title: 'Academic Rex Arcade',
         modeHorizonTitle: 'Fuga del Horizonte',
         modeHorizonSub: 'Runner · Escapa del hoyo negro',
@@ -198,6 +209,8 @@
         modeExamSub: 'Ajolote Profe · Memoria · 3 ♥',
         modeObsidianTitle: 'Escudo de Obsidiana',
         modeObsidianSub: 'Dinos vs. Meteoritos · Parry y Vida',
+        modeGanchoTitle: 'El Gancho del Abuelo',
+        modeGanchoSub: 'Túneles de Orizaba · Reliquias',
         pauseKicker: 'Pausa',
         pauseTitle: 'Respira tantito',
         pauseSub: 'Presiona P o dale Seguir para continuar',
@@ -229,7 +242,8 @@
           orbital:  'VISTA PREVIA · 03 CORREDOR ORBITAL (360°)',
           pinata:   'VISTA PREVIA · 04 ROMPE LA PIÑATA (ORIZABA)',
           exam:     'VISTA PREVIA · 05 EXAMEN RELÁMPAGO (3 ♥)',
-          obsidian: 'VISTA PREVIA · 06 ESCUDO DE OBSIDIANA (VOLCÁN)'
+          obsidian: 'VISTA PREVIA · 06 ESCUDO DE OBSIDIANA (VOLCÁN)',
+          gancho:   'VISTA PREVIA · 07 EL GANCHO DEL ABUELO (ORIZABA)'
         },
         trackNames: {
           horizon:  '♪ The Perfect Run',
@@ -237,7 +251,8 @@
           orbital:  '♪ Gravity Defied',
           pinata:   '♪ Plaza at High Noon',
           exam:     '♪ Golden Hour Lessons',
-          obsidian: '♪ Beneath the Falling Sky'
+          obsidian: '♪ Beneath the Falling Sky',
+          gancho:   '♪ Plaza at High Noon (Orizaba)'
         },
         guides: {
           horizon: {
@@ -269,6 +284,11 @@
             avoid: '¡Caen meteoritos del Pico de Orizaba! Sin escudo bajan mucha vida',
             collect: 'Mantener el escudo drena poquita vida — ¡actívalo justo a tiempo!',
             trick: 'Endurece al impacto = ¡PARRY PERFECTO! (+Vida y Combo)'
+          },
+          gancho: {
+            avoid: '¡Evita enganchar bichos subterráneos (-4s y cortan tu combo)!',
+            collect: 'Saca las 6 reliquias del abuelo + Tamal de Toño (+10s) y Nieves Don Juanito',
+            trick: 'Un toque / Espacio / Clic lanza el gancho · ¡junta las 6 para abrir La Parroquia!'
           }
         },
         goKicker: {
@@ -277,7 +297,8 @@
           orbital:  '¡Te tragó el abismo cósmico!',
           pinata:   '¡Piñata rota!',
           exam:     '¡Fin de la clase · Examen terminado!',
-          obsidian: '¡La lluvia de meteoritos te venció!'
+          obsidian: '¡La lluvia de meteoritos te venció!',
+          gancho:   '¡Se acabó el tiempo en Orizaba!'
         },
         nextRival: (rank, name, sc) => `✦ Próximo rival #${rank}: ${name} (${sc})`,
         leadingRival: '♛ ¡Tienes la corona del #1!',
@@ -293,7 +314,8 @@
           orbital:  'Hoyo Negro Cósmico · Orizaba',
           pinata:   'Cholula · Popocatépetl · Fiesta',
           exam:     'Salón de Clases · Orizaba',
-          obsidian: 'Pico de Orizaba · Citlaltépetl'
+          obsidian: 'Pico de Orizaba · Citlaltépetl',
+          gancho:   'Orizaba · La Casa del Abuelo'
         },
         dinos: {
           rex:       { name: 'AcademicRex',     tag: 'Combo ×2–×4', ability: 'Racha dorada — Sube más rápido el combo ×2–×4 con aura dorada.' },
@@ -329,7 +351,8 @@
         orbital:  'assets/arcade-orbital.m4a',
         pinata:   'assets/arcade-pinata.m4a',
         exam:     'assets/arcade-exam.m4a',
-        obsidian: 'assets/arcade-obsidian.m4a'
+        obsidian: 'assets/arcade-obsidian.m4a',
+        gancho:   'assets/arcade-pinata.m4a'
       };
       const TARGET_VOL = 0.34;
       const STORAGE_KEY = 'mfg_arcade_audio_v66';
@@ -492,6 +515,13 @@
         { id: 'ob3', name: 'Matilda',   score: 1090, dino: 'narraptor' },
         { id: 'ob4', name: 'Hana',      score: 720,  dino: 'biblio' },
         { id: 'ob5', name: 'Zuli',      score: 460,  dino: 'ptero' }
+      ],
+      gancho: [
+        { id: 'gn1', name: 'TuMaestra', score: 2450, dino: 'rex' },
+        { id: 'gn2', name: 'S.Samuels', score: 1820, dino: 'narraptor' },
+        { id: 'gn3', name: 'Matilda',   score: 1290, dino: 'biblio' },
+        { id: 'gn4', name: 'Hana',      score: 860,  dino: 'glosa' },
+        { id: 'gn5', name: 'Zuli',      score: 520,  dino: 'ptero' }
       ]
     };
 
@@ -570,7 +600,8 @@
       orbital:  document.getElementById('tab-orbital'),
       pinata:   document.getElementById('tab-pinata'),
       exam:     document.getElementById('tab-exam'),
-      obsidian: document.getElementById('tab-obsidian')
+      obsidian: document.getElementById('tab-obsidian'),
+      gancho:   document.getElementById('tab-gancho')
     };
     const pauseBtn = document.getElementById('btn-pause');
     const pauseOverlay = document.getElementById('pause-overlay');
@@ -669,7 +700,8 @@
         orbital:  d.modeOrbitalTitle,
         pinata:   d.modePinataTitle,
         exam:     d.modeExamTitle,
-        obsidian: d.modeObsidianTitle
+        obsidian: d.modeObsidianTitle,
+        gancho:   d.modeGanchoTitle
       };
       document.getElementById('hall-title').textContent = titleMap[mode];
       document.getElementById('hall-list').innerHTML = list.slice(0, 10).map((it, idx) => {
@@ -728,8 +760,11 @@
       } else if (mode === 'exam') {
         html = `<span class="ctrl-pair"><kbd class="kc">↑</kbd><kbd class="kc">↓</kbd><kbd class="kc">←</kbd><kbd class="kc">→</kbd> / <kbd class="kc">WASD</kbd> ${isEs ? 'Responder' : 'Answer'}</span>`
              + `<span class="ctrl-pair"><kbd class="kc kc-accent">P</kbd> ${isEs ? 'Pausa' : 'Pause'}</span>`;
-      } else {
+      } else if (mode === 'obsidian') {
         html = `<span class="ctrl-pair"><kbd class="kc kc-wide">${isEs ? 'ESP' : 'SPC'}</kbd>/<kbd class="kc">CLIC</kbd> ${isEs ? 'Mantener Escudo' : 'Hold Shield'}</span>`
+             + `<span class="ctrl-pair"><kbd class="kc kc-accent">P</kbd> ${isEs ? 'Pausa' : 'Pause'}</span>`;
+      } else {
+        html = `<span class="ctrl-pair"><kbd class="kc kc-wide">${isEs ? 'ESP' : 'SPC'}</kbd>/<kbd class="kc">↓</kbd>/<kbd class="kc">CLIC</kbd> ${isEs ? 'Lanzar Gancho' : 'Launch Hook'}</span>`
              + `<span class="ctrl-pair"><kbd class="kc kc-accent">P</kbd> ${isEs ? 'Pausa' : 'Pause'}</span>`;
       }
       if (controlsCheat) controlsCheat.innerHTML = html;
@@ -830,6 +865,21 @@
             { label: isEs ? 'Pesado ×2' : 'Heavy ×2', draw: (c) => ART.drawMeteor(c, { x: 44, y: 46, r: 17, kind: 'heavy', rot: 0.3 }, 0) },
             { label: isEs ? 'Amague' : 'Feint', draw: (c) => ART.drawMeteor(c, { x: 44, y: 46, r: 14, kind: 'feint', rot: 0.3 }, 0) }
           ]
+        },
+        gancho: {
+          gLbl: isEs ? '✅ ENGANCHA (Reliquias + Orizaba)' : '✅ HOOK (Relics + Orizaba)',
+          aLbl: isEs ? '⚠️ EVITA BICHOS (-4s)' : '⚠️ AVOID BUGS (-4s)',
+          grab: [
+            { label: isEs ? 'Casco' : 'Helmet', draw: (c) => ART.drawAbueloRelic(c, 'viking', 44, 40, 0, 0.95) },
+            { label: isEs ? 'Cofre ★' : 'Chest ★', draw: (c) => ART.drawAbueloRelic(c, 'chest', 44, 40, 0, 0.95) },
+            { label: isEs ? 'Tamal +10s' : 'Tamal +10s', draw: (c) => ART.drawAbueloRelic(c, 'tamal_boost', 44, 42, 0, 0.92) },
+            { label: isEs ? 'Limón ⏱' : 'Lime ⏱', draw: (c) => ART.drawAbueloRelic(c, 'nieve_limon', 44, 40, 0, 0.95) },
+            { label: isEs ? 'Coco 🛡' : 'Coco 🛡', draw: (c) => ART.drawAbueloRelic(c, 'nieve_coco', 44, 40, 0, 0.95) },
+            { label: isEs ? 'Gema ★' : 'Gem ★', draw: (c) => ART.drawAbueloRelic(c, 'gem', 44, 40, 0, 1.05) }
+          ],
+          avoid: [
+            { label: isEs ? 'Bicho -4s' : 'Bug -4s', draw: (c) => ART.drawAbueloRelic(c, 'bug', 44, 40, 0, 1.05) }
+          ]
         }
       };
 
@@ -873,7 +923,7 @@
       document.getElementById('guide-collect-text').textContent = g.collect;
       document.getElementById('guide-trick-text').textContent = g.trick;
       if (arenaFrame) {
-        arenaFrame.classList.toggle('is-orbital-mode', mode === 'orbital');
+        arenaFrame.classList.toggle('is-orbital-mode', mode === 'orbital'); arenaFrame.classList.toggle('is-gancho-mode', mode === 'gancho');
         resize();
       }
       renderCheatSheet();
@@ -946,6 +996,14 @@
     const ex = { hp: 3, round: 1, seq: [], state: 'watch', showIdx: 0, showTimer: 0, inputIdx: 0, activeDir: null, marks: [], mood: 'teach', feedbackTxt: '', feedbackCol: '#ffd87a', feedbackTimer: 0, dinoHop: 0, perfectStreak: 0, roundHadMistake: false };
     // Mode 06: Escudo de Obsidiana (Dino vs. Meteors · Pico de Orizaba · 1B Life-Cost + Parry!)
     const ob = { hp: 100, maxHp: 100, shielding: false, shieldStart: 0, parryFlash: 0, parryCount: 0, blocks: 0, wave: 1, elapsed: 0, meteors: [], spawnCd: 1.1, intensity: 0.25, flash: 0, hurtFlash: 0, pendingQueue: [] };
+    // Mode 07: El Gancho del Abuelo (Orizaba Pendulum Relics · Family + Toño + Don Juanito + La Parroquia!)
+    const GANCHO_KEY_TYPES = ['viking', 'morrion', 'sword', 'rifle', 'cannon', 'chest'];
+    const gn = {
+      state: 'swing', angle: Math.PI * 0.5, swingDir: 1, len: 24, minLen: 24,
+      caught: null, timeLeft: 60, level: 1, items: [], collectedKeys: new Set(),
+      totalRelics: 0, cheerPulse: 0, steamBoost: 0, nievePulse: 0, parroquiaGlow: 0,
+      turboReel: 0, slowSwing: 0, bugRepel: 0, bugShield: false, levelClearT: 0
+    };
 
     let jumpHeld = false, duckHeld = false, coyote = 0, jumpBuf = 0;
 
@@ -1116,6 +1174,15 @@
       ob.parryCount = 0; ob.blocks = 0; ob.wave = 1; ob.elapsed = 0;
       ob.meteors = []; ob.pendingQueue = []; ob.spawnCd = 1.0; ob.intensity = 0.25; ob.flash = 0; ob.hurtFlash = 0;
 
+      // Mode 07 reset
+      gn.state = 'swing'; gn.angle = Math.PI * 0.5; gn.swingDir = 1; gn.len = 24; gn.caught = null;
+      gn.timeLeft = diff === 'easy' ? 68 : (diff === 'hard' ? 52 : 60);
+      gn.level = 1; gn.collectedKeys = new Set(); gn.totalRelics = 0;
+      gn.cheerPulse = 0; gn.steamBoost = 0; gn.nievePulse = 0; gn.parroquiaGlow = 0;
+      gn.turboReel = 0; gn.slowSwing = 0; gn.bugRepel = 0;
+      gn.bugShield = selectedDino === 'glosa'; gn.levelClearT = 0;
+      spawnGanchoBoard(1);
+
       if (pauseBtn) { pauseBtn.classList.add('is-hidden'); pauseBtn.textContent = '⏸'; }
       if (pauseOverlay) { pauseOverlay.classList.remove('is-visible'); pauseOverlay.setAttribute('aria-hidden', 'true'); }
 
@@ -1173,9 +1240,10 @@
         touchControls.classList.toggle('is-pinata-bar', mode === 'pinata');
       }
       const isObsidian = (mode === 'obsidian');
+      const isGancho = (mode === 'gancho');
       const isPinata = (mode === 'pinata');
-      if (touchLeft) touchLeft.classList.toggle('is-hidden', isObsidian);
-      if (touchRight) touchRight.classList.toggle('is-hidden', isObsidian);
+      if (touchLeft) touchLeft.classList.toggle('is-hidden', isObsidian || isGancho);
+      if (touchRight) touchRight.classList.toggle('is-hidden', isObsidian || isGancho);
       if (touchJump) {
         touchJump.classList.toggle('is-hidden', !isPinata);
         touchJump.textContent = isEs ? '↑ Saltar' : '↑ Jump';
@@ -1189,9 +1257,10 @@
     }
 
     if (touchAction) {
-        touchAction.classList.toggle('is-hidden', !isObsidian && !isPinata);
+        touchAction.classList.toggle('is-hidden', !isObsidian && !isPinata && !isGancho);
         if (isPinata) touchAction.textContent = isEs ? '🪅 ¡DALE!' : '🪅 SWING!';
         else if (isObsidian) touchAction.textContent = isEs ? '🛡️ ESCUDO (MANTENER)' : '🛡️ SHIELD (HOLD)';
+        else if (isGancho) touchAction.textContent = isEs ? '⚓ ¡LANZAR GANCHO!' : '⚓ LAUNCH HOOK!';
       }
       if (mode === 'horizon' || mode === 'orbital') {
         if (touchLeft) touchLeft.textContent = isEs ? '↓ Bajar' : '↓ Drop';
@@ -1357,6 +1426,7 @@
           else if (mode === 'orbital') { startOrbitalJump(); }
           else if (mode === 'pinata') { swingPinata(); }
           else if (mode === 'obsidian') { setObsidianShield(true); }
+          else if (mode === 'gancho') { launchGancho(); }
         }
       } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
         e.preventDefault();
@@ -1366,11 +1436,13 @@
           else if (mode === 'orbital') { startOrbitalJump(); }
           else if (mode === 'pinata') { startPinataJump(); }
           else if (mode === 'obsidian') { setObsidianShield(true); }
+          else if (mode === 'gancho') { launchGancho(); }
         }
       } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
         e.preventDefault(); duckHeld = true;
         if (mode === 'horizon' && hz.y > 4) { hz.vy = Math.min(hz.vy, -940); ArcadeSound.sfx('slam'); }
         else if (mode === 'orbital' && orb.h > 4) { orb.vh = Math.min(orb.vh, -760); ArcadeSound.sfx('slam'); }
+        else if (mode === 'gancho' && !e.repeat) { launchGancho(); }
       } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
         e.preventDefault();
         if (mode === 'shooter') sh.left = true;
@@ -1426,6 +1498,7 @@
         if (phase !== 'playing') return;
         if (mode === 'pinata') swingPinata();
         else if (mode === 'obsidian') setObsidianShield(true);
+        else if (mode === 'gancho') launchGancho();
       });
       touchAction.addEventListener('pointerup', () => { if (mode === 'obsidian') setObsidianShield(false); });
       touchAction.addEventListener('pointercancel', () => { if (mode === 'obsidian') setObsidianShield(false); });
@@ -1462,6 +1535,7 @@
         swingPinata();
       }
       else if (mode === 'obsidian') { setObsidianShield(true); }
+      else if (mode === 'gancho') { launchGancho(); }
     });
     canvas.addEventListener('pointermove', e => {
       if (phase !== 'playing') return;
@@ -2641,6 +2715,354 @@
       }
     }
 
+
+    /* ---------------------------------------------------------------------
+       MODE 07: EL GANCHO DEL ABUELO (Orizaba Tunnels · Gold Miner Pendulum!)
+       --------------------------------------------------------------------- */
+    function spawnGanchoBoard(lvl = 1) {
+      const groundY = stageH * 0.465;
+      const topY = groundY + Math.max(66, (stageH - groundY) * 0.27);
+      const botY = stageH - 28;
+      const minX = stageW * 0.13;
+      const maxX = stageW * 0.84;
+      const items = [];
+      let nextId = 1;
+
+      function placeItem(spec, zone = 'any') {
+        const ySpan = Math.max(40, botY - topY);
+        const zMinY = zone === 'deep' ? (topY + ySpan * 0.44) : (zone === 'mid' ? (topY + ySpan * 0.12) : topY);
+        const zMaxY = zone === 'shallow' ? (topY + ySpan * 0.42) : botY;
+        for (let attempt = 0; attempt < 55; attempt++) {
+          const x = minX + Math.random() * (maxX - minX);
+          const y = zMinY + Math.random() * Math.max(18, zMaxY - zMinY);
+          if (Math.hypot(x - stageW * 0.50, y - (groundY + 24)) < 68) continue;
+          const ok = items.every(it => Math.hypot(it.x - x, it.y - y) >= (it.r + spec.r + 12));
+          if (ok) {
+            items.push({
+              id: nextId++, kind: spec.kind, x, y, baseX: x, r: spec.r,
+              weight: spec.weight, pts: spec.pts, isKey: !!spec.isKey,
+              vx: spec.vx || 0, patrol: spec.patrol || 0, phase: Math.random() * 6.28, caught: false
+            });
+            return;
+          }
+        }
+      }
+
+      const relicSpecs = [
+        { kind: 'viking',  r: 20, weight: 2.0, pts: 240, isKey: true, zone: 'deep' },
+        { kind: 'morrion', r: 19, weight: 1.8, pts: 220, isKey: true, zone: 'deep' },
+        { kind: 'sword',   r: 19, weight: 1.5, pts: 210, isKey: true, zone: 'mid'  },
+        { kind: 'rifle',   r: 20, weight: 1.7, pts: 230, isKey: true, zone: 'mid'  },
+        { kind: 'cannon',  r: 23, weight: 2.7, pts: 340, isKey: true, zone: 'deep' },
+        { kind: 'chest',   r: 22, weight: 2.5, pts: 380, isKey: true, zone: 'deep' }
+      ];
+      relicSpecs.forEach(s => placeItem(s, s.zone));
+
+      placeItem({ kind: 'tamal_boost', r: 17, weight: 0.9, pts: 90 }, 'mid');
+      placeItem({ kind: 'nieve_limon', r: 16, weight: 0.9, pts: 80 }, 'mid');
+      placeItem({ kind: 'nieve_coco',  r: 16, weight: 0.9, pts: 80 }, 'shallow');
+
+      for (let i = 0; i < 3; i++) placeItem({ kind: 'gem',  r: 14, weight: 0.72, pts: 110 }, 'any');
+      for (let i = 0; i < 3; i++) placeItem({ kind: 'bone', r: 15, weight: 0.85, pts: 65  }, 'shallow');
+
+      const bugCount = (diff === 'easy' ? 1 : (diff === 'hard' ? 3 : 2)) + Math.min(2, lvl - 1);
+      const bugSpd = (diff === 'easy' ? 34 : (diff === 'hard' ? 68 : 48)) + (lvl - 1) * 10;
+      for (let b = 0; b < bugCount; b++) {
+        placeItem({ kind: 'bug', r: 15, weight: 1.3, pts: 0, vx: (b % 2 === 0 ? 1 : -1) * bugSpd, patrol: 70 + Math.random() * 45 }, 'mid');
+      }
+
+      gn.items = items;
+    }
+
+    function launchGancho() {
+      if (phase !== 'playing' || mode !== 'gancho' || gn.state !== 'swing' || gn.levelClearT > 0) return;
+      gn.state = 'extend';
+      ArcadeSound.sfx('jump');
+    }
+
+    function updateGancho(dt) {
+      const winchX = stageW * 0.50;
+      const winchY = stageH * 0.465 + 24;
+
+      if (gn.cheerPulse > 0) gn.cheerPulse = Math.max(0, gn.cheerPulse - dt * 1.4);
+      if (gn.steamBoost > 0) gn.steamBoost = Math.max(0, gn.steamBoost - dt * 1.2);
+      if (gn.nievePulse > 0) gn.nievePulse = Math.max(0, gn.nievePulse - dt * 1.2);
+      if (gn.parroquiaGlow > 0) gn.parroquiaGlow = Math.max(0, gn.parroquiaGlow - dt * 0.85);
+      if (gn.turboReel > 0) gn.turboReel = Math.max(0, gn.turboReel - dt);
+      if (gn.slowSwing > 0) gn.slowSwing = Math.max(0, gn.slowSwing - dt);
+      if (gn.bugRepel > 0) gn.bugRepel = Math.max(0, gn.bugRepel - dt);
+
+      if (gn.levelClearT > 0) {
+        gn.levelClearT -= dt;
+        gn.parroquiaGlow = 1.0;
+        gn.cheerPulse = 1.0;
+        if (gn.levelClearT <= 0) {
+          gn.level++;
+          gn.collectedKeys = new Set();
+          gn.bugShield = selectedDino === 'glosa';
+          gn.state = 'swing'; gn.len = gn.minLen; gn.caught = null;
+          spawnGanchoBoard(gn.level);
+          addToast(lang === 'es' ? `⛪ ¡NIVEL ${gn.level} · TÚNEL PROFUNDO!` : `⛪ LEVEL ${gn.level} · DEEPER TUNNEL!`, stageW * 0.5, stageH * 0.34, '#fef08a');
+        }
+        return;
+      }
+
+      gn.timeLeft = Math.max(0, gn.timeLeft - dt);
+      if (gn.timeLeft <= 0) {
+        showGameOver();
+        return;
+      }
+
+      const minX = stageW * 0.12, maxX = stageW * 0.85;
+      for (let i = 0; i < gn.items.length; i++) {
+        const it = gn.items[i];
+        if (it.caught || it.kind !== 'bug' || gn.bugRepel > 0) continue;
+        it.x += it.vx * dt;
+        if (it.x < Math.max(minX, it.baseX - it.patrol) || it.x > Math.min(maxX, it.baseX + it.patrol)) {
+          it.vx *= -1;
+          it.x = Math.max(minX, Math.min(maxX, it.x));
+        }
+      }
+
+      const baseSwing = (diff === 'easy' ? 1.48 : (diff === 'hard' ? 2.15 : 1.78)) + Math.min(0.65, (gn.level - 1) * 0.14);
+      const swingSpd = baseSwing * (gn.slowSwing > 0 ? 0.45 : 1.0) * (selectedDino === 'ptero' ? 0.88 : 1.0);
+      const extSpd = (selectedDino === 'ptero' ? 560 : 475) * (gn.turboReel > 0 ? 1.24 : 1.0);
+      const maxReach = Math.hypot(stageW * 0.52, stageH - winchY);
+
+      if (gn.state === 'swing') {
+        gn.angle += gn.swingDir * swingSpd * dt;
+        if (gn.angle >= Math.PI - 0.18) { gn.angle = Math.PI - 0.18; gn.swingDir = -1; }
+        else if (gn.angle <= 0.18) { gn.angle = 0.18; gn.swingDir = 1; }
+      } else if (gn.state === 'extend') {
+        gn.len += extSpd * dt;
+        const hx = winchX + Math.cos(gn.angle) * gn.len;
+        const hy = winchY + Math.sin(gn.angle) * gn.len;
+
+        for (let i = 0; i < gn.items.length; i++) {
+          const it = gn.items[i];
+          if (it.caught) continue;
+          if (it.kind === 'bug' && gn.bugRepel > 0) continue;
+          const extraR = (selectedDino === 'biblio' && (it.kind === 'gem' || it.kind === 'bone')) ? 13 : 5;
+          if (Math.hypot(hx - it.x, hy - it.y) <= it.r + extraR) {
+            it.caught = true;
+            gn.caught = it;
+            gn.state = 'retract';
+            if (it.kind === 'bug') {
+              ArcadeSound.sfx('hit');
+              screenShake = 6;
+            } else {
+              ArcadeSound.sfx('whack');
+              addBurst(it.x, it.y, '#ffd87a', 9);
+            }
+            break;
+          }
+        }
+
+        if (gn.state === 'extend' && (hx < 16 || hx > stageW - 16 || hy > stageH - 14 || gn.len > maxReach)) {
+          gn.state = 'retract';
+          combo = 1; streak = 0;
+          ArcadeSound.sfx('whiff');
+        }
+      } else if (gn.state === 'retract') {
+        const w = gn.caught ? gn.caught.weight : 0.62;
+        const dinoReel = selectedDino === 'narraptor' ? 1.32 : 1.0;
+        const turboMult = gn.turboReel > 0 ? 1.85 : 1.0;
+        const retSpd = (390 / Math.max(0.65, w)) * dinoReel * turboMult;
+        gn.len -= retSpd * dt;
+
+        if (gn.caught) {
+          gn.caught.x = winchX + Math.cos(gn.angle) * (gn.len + 10);
+          gn.caught.y = winchY + Math.sin(gn.angle) * (gn.len + 10);
+        }
+
+        if (gn.len <= gn.minLen) {
+          gn.len = gn.minLen;
+          gn.state = 'swing';
+          if (gn.caught) {
+            const it = gn.caught;
+            gn.caught = null;
+            gn.items = gn.items.filter(x => x.id !== it.id);
+            resolveGanchoCatch(it, winchX, winchY);
+          }
+        }
+      }
+
+      hudFever.classList.toggle('is-hidden', gn.turboReel <= 0);
+      if (gn.turboReel > 0) hudFever.textContent = lang === 'es' ? '🌽 TAMAL TURBO' : '🌽 TAMAL TURBO';
+      hudGravity.classList.toggle('is-hidden', gn.slowSwing <= 0);
+      if (gn.slowSwing > 0) hudGravity.textContent = lang === 'es' ? '🍋 NIEVE LIMÓN' : '🍋 LIME SLOW';
+      hudAxolotl.classList.toggle('is-hidden', gn.bugRepel <= 0);
+      if (gn.bugRepel > 0) hudAxolotl.textContent = lang === 'es' ? '🥥 NIEVE COCO' : '🥥 COCO SHIELD';
+      hudShield.classList.toggle('is-hidden', !gn.bugShield);
+    }
+
+    function resolveGanchoCatch(it, ox, oy) {
+      const lvlMult = 1 + (gn.level - 1) * 0.25;
+      const diffMult = DIFF_MULT[diff];
+
+      if (it.kind === 'bug') {
+        if (gn.bugShield) {
+          gn.bugShield = false;
+          hudShield.classList.add('is-hidden');
+          addBurst(ox, oy, '#5eead4', 14);
+          addToast(lang === 'es' ? '🛡️ ¡GLOSATOPS TE PROTEGIÓ!' : '🛡️ GLOSATOPS SHIELDED YOU!', ox, oy - 24, '#5eead4');
+          ArcadeSound.sfx('shield');
+        } else {
+          gn.timeLeft = Math.max(0, gn.timeLeft - 4);
+          combo = 1; streak = 0; screenShake = 9;
+          addBurst(ox, oy, '#fb7185', 14);
+          addToast(lang === 'es' ? '🪲 ¡BICHO! -4s' : '🪲 TUNNEL BUG! -4s', ox, oy - 24, '#fb7185');
+          ArcadeSound.sfx('bonk');
+        }
+        return;
+      }
+
+      streak += (selectedDino === 'rex' ? 2 : 1);
+      combo = Math.min(5, 1 + Math.floor(streak / 2));
+      const rexMult = selectedDino === 'rex' ? 1.25 : 1.0;
+
+      if (it.kind === 'tamal_boost') {
+        gn.timeLeft = Math.min(99, gn.timeLeft + 10);
+        gn.turboReel = 8.0;
+        gn.steamBoost = 1.6;
+        gn.cheerPulse = 0.9;
+        const pts = Math.round(it.pts * lvlMult * diffMult);
+        score += pts;
+        addBurst(ox, oy, '#fde047', 16);
+        addToast(lang === 'es' ? '🌽 ¡TAMAL DE TOÑO! +10s · TURBO' : '🌽 TOÑO’S TAMAL! +10s · TURBO', ox, oy - 26, '#fde047');
+        ArcadeSound.sfx('item');
+      } else if (it.kind === 'nieve_limon') {
+        gn.slowSwing = 7.5;
+        gn.nievePulse = 1.5;
+        gn.cheerPulse = 0.8;
+        const pts = Math.round(it.pts * lvlMult * diffMult);
+        score += pts;
+        addBurst(ox, oy, '#a3e635', 14);
+        addToast(lang === 'es' ? '🍋 ¡NIEVE DE LIMÓN! PÉNDULO LENTO' : '🍋 LIME NIEVE! SLOW PRECISION', ox, oy - 26, '#a3e635');
+        ArcadeSound.sfx('item');
+      } else if (it.kind === 'nieve_coco') {
+        gn.bugRepel = 8.5;
+        gn.nievePulse = 1.5;
+        gn.cheerPulse = 0.8;
+        const pts = Math.round(120 * lvlMult * diffMult);
+        score += pts;
+        addBurst(ox, oy, '#e0f2fe', 16);
+        addToast(lang === 'es' ? `🥥 ¡NIEVE DE COCO! SIN BICHOS +${pts}` : `🥥 COCO NIEVE! BUGS GONE +${pts}`, ox, oy - 26, '#e0f2fe');
+        ArcadeSound.sfx('item');
+      } else {
+        const pts = Math.round(it.pts * combo * lvlMult * diffMult * rexMult);
+        score += pts;
+        gn.totalRelics++;
+        gn.cheerPulse = it.isKey ? 1.0 : 0.55;
+        addBurst(ox, oy, '#ffd87a', it.isKey ? 18 : 10);
+        if (it.isKey) {
+          gn.collectedKeys.add(it.kind);
+          const relicNames = {
+            viking:  lang === 'es' ? 'CASCO VIKINGO' : 'VIKING HELM',
+            morrion: lang === 'es' ? 'MORRIÓN' : 'MORIÓN HELM',
+            sword:   lang === 'es' ? 'ESPADA ANTIGUA' : 'ANCIENT SWORD',
+            rifle:   lang === 'es' ? 'RIFLE HISTÓRICO' : 'HISTORIC RIFLE',
+            cannon:  lang === 'es' ? 'CAÑÓN DEL ABUELO' : 'GRANDPA’S CANNON',
+            chest:   lang === 'es' ? 'COFRE SECRETO' : 'SECRET CHEST'
+          };
+          addToast(`✦ ${relicNames[it.kind] || 'RELIQUIA'} +${pts}!`, ox, oy - 26, '#fef08a');
+          ArcadeSound.sfx('crit', combo);
+        } else {
+          addToast(`+${pts} ★ (×${combo})`, ox, oy - 22, '#ffd87a');
+          ArcadeSound.sfx('star', combo);
+        }
+      }
+
+      const remainingKeys = gn.items.filter(x => x.isKey).length;
+      if (remainingKeys === 0) {
+        const clearBonus = Math.round(300 * gn.level * diffMult);
+        score += clearBonus;
+        gn.timeLeft = Math.min(99, gn.timeLeft + 18);
+        gn.levelClearT = 1.65;
+        gn.parroquiaGlow = 1.0;
+        gn.cheerPulse = 1.0;
+        ArcadeSound.sfx('overtake');
+        addBurst(stageW * 0.90, stageH * 0.54, '#ffd87a', 26);
+        addToast(lang === 'es' ? `⛪ ¡SALIDA A LA PARROQUIA! +${clearBonus} · +18s` : `⛪ LA PARROQUIA EXIT! +${clearBonus} · +18s`, stageW * 0.5, stageH * 0.36, '#fef08a');
+      }
+    }
+
+    function drawGanchoScene(time) {
+      const isIdle = phase === 'idle';
+      const geo = ART.drawAbueloBackdrop(ctx, stageW, stageH, time, {
+        cheerPulse: isIdle ? (Math.sin(time * 2.2) > 0.7 ? 0.5 : 0) : gn.cheerPulse,
+        steamBoost: isIdle ? 0.2 : gn.steamBoost,
+        nievePulse: isIdle ? 0.1 : gn.nievePulse,
+        parroquiaGlow: isIdle ? 0.15 : gn.parroquiaGlow,
+        selectedDino
+      });
+
+      const itemScale = stageW < 560 ? 0.80 : 0.96;
+      gn.items.forEach(it => {
+        if (it.kind === 'bug' && gn.bugRepel > 0 && !it.caught) {
+          ctx.save(); ctx.globalAlpha = 0.28;
+          ART.drawAbueloRelic(ctx, it.kind, it.x, it.y, time, itemScale, false);
+          ctx.restore();
+        } else {
+          ART.drawAbueloRelic(ctx, it.kind, it.x, it.y, time, itemScale, it.caught);
+        }
+      });
+
+      const ox = geo.winchX, oy = geo.winchY;
+      let ang = gn.angle, len = gn.len, openAmt = gn.caught ? 0.15 : 1.0;
+      if (isIdle) {
+        ang = Math.PI * 0.5 + Math.sin(time * 1.55) * 1.15;
+        len = 36 + Math.abs(Math.sin(time * 1.1)) * 68;
+      }
+      const hx = ox + Math.cos(ang) * len;
+      const hy = oy + Math.sin(ang) * len;
+      ART.drawAbueloHook(ctx, ox, oy, hx, hy, ang, openAmt, !isIdle && gn.turboReel > 0);
+
+      if (!isIdle && gn.state === 'swing') {
+        ctx.save();
+        ctx.strokeStyle = gn.slowSwing > 0 ? 'rgba(163, 230, 53, 0.55)' : 'rgba(255, 216, 122, 0.34)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(ox + Math.cos(ang) * (len + 88), oy + Math.sin(ang) * (len + 88));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      if (!isIdle) {
+        const barY = geo.groundY + 26;
+        const urgent = gn.timeLeft <= 10;
+        const clkTxt = `⏱ ${Math.ceil(gn.timeLeft)}s · ${lang === 'es' ? 'NV' : 'LV'} ${gn.level}`;
+        ctx.save();
+        ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+        const cw = ctx.measureText(clkTxt).width + 20;
+        const cx = Math.max(cw * 0.5 + 12, stageW * 0.19);
+        ctx.fillStyle = urgent ? 'rgba(159, 18, 57, 0.90)' : 'rgba(10, 16, 36, 0.86)';
+        ctx.strokeStyle = urgent ? '#fb7185' : '#ebd08c'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(cx - cw * 0.5, barY - 12, cw, 24, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = urgent ? '#ffe4e6' : '#fef08a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(clkTxt, cx, barY);
+
+        const slotW = stageW < 560 ? 22 : 26;
+        const trayW = GANCHO_KEY_TYPES.length * slotW + 22;
+        const tx = Math.min(stageW - trayW - 10, stageW * 0.58);
+        ctx.fillStyle = 'rgba(10, 16, 36, 0.86)';
+        ctx.strokeStyle = '#ebd08c'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(tx, barY - 13, trayW, 26, 13); ctx.fill(); ctx.stroke();
+        GANCHO_KEY_TYPES.forEach((k, idx) => {
+          const sx = tx + 11 + idx * slotW + slotW * 0.5;
+          const got = gn.collectedKeys.has(k);
+          ctx.save();
+          ctx.globalAlpha = got ? 1.0 : 0.25;
+          ART.drawAbueloRelic(ctx, k, sx, barY, 0, stageW < 560 ? 0.36 : 0.44, true);
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+    }
+
     function drawCallout(text, x, y, strokeCol) {
       ctx.save();
       ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
@@ -2724,7 +3146,8 @@
         else if (mode === 'orbital') updateOrbital(dt);
         else if (mode === 'pinata') updatePinata(dt);
         else if (mode === 'exam') updateExam(dt);
-        else updateObsidian(dt);
+        else if (mode === 'obsidian') updateObsidian(dt);
+        else updateGancho(dt);
 
         if (score >= 99999) {
           score = 99999;
@@ -2740,8 +3163,10 @@
           }
         }
         if (mode !== 'pinata') hudScore.textContent = String(Math.floor(score)).padStart(4, '0');
-        hudFever.classList.toggle('is-hidden', tigerTimer <= 0);
-        hudAxolotl.classList.toggle('is-hidden', axolotlTimer <= 0);
+        if (mode !== 'gancho') {
+          hudFever.classList.toggle('is-hidden', tigerTimer <= 0);
+          hudAxolotl.classList.toggle('is-hidden', axolotlTimer <= 0);
+        }
         hudCombo.classList.toggle('is-hidden', combo <= 1 && loteriaTimer <= 0);
         hudCombo.textContent = loteriaTimer > 0 ? `×${combo * 2} 🃏` : `×${combo}`;
         updateNextRivalHud();
@@ -2881,8 +3306,10 @@
         drawPinataScene(time);
       } else if (mode === 'exam') {
         drawExamScene(time);
-      } else {
+      } else if (mode === 'obsidian') {
         drawObsidianScene(time);
+      } else {
+        drawGanchoScene(time);
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -2909,7 +3336,7 @@
 
     applyLang(lang);
     resetIdle();
-    if (arenaFrame) { arenaFrame.classList.toggle('is-orbital-mode', mode === 'orbital'); resize(); }
+    if (arenaFrame) { arenaFrame.classList.toggle('is-orbital-mode', mode === 'orbital'); arenaFrame.classList.toggle('is-gancho-mode', mode === 'gancho'); resize(); }
     MODES.forEach(m => fetchLB(m));
     requestAnimationFrame(loop);
   }

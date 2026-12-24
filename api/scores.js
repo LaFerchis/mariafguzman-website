@@ -1,11 +1,11 @@
 // =========================================================================
 // VERCEL SERVERLESS API — Permanent Global Top 10 Leaderboard (Upstash Redis)
-// Academic Rex Arcade v66 — 6 Modes: horizon, shooter, orbital, pinata, exam, obsidian
+// Academic Rex Arcade v71 — 7 Modes: horizon, shooter, orbital, pinata, exam, obsidian, gancho
 // Works automatically when Upstash Redis (or Vercel KV) is connected in Vercel
 // Storage. Gracefully reports unconfigured if run before connecting Redis.
 // =========================================================================
 
-const VALID_MODES = new Set(['horizon', 'shooter', 'orbital', 'pinata', 'exam', 'obsidian']);
+const VALID_MODES = new Set(['horizon', 'shooter', 'orbital', 'pinata', 'exam', 'obsidian', 'gancho']);
 const VALID_DINOS = new Set(['rex', 'ptero', 'biblio', 'glosa', 'narraptor']);
 const MAX_SCORE = 99999;
 

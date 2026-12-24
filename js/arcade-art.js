@@ -39,7 +39,8 @@
     SPRITES[key] = { img, loaded: false };
     img.onload = () => { SPRITES[key].loaded = true; };
   }
-  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=70');
+  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=71');
+  loadSprite('familia', 'assets/arcade/familia-orizaba.png?v=71');
 
   // Reusable animated volcanic fumarola plume (for Pico de Orizaba & Popocatépetl!)
   function drawFumarola(c, x, y, time, opts = {}) {
@@ -3720,6 +3721,640 @@
     c.restore();
   }
 
+
+  /* -----------------------------------------------------------------------
+     15. MODE 07: EL GANCHO DEL ABUELO — Dynamic Orizaba Family World (v71)
+     - Left: Pico de Orizaba + fumarola, farol, Toño & "Tamales Calientitos"
+     - Left Garden (strictly clear of the house!): Elbita, Sayra, Fer & Rosita
+       sprite with gentle live breathing & celebration hop + pink Axolotl
+     - Center: LA CASA DEL ABUELO 100% uncovered & crisp! (Zero giant star!)
+     - Right: Don Juanito ("NIEVES DON JUANITO" + "LIMÓN · COCO") & La Parroquia
+       with clock tower, palms & El Escamela hill behind!
+     - Underground: Stone-arched tunnels connecting all the way to a vaulted
+       lantern-lit staircase rising directly under La Parroquia!
+     ----------------------------------------------------------------------- */
+  function drawAbueloBackdrop(c, W, H, time, opts = {}) {
+    const {
+      cheerPulse = 0,
+      steamBoost = 0,
+      nievePulse = 0,
+      parroquiaGlow = 0,
+      selectedDino = 'rex'
+    } = opts;
+    const isMob = W < 560;
+    const groundY = H * 0.465;
+
+    // 1. Rich Orizaba Twilight Sky (NO giant Sayrita star — clean delicate stars only!)
+    const skyG = c.createLinearGradient(0, 0, 0, groundY);
+    skyG.addColorStop(0.00, '#0c1230');
+    skyG.addColorStop(0.45, '#2b1846');
+    skyG.addColorStop(0.82, '#5c2854');
+    skyG.addColorStop(1.00, '#8a3d58');
+    c.fillStyle = skyG; c.fillRect(0, 0, W, groundY + 4);
+
+    for (let i = 0; i < 42; i++) {
+      const st = BG_STARS[i];
+      if (st.ny > 0.40) continue;
+      const tw = 0.35 + 0.65 * Math.sin(time * 2.2 + st.p);
+      c.globalAlpha = 0.72 * tw;
+      c.fillStyle = st.c;
+      c.beginPath(); c.arc(st.nx * W, st.ny * H, st.r * 0.9, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+
+    // Soft drifting twilight clouds
+    c.fillStyle = 'rgba(220, 180, 210, 0.14)';
+    for (let i = 0; i < 4; i++) {
+      const clx = ((i * 250 + time * (6 + i * 1.4)) % (W + 200)) - 100;
+      const cly = H * (0.09 + (i % 2) * 0.08);
+      c.beginPath();
+      c.ellipse(clx, cly, 42, 9, 0, 0, Math.PI * 2);
+      c.ellipse(clx + 24, cly - 4, 26, 8, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // 2. FAR LEFT: Snow-Capped Pico de Orizaba + Live Animated Fumarola!
+    const peakX = W * 0.24, peakY = groundY - Math.min(138, H * 0.29);
+    c.save();
+    c.fillStyle = '#251a40';
+    c.beginPath();
+    c.moveTo(-20, groundY);
+    c.quadraticCurveTo(peakX - 95, peakY + 75, peakX - 10, peakY);
+    c.lineTo(peakX + 10, peakY);
+    c.quadraticCurveTo(peakX + 95, peakY + 75, peakX + 195, groundY);
+    c.closePath(); c.fill();
+    c.fillStyle = '#f8fafc';
+    c.beginPath();
+    c.moveTo(peakX - 10, peakY); c.lineTo(peakX + 10, peakY);
+    c.lineTo(peakX + 38, peakY + 38); c.lineTo(peakX + 18, peakY + 31);
+    c.lineTo(peakX + 2, peakY + 42); c.lineTo(peakX - 16, peakY + 32);
+    c.lineTo(peakX - 34, peakY + 39); c.closePath(); c.fill();
+    drawFumarola(c, peakX, peakY - 1, time, { scale: 0.52, driftX: -32, riseY: 36, count: 6, speed: 0.22 });
+    c.restore();
+
+    // 3. FAR RIGHT: Lush Green Cerro El Escamela behind Don Juanito & La Parroquia!
+    const escG = c.createLinearGradient(W * 0.72, groundY - 96, W * 0.72, groundY);
+    escG.addColorStop(0, '#3a7a47'); escG.addColorStop(0.6, '#275c39'); escG.addColorStop(1, '#193d2b');
+    c.fillStyle = escG;
+    c.beginPath();
+    c.moveTo(W * 0.56, groundY);
+    c.quadraticCurveTo(W * 0.74, groundY - Math.min(108, H * 0.23), W * 0.88, groundY - Math.min(72, H * 0.15));
+    c.quadraticCurveTo(W * 0.96, groundY - 40, W + 20, groundY - 18);
+    c.lineTo(W + 20, groundY); c.closePath(); c.fill();
+
+    // 4. CENTER (100% UNCOVERED!): LA CASA DEL ABUELO (Terracotta red, white gable, fence & cacti)
+    const houseX = W * 0.50;
+    const hSc = Math.min(1.02, Math.max(0.58, W / 880));
+    c.save();
+    c.translate(houseX, groundY);
+    c.scale(hSc, hSc);
+
+    const palmSway = Math.sin(time * 1.6) * 2.5;
+    c.strokeStyle = '#6b4226'; c.lineWidth = 4.2;
+    c.beginPath(); c.moveTo(-108, -14); c.quadraticCurveTo(-114, -56, -110 + palmSway, -88); c.stroke();
+    c.fillStyle = '#2f7a44';
+    [[-132, -92], [-124, -104], [-108, -106], [-92, -96], [-96, -82]].forEach(([fx, fy]) => {
+      c.beginPath();
+      c.moveTo(-110 + palmSway, -88);
+      c.quadraticCurveTo((fx - 110) * 0.5 - 110 + palmSway, fy - 8, fx + palmSway, fy);
+      c.quadraticCurveTo((fx - 110) * 0.5 - 110 + palmSway, fy + 2, -110 + palmSway, -85);
+      c.fill();
+    });
+
+    // Upper white second floor & dual pitched roof gables
+    c.fillStyle = '#f8fafc'; c.strokeStyle = '#991b1b'; c.lineWidth = 1.6;
+    c.fillRect(-74, -84, 146, 36);
+    c.fillStyle = '#b91c1c';
+    c.beginPath(); c.moveTo(-80, -82); c.lineTo(-42, -102); c.lineTo(-4, -82); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.moveTo(-74, -80); c.lineTo(-42, -97); c.lineTo(-10, -80); c.closePath(); c.fill();
+    c.fillStyle = '#b91c1c';
+    c.beginPath(); c.moveTo(-8, -82); c.lineTo(30, -102); c.lineTo(68, -82); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.moveTo(-2, -80); c.lineTo(30, -97); c.lineTo(62, -80); c.closePath(); c.fill();
+    c.fillStyle = '#475569';
+    [[-56, -78, 28, 16], [14, -78, 30, 16]].forEach(([wx, wy, ww, wh]) => {
+      c.fillRect(wx, wy, ww, wh);
+      c.strokeStyle = '#e2e8f0'; c.lineWidth = 0.9;
+      for (let gx = wx + 7; gx < wx + ww; gx += 7) { c.beginPath(); c.moveTo(gx, wy); c.lineTo(gx, wy + wh); c.stroke(); }
+      c.beginPath(); c.moveTo(wx, wy + wh * 0.5); c.lineTo(wx + ww, wy + wh * 0.5); c.stroke();
+    });
+
+    // Right-side tall terracotta turret + white side wing
+    c.fillStyle = '#b91c1c';
+    c.fillRect(68, -96, 34, 96);
+    c.fillStyle = '#991b1b';
+    c.fillRect(73, -88, 10, 16); c.fillRect(87, -88, 10, 16);
+    c.fillStyle = '#f1f5f9';
+    c.fillRect(102, -52, 38, 52);
+    c.fillStyle = '#cbd5e1';
+    c.fillRect(108, -42, 26, 42);
+
+    // Main ground-floor facade (crisp white walls + terracotta center gable)
+    c.fillStyle = '#f8fafc';
+    c.fillRect(-98, -56, 174, 56);
+    c.fillStyle = '#c83e32';
+    c.beginPath(); c.moveTo(-48, -54); c.lineTo(-10, -72); c.lineTo(28, -54); c.lineTo(28, 0); c.lineTo(-48, 0); c.closePath(); c.fill();
+    c.strokeStyle = '#ffffff'; c.lineWidth = 3.2;
+    c.beginPath(); c.moveTo(-100, -52); c.lineTo(-10, -74); c.lineTo(76, -52); c.stroke();
+    c.fillStyle = '#b91c1c';
+    c.fillRect(-98, -54, 11, 54);
+    c.fillRect(62, -54, 12, 54);
+    c.fillStyle = '#334155';
+    [[-82, -46, 30, 28], [32, -46, 26, 28]].forEach(([wx, wy, ww, wh]) => {
+      c.fillRect(wx, wy, ww, wh);
+      c.strokeStyle = '#cbd5e1'; c.lineWidth = 0.9;
+      for (let gx = wx + 6; gx < wx + ww; gx += 6) { c.beginPath(); c.moveTo(gx, wy); c.lineTo(gx, wy + wh); c.stroke(); }
+      c.beginPath(); c.moveTo(wx, wy + wh * 0.5); c.lineTo(wx + ww, wy + wh * 0.5); c.stroke();
+    });
+
+    // Yard hedges & tall cacti inside front garden
+    c.fillStyle = '#2d7a47';
+    c.beginPath(); c.ellipse(-62, -16, 28, 12, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#389652';
+    [[-30, -34, 4.5, 24], [-14, -42, 5.5, 32], [2, -32, 4.5, 22], [18, -36, 4.5, 26], [42, -28, 4.2, 18]].forEach(([cx, cy, cw, ch]) => {
+      c.beginPath(); c.roundRect(cx - cw * 0.5, cy, cw, ch, 3); c.fill();
+    });
+
+    // Front wrought-iron fence + terracotta brick wall + red mailbox gate pillar
+    c.fillStyle = '#c83e32';
+    c.fillRect(-108, -12, 188, 12);
+    c.fillStyle = '#e2e8f0';
+    c.fillRect(-108, -14, 188, 2.5);
+    c.strokeStyle = '#111827'; c.lineWidth = 1.3;
+    for (let fx = -104; fx <= 76; fx += 7) {
+      c.beginPath(); c.moveTo(fx, -14); c.lineTo(fx, -30); c.stroke();
+    }
+    c.beginPath(); c.moveTo(-108, -28); c.lineTo(80, -28); c.stroke();
+    c.strokeStyle = '#111827'; c.lineWidth = 1.4;
+    for (let fx = 82; fx <= 116; fx += 6) { c.beginPath(); c.moveTo(fx, 0); c.lineTo(fx, -30); c.stroke(); }
+    c.beginPath(); c.moveTo(80, -28); c.lineTo(120, -28); c.stroke();
+    c.fillStyle = '#b91c1c';
+    c.fillRect(118, -32, 15, 32);
+    c.fillStyle = '#f8fafc'; c.fillRect(122, -24, 7, 5);
+    c.restore();
+
+    // 5. FAR LEFT SIDEWALK: Streetlamp + Toño & "Tamales Calientitos" Cart!
+    const tonoX = W * (isMob ? 0.105 : 0.10);
+    const lSc = Math.min(0.98, Math.max(0.58, W / 880));
+    c.save();
+    c.translate(tonoX, groundY);
+    c.scale(lSc, lSc);
+
+    const lampX = -68;
+    const lg = c.createRadialGradient(lampX, -82, 4, lampX, -82, 34);
+    lg.addColorStop(0, 'rgba(255, 240, 175, 0.72)'); lg.addColorStop(1, 'rgba(255, 210, 120, 0)');
+    c.fillStyle = lg; c.beginPath(); c.arc(lampX, -82, 34, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#1e293b'; c.lineWidth = 3.2;
+    c.beginPath(); c.moveTo(lampX, 0); c.lineTo(lampX, -76); c.stroke();
+    c.fillStyle = '#fef08a'; c.strokeStyle = '#475569'; c.lineWidth = 1.2;
+    c.beginPath(); c.roundRect(lampX - 6, -90, 12, 15, 2); c.fill(); c.stroke();
+    c.fillStyle = '#1e293b';
+    c.beginPath(); c.moveTo(lampX - 9, -90); c.lineTo(lampX, -98); c.lineTo(lampX + 9, -90); c.closePath(); c.fill();
+
+    // Friendly Tamalero Toño
+    const tx = -42;
+    const tBob = Math.sin(time * 3.0) * 1.2 + steamBoost * 3;
+    c.save(); c.translate(tx, -tBob);
+    c.fillStyle = '#1e3a5f'; c.fillRect(-7, -22, 6, 20); c.fillRect(1, -22, 6, 20);
+    c.fillStyle = '#111827'; c.fillRect(-8, -3, 7, 3); c.fillRect(1, -3, 7, 3);
+    c.fillStyle = '#64748b'; c.beginPath(); c.roundRect(-10, -46, 20, 26, 4); c.fill();
+    c.strokeStyle = '#c98a5b'; c.lineWidth = 4.2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(9, -40); c.lineTo(22, -38 - Math.sin(time * 4) * 2); c.stroke();
+    c.beginPath(); c.moveTo(-9, -40); c.lineTo(-12, -26); c.stroke();
+    c.fillStyle = '#c98a5b'; c.beginPath(); c.arc(0, -54, 8.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#1e293b';
+    c.beginPath(); c.arc(0, -56, 8.8, Math.PI, 0); c.closePath(); c.fill();
+    c.fillRect(-2, -57, 13, 2.8);
+    c.fillStyle = '#0f172a'; c.beginPath(); c.arc(-2.5, -54, 1.1, 0, Math.PI * 2); c.arc(3, -54, 1.1, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#7c2d12'; c.lineWidth = 1.1; c.beginPath(); c.arc(0.5, -51.5, 2.8, 0.15, Math.PI - 0.15); c.stroke();
+    c.restore();
+
+    c.fillStyle = '#cbd5e1'; c.strokeStyle = '#475569'; c.lineWidth = 1.1;
+    c.beginPath(); c.roundRect(-24, -22, 12, 20, 4); c.fill(); c.stroke();
+    c.fillStyle = '#94a3b8'; c.fillRect(-21, -26, 6, 4);
+
+    c.strokeStyle = '#cbd5e1'; c.lineWidth = 2.0;
+    c.beginPath(); c.moveTo(-8, -42); c.lineTo(-8, -76); c.moveTo(48, -42); c.lineTo(48, -76); c.stroke();
+
+    [8, 32].forEach((px, idx) => {
+      c.fillStyle = '#94a3b8'; c.strokeStyle = '#475569'; c.lineWidth = 1.2;
+      c.beginPath(); c.roundRect(px - 10, -56, 20, 15, 2); c.fill(); c.stroke();
+      c.fillStyle = '#e2e8f0';
+      c.beginPath(); c.ellipse(px, -56, 11, 3.2, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.arc(px, -59, 2.2, 0, Math.PI * 2); c.fill();
+      const stCount = steamBoost > 0.1 ? 3 : 2;
+      for (let s = 0; s < stCount; s++) {
+        const u = (time * (0.55 + steamBoost * 0.4) + idx * 0.4 + s * 0.45) % 1;
+        c.strokeStyle = `rgba(255, 252, 245, ${(Math.sin(u * Math.PI) * 0.65).toFixed(2)})`;
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(px - 3 + s * 5, -61 - u * 4);
+        c.quadraticCurveTo(px - 7 + Math.sin(time * 5 + s) * 4, -67 - u * 10, px + s * 2, -73 - u * 12);
+        c.stroke();
+      }
+    });
+
+    const awCols = ['#dc2626', '#ffffff'];
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = awCols[i % 2];
+      const ax = -14 + i * 11.5;
+      c.beginPath(); c.moveTo(ax + 1.5, -88); c.lineTo(ax + 12, -88); c.lineTo(ax + 13, -74); c.lineTo(ax, -74); c.closePath(); c.fill();
+      c.beginPath(); c.arc(ax + 6.5, -74, 5.8, 0, Math.PI); c.fill();
+    }
+
+    c.fillStyle = '#e2e8f0'; c.strokeStyle = '#475569'; c.lineWidth = 1.4;
+    c.fillRect(-10, -42, 60, 34); c.strokeRect(-10, -42, 60, 34);
+    c.fillStyle = '#fff8e7'; c.strokeStyle = '#b45309'; c.lineWidth = 1.2;
+    c.beginPath(); c.roundRect(-5, -37, 50, 24, 4); c.fill(); c.stroke();
+    c.fillStyle = '#9a3412'; c.font = '800 8.5px "Cormorant Garamond", Georgia, serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('Tamales', 20, -29);
+    c.fillText('Calientitos', 20, -20);
+    c.fillStyle = '#1e293b'; c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.6;
+    c.beginPath(); c.arc(4, -7, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.arc(38, -7, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.restore();
+
+    // 6. LEFT SIDEWALK GARDEN (Strictly to the LEFT of La Casa del Abuelo so the house is 100% visible!):
+    //    ELBITA + SAYRA + FER + ROSITA (exact approved transparent sprite!) + subtle live motion!
+    const famSp = SPRITES.familia;
+    const famX = W * (isMob ? 0.275 : 0.27);
+    const famH = Math.min(78, H * (isMob ? 0.15 : 0.175));
+    const famBounce = Math.abs(Math.sin(time * (cheerPulse > 0.05 ? 11 : 2.6))) * (cheerPulse > 0.05 ? 8 : 1.8);
+    const famSway = Math.sin(time * 1.9) * 0.015;
+    c.save();
+    c.translate(famX, groundY - famBounce);
+    c.rotate(famSway);
+    c.fillStyle = 'rgba(10, 6, 18, 0.34)';
+    c.beginPath(); c.ellipse(0, famBounce + 1, famH * 0.68, 4.5, 0, 0, Math.PI * 2); c.fill();
+    if (famSp && famSp.loaded) {
+      const famW = famH * (famSp.img.naturalWidth / Math.max(1, famSp.img.naturalHeight));
+      c.drawImage(famSp.img, -famW * 0.5, -famH + 2, famW, famH);
+    }
+    if (cheerPulse > 0.08) {
+      c.fillStyle = '#fde047';
+      for (let k = 0; k < 4; k++) {
+        const sx = (k - 1.5) * 24 + Math.sin(time * 9 + k) * 4;
+        const sy = -famH - 4 - (1 - cheerPulse) * 18 - (k % 2) * 8;
+        c.globalAlpha = cheerPulse;
+        c.font = '700 11px sans-serif'; c.textAlign = 'center';
+        c.fillText('✦', sx, sy);
+      }
+      c.globalAlpha = 1;
+    }
+    c.restore();
+
+    // Cute smiling pink Axolotl cheering next to the left garden fence
+    drawAxolotl(c, W * (isMob ? 0.362 : 0.364), groundY - 12 - cheerPulse * 6, time, isMob ? 0.56 : 0.68);
+
+    // 7. RIGHT SIDE: Don Juanito & "NIEVES DON JUANITO" + Crisp "LIMÓN · COCO" Chalkboard!
+    const juanX = W * (isMob ? 0.745 : 0.728);
+    c.save();
+    c.translate(juanX, groundY);
+    c.scale(lSc, lSc);
+
+    const jBob = Math.sin(time * 2.8 + 1) * 1.1 + nievePulse * 4;
+    c.save(); c.translate(22, -jBob);
+    c.fillStyle = '#334155'; c.fillRect(-6, -22, 5.5, 20); c.fillRect(1, -22, 5.5, 20);
+    c.fillStyle = '#dbeafe'; c.strokeStyle = '#93c5fd'; c.lineWidth = 1.0;
+    c.beginPath(); c.roundRect(-10, -45, 20, 24, 4); c.fill(); c.stroke();
+    c.strokeStyle = '#c98a5b'; c.lineWidth = 4.0; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-9, -38); c.lineTo(-20, -34); c.stroke();
+    c.beginPath(); c.moveTo(9, -38); c.lineTo(18, -46 - Math.sin(time * 5) * 2.5); c.stroke();
+    c.fillStyle = '#c98a5b'; c.beginPath(); c.arc(0, -53, 8.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3f2e21';
+    c.beginPath(); c.arc(-6.5, -55, 3, 0, Math.PI * 2); c.arc(6.5, -55, 3, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#0f172a'; c.beginPath(); c.arc(-2.6, -53, 1.1, 0, Math.PI * 2); c.arc(2.6, -53, 1.1, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#7c2d12'; c.lineWidth = 1.1; c.beginPath(); c.arc(0, -50.5, 2.8, 0.15, Math.PI - 0.15); c.stroke();
+    c.restore();
+
+    c.fillStyle = '#cbd5e1'; c.strokeStyle = '#475569'; c.lineWidth = 1.4;
+    c.fillRect(-38, -38, 56, 32); c.strokeRect(-38, -38, 56, 32);
+    c.fillStyle = '#dc2626'; c.fillRect(-38, -45, 16, 13);
+    c.fillStyle = '#ffffff'; c.fillRect(-35, -52, 4, 7); c.fillRect(-29, -51, 4, 6);
+    c.fillStyle = '#facc15'; c.strokeStyle = '#ea580c'; c.lineWidth = 1.2;
+    c.beginPath(); c.ellipse(-6, -22, 22, 13.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#c2410c'; c.font = '900 6.8px "Plus Jakarta Sans", sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('NIEVES', -6, -28);
+    c.fillText('DON', -6, -21.5);
+    c.fillText('JUANITO', -6, -15);
+    c.fillStyle = '#1e293b'; c.strokeStyle = '#e2e8f0'; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(-28, -5, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.arc(8, -5, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
+
+    c.fillStyle = '#ea580c'; c.strokeStyle = '#7c2d12'; c.lineWidth = 1.2;
+    c.beginPath(); c.roundRect(24, -29, 20, 28, 3); c.fill(); c.stroke();
+    c.fillStyle = '#94a3b8'; c.fillRect(24, -22, 20, 2.5); c.fillRect(24, -10, 20, 2.5);
+    c.fillStyle = '#e2e8f0'; c.beginPath(); c.ellipse(34, -29, 9.5, 2.8, 0, 0, Math.PI * 2); c.fill();
+
+    c.fillStyle = '#78350f'; c.fillRect(48, -28, 28, 28);
+    c.fillStyle = '#0f172a'; c.fillRect(50, -26, 24, 21);
+    c.fillStyle = '#84cc16'; c.beginPath(); c.arc(54, -20, 2.0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(54, -11, 2.0, 0, Math.PI * 2); c.fill();
+    c.font = '800 5.4px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillStyle = '#fef08a'; c.fillText('LIMÓN', 57.5, -20);
+    c.fillStyle = '#ffffff'; c.fillText('COCO', 57.5, -11);
+    c.restore();
+
+    // 8. FAR RIGHT: LA PARROQUIA DE SAN MIGUEL ARCÁNGEL
+    const parX = W * (isMob ? 0.905 : 0.895);
+    c.save();
+    c.translate(parX, groundY);
+    c.scale(lSc * 0.96, lSc * 0.96);
+
+    c.fillStyle = '#f8fafc'; c.strokeStyle = '#b91c1c'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(-50, -58, 16, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#c83e32'; c.fillRect(-62, -58, 24, 14);
+    c.fillStyle = '#f8fafc'; c.fillRect(-52, -77, 4, 4);
+
+    c.fillStyle = '#eab308'; c.strokeStyle = '#9a3412'; c.lineWidth = 1.2;
+    c.fillRect(-66, -46, 86, 46); c.strokeRect(-66, -46, 86, 46);
+    c.fillStyle = '#c83e32';
+    c.fillRect(-44, -62, 42, 62);
+    c.beginPath(); c.moveTo(-44, -62); c.quadraticCurveTo(-23, -84, -2, -62); c.closePath(); c.fill();
+    c.strokeStyle = '#fef3c7'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(-23, -76); c.lineTo(-23, -85); c.moveTo(-26, -82); c.lineTo(-20, -82); c.stroke();
+    c.fillStyle = '#f8fafc';
+    [-40, -34, -12, -6].forEach(cx => c.fillRect(cx, -58, 2.5, 58));
+    c.fillStyle = '#451a03';
+    c.beginPath(); c.roundRect(-31, -26, 16, 26, [8, 8, 0, 0]); c.fill();
+    c.beginPath(); c.roundRect(-58, -20, 10, 20, [5, 5, 0, 0]); c.fill();
+    c.beginPath(); c.roundRect(2, -20, 10, 20, [5, 5, 0, 0]); c.fill();
+    c.fillStyle = '#78350f'; c.fillRect(-27, -52, 8, 12);
+
+    c.fillStyle = '#facc15'; c.strokeStyle = '#b91c1c'; c.lineWidth = 1.3;
+    c.fillRect(20, -118, 28, 118); c.strokeRect(20, -118, 28, 118);
+    [-58, -86, -114].forEach(ly => {
+      c.fillStyle = '#c83e32'; c.fillRect(17, ly, 34, 4);
+      c.fillStyle = '#ffffff'; c.fillRect(18, ly + 4, 32, 2);
+    });
+    c.fillStyle = '#3b1d14';
+    c.beginPath(); c.roundRect(27, -81, 14, 22, [7, 7, 0, 0]); c.fill();
+    c.fillStyle = '#eab308';
+    c.beginPath(); c.arc(34, -68, 4.2, Math.PI, 0); c.lineTo(39, -62); c.lineTo(29, -62); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff'; c.strokeStyle = '#9a3412'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(34, -100, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = '#0f172a'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(34, -100); c.lineTo(34, -105); c.moveTo(34, -100); c.lineTo(38, -99); c.stroke();
+    c.fillStyle = '#c83e32';
+    c.beginPath(); c.arc(34, -118, 11, Math.PI, 0); c.closePath(); c.fill();
+    c.strokeStyle = '#fde68a'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(34, -129); c.lineTo(34, -140); c.moveTo(30, -136); c.lineTo(38, -136); c.stroke();
+
+    c.strokeStyle = '#6b4226'; c.lineWidth = 3.2;
+    c.beginPath(); c.moveTo(56, 0); c.quadraticCurveTo(60, -24, 58 + palmSway, -42); c.stroke();
+    c.fillStyle = '#2f7a44';
+    [[44, -46], [58, -54], [72, -46], [68, -36]].forEach(([fx, fy]) => {
+      c.beginPath(); c.moveTo(58 + palmSway, -42); c.lineTo(fx + palmSway, fy); c.lineTo(58 + palmSway, -38); c.fill();
+    });
+    c.restore();
+
+    // 9. Sidewalk Strip & Golden Ground Line
+    c.fillStyle = '#e7d5b2'; c.fillRect(0, groundY - 3, W, 6);
+    c.fillStyle = '#d4a359'; c.fillRect(0, groundY + 3, W, 4);
+
+    // 10. UNDERGROUND CROSS-SECTION: Soil, Roots, Stone Arches & Tunnel Staircase to La Parroquia!
+    const soilG = c.createLinearGradient(0, groundY + 6, 0, H);
+    soilG.addColorStop(0.00, '#965a31');
+    soilG.addColorStop(0.26, '#753f1f');
+    soilG.addColorStop(0.68, '#4e2712');
+    soilG.addColorStop(1.00, '#2e1509');
+    c.fillStyle = soilG; c.fillRect(0, groundY + 6, W, H - groundY - 6);
+
+    c.fillStyle = 'rgba(28, 12, 4, 0.22)';
+    c.fillRect(0, groundY + (H - groundY) * 0.34, W, 14);
+    c.fillRect(0, groundY + (H - groundY) * 0.68, W, 18);
+
+    const tunY = groundY + (H - groundY) * 0.24;
+    const tunH = (H - groundY) * 0.56;
+    const shaftL = W * 0.12;
+    const shaftR = W * 0.855;
+
+    c.fillStyle = 'rgba(26, 12, 6, 0.72)';
+    c.beginPath(); c.roundRect(shaftL, tunY + 14, shaftR - shaftL, tunH, 16); c.fill();
+
+    c.fillStyle = 'rgba(26, 12, 6, 0.82)';
+    c.fillRect(shaftL, groundY + 6, 26, tunY - groundY + 26);
+    c.strokeStyle = '#78716c'; c.lineWidth = 4;
+    c.strokeRect(shaftL, groundY + 6, 26, tunY - groundY + 24);
+
+    // Two stone-brick tunnel arches beneath La Casa del Abuelo
+    [W * 0.34, W * 0.58].forEach(ax => {
+      const aw = Math.min(118, W * 0.145), ah = 46;
+      const ay = tunY + 4;
+      c.fillStyle = '#78716c'; c.strokeStyle = '#292524'; c.lineWidth = 1.4;
+      c.fillRect(ax - aw * 0.5, ay, aw, ah); c.strokeRect(ax - aw * 0.5, ay, aw, ah);
+      c.strokeStyle = 'rgba(28, 25, 23, 0.55)'; c.lineWidth = 1;
+      for (let by = ay + 9; by < ay + ah; by += 9) {
+        c.beginPath(); c.moveTo(ax - aw * 0.5, by); c.lineTo(ax + aw * 0.5, by); c.stroke();
+      }
+      c.fillStyle = '#1c100a';
+      c.beginPath(); c.roundRect(ax - 17, ay + 12, 34, ah - 11, [17, 17, 0, 0]); c.fill();
+      c.strokeStyle = '#a8a29e'; c.lineWidth = 2.0;
+      c.beginPath(); c.arc(ax, ay + 29, 17, Math.PI, 0); c.stroke();
+    });
+
+    // Secret vaulted stone exit staircase rising directly beneath La Parroquia!
+    const exitX = shaftR - 6;
+    const exitW = W * 0.135;
+    c.save();
+    c.fillStyle = '#1a0e09';
+    c.beginPath();
+    c.moveTo(exitX - 10, tunY + tunH - 8);
+    c.lineTo(exitX + exitW * 0.35, tunY + 12);
+    c.quadraticCurveTo(exitX + exitW * 0.72, groundY + 10, exitX + exitW, tunY + 28);
+    c.lineTo(exitX + exitW, tunY + tunH - 8);
+    c.closePath(); c.fill();
+    c.strokeStyle = '#a8a29e'; c.lineWidth = 4.5;
+    c.beginPath();
+    c.moveTo(exitX + exitW * 0.20, tunY + 24);
+    c.quadraticCurveTo(exitX + exitW * 0.65, groundY + 6, exitX + exitW * 0.98, tunY + 34);
+    c.stroke();
+    for (let st = 0; st < 6; st++) {
+      const sx = exitX - 4 + st * (exitW * 0.11);
+      const sy = tunY + tunH - 12 - st * 11;
+      c.fillStyle = st % 2 === 0 ? '#a8a29e' : '#78716c';
+      c.fillRect(sx, sy, 22, 6);
+      c.fillStyle = '#292524'; c.fillRect(sx, sy + 6, 22, 2);
+    }
+    const lanX = exitX + exitW * 0.62, lanY = groundY + 34;
+    const lanSway = Math.sin(time * 2.4) * 2.5;
+    const lanR = 26 + parroquiaGlow * 36 + Math.sin(time * 5) * 3;
+    const lanG = c.createRadialGradient(lanX + lanSway, lanY + 6, 2, lanX + lanSway, lanY + 6, lanR);
+    lanG.addColorStop(0, `rgba(255, 245, 190, ${(0.82 + parroquiaGlow * 0.18).toFixed(2)})`);
+    lanG.addColorStop(0.45, `rgba(251, 191, 36, ${(0.34 + parroquiaGlow * 0.35).toFixed(2)})`);
+    lanG.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    c.fillStyle = lanG; c.beginPath(); c.arc(lanX + lanSway, lanY + 6, lanR, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#1e293b'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(lanX, groundY + 18); c.lineTo(lanX + lanSway, lanY); c.stroke();
+    c.fillStyle = '#fef08a'; c.strokeStyle = '#78350f'; c.lineWidth = 1.1;
+    c.beginPath(); c.roundRect(lanX + lanSway - 4, lanY, 8, 11, 2); c.fill(); c.stroke();
+    c.restore();
+
+    // Branching organic tree roots under the yard surface
+    c.strokeStyle = '#3f1e0e'; c.lineWidth = 2.4; c.lineCap = 'round';
+    [W * 0.26, W * 0.44, W * 0.68].forEach((rx, idx) => {
+      c.beginPath();
+      c.moveTo(rx, groundY + 6); c.quadraticCurveTo(rx - 14, groundY + 24, rx - 30, groundY + 32);
+      c.moveTo(rx, groundY + 6); c.quadraticCurveTo(rx + 12, groundY + 22, rx + 26, groundY + 34);
+      c.moveTo(rx - 8, groundY + 16); c.lineTo(rx - 6, groundY + 36 + (idx % 2) * 8);
+      c.stroke();
+    });
+
+    // Stone winch platform centered on the underground rim (below the house — never overlaps house!)
+    const winchX = W * 0.50, winchY = groundY + 16;
+    c.fillStyle = '#57534e'; c.strokeStyle = '#ebd08c'; c.lineWidth = 1.4;
+    c.beginPath(); c.roundRect(winchX - 30, winchY - 6, 60, 11, 5); c.fill(); c.stroke();
+
+    // YOUR SELECTED DINO operating the winch with a glowing miner headlamp!
+    c.save();
+    const hlG = c.createRadialGradient(winchX + 12, winchY - 6, 2, winchX + 12, winchY + 28, 58);
+    hlG.addColorStop(0, 'rgba(255, 245, 185, 0.36)'); hlG.addColorStop(1, 'rgba(255, 245, 185, 0)');
+    c.fillStyle = hlG; c.beginPath(); c.arc(winchX + 12, winchY + 20, 58, 0, Math.PI * 2); c.fill();
+    drawDino(c, selectedDino, winchX - 6, winchY + 2, {
+      scale: isMob ? 0.56 : 0.68,
+      legPhase: time * 4
+    });
+    c.fillStyle = '#d97706'; c.strokeStyle = '#fef08a'; c.lineWidth = 1.8;
+    c.beginPath(); c.arc(winchX, winchY + 8, 8.2, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#fffbeb'; c.beginPath(); c.arc(winchX, winchY + 8, 2.4, 0, Math.PI * 2); c.fill();
+    c.restore();
+
+    return { groundY, winchX, winchY: winchY + 8 };
+  }
+
+  function drawAbueloRelic(c, kind, x, y, time, scale = 1, caught = false) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+
+    if (kind !== 'bug' && !caught) {
+      const gl = 0.25 + 0.55 * Math.sin(time * 4.5 + x * 0.08);
+      const rg = c.createRadialGradient(0, 0, 2, 0, 0, 24);
+      rg.addColorStop(0, `rgba(255, 232, 138, ${(gl * 0.48).toFixed(2)})`);
+      rg.addColorStop(1, 'rgba(255, 232, 138, 0)');
+      c.fillStyle = rg; c.beginPath(); c.arc(0, 0, 24, 0, Math.PI * 2); c.fill();
+    }
+
+    if (kind === 'viking') {
+      c.fillStyle = '#fef3c7'; c.strokeStyle = '#78350f'; c.lineWidth = 1.3;
+      c.beginPath(); c.moveTo(-12, -4); c.quadraticCurveTo(-24, -10, -21, -20); c.quadraticCurveTo(-15, -14, -10, -10); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(12, -4); c.quadraticCurveTo(24, -10, 21, -20); c.quadraticCurveTo(15, -14, 10, -10); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#94a3b8'; c.strokeStyle = '#e2e8f0'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(0, 0, 14, Math.PI, 0); c.lineTo(14, 8); c.lineTo(-14, 8); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#d97706'; c.fillRect(-14, 2, 28, 4); c.fillRect(-2, -14, 4, 22);
+      c.fillStyle = '#1e293b'; c.fillRect(-9, 6, 6, 4); c.fillRect(3, 6, 6, 4);
+    } else if (kind === 'morrion') {
+      c.fillStyle = '#64748b'; c.strokeStyle = '#e2e8f0'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(0, -2, 12, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-4, -14); c.quadraticCurveTo(0, -22, 4, -14); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#94a3b8';
+      c.beginPath(); c.moveTo(-20, 4); c.quadraticCurveTo(0, 12, 20, 4); c.quadraticCurveTo(0, 1, -20, 4); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#ebd08c'; c.beginPath(); c.arc(0, -4, 2.2, 0, Math.PI * 2); c.fill();
+    } else if (kind === 'sword') {
+      c.rotate(-0.55);
+      c.fillStyle = '#e2e8f0'; c.strokeStyle = '#94a3b8'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-20, 0); c.lineTo(14, -4.5); c.lineTo(22, 0); c.lineTo(14, 4.5); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#facc15'; c.strokeStyle = '#92400e'; c.lineWidth = 1.2;
+      c.beginPath(); c.roundRect(-14, -11, 5, 22, 2); c.fill(); c.stroke();
+      c.fillStyle = '#78350f'; c.fillRect(-23, -2.5, 9, 5);
+      c.fillStyle = '#ef4444'; c.beginPath(); c.arc(-24, 0, 3.2, 0, Math.PI * 2); c.fill();
+    } else if (kind === 'rifle') {
+      c.rotate(-0.12);
+      c.fillStyle = '#9a4f2b'; c.strokeStyle = '#451a03'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-24, 5); c.lineTo(-10, -2); c.lineTo(8, -2); c.lineTo(6, 3); c.lineTo(-12, 4); c.lineTo(-22, 9); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#cbd5e1'; c.strokeStyle = '#475569'; c.lineWidth = 1.1;
+      c.fillRect(-8, -5.5, 32, 3.8); c.strokeRect(-8, -5.5, 32, 3.8);
+      c.fillStyle = '#facc15'; c.fillRect(-10, -5, 4, 6);
+    } else if (kind === 'cannon') {
+      c.fillStyle = '#44403c'; c.strokeStyle = '#d6d3d1'; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(-22, -6); c.lineTo(22, -10); c.lineTo(22, 4); c.lineTo(-22, 2); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#eab308';
+      c.fillRect(-16, -7, 4, 10); c.fillRect(2, -9, 4, 12); c.fillRect(18, -11, 4, 16);
+      c.fillStyle = '#78350f'; c.strokeStyle = '#fde68a'; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(-4, 7, 10, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#facc15'; c.beginPath(); c.arc(-4, 7, 3, 0, Math.PI * 2); c.fill();
+    } else if (kind === 'chest') {
+      c.fillStyle = '#92400e'; c.strokeStyle = '#ffd87a'; c.lineWidth = 1.8;
+      c.beginPath(); c.roundRect(-18, -11, 36, 24, 4); c.fill(); c.stroke();
+      c.fillStyle = '#b45309'; c.beginPath(); c.roundRect(-18, -14, 36, 10, [6, 6, 1, 1]); c.fill(); c.stroke();
+      c.fillStyle = '#facc15';
+      c.fillRect(-12, -14, 4, 27); c.fillRect(8, -14, 4, 27);
+      c.beginPath(); c.roundRect(-4.5, -5, 9, 8, 2); c.fill();
+      c.fillStyle = '#451a03'; c.beginPath(); c.arc(0, -1, 1.6, 0, Math.PI * 2); c.fill();
+    } else if (kind === 'gem') {
+      c.fillStyle = '#fde047'; c.strokeStyle = '#fffbeb'; c.lineWidth = 1.4;
+      c.shadowColor = '#ffd87a'; c.shadowBlur = 12;
+      c.beginPath(); c.moveTo(0, -14); c.lineTo(10, -2); c.lineTo(0, 14); c.lineTo(-10, -2); c.closePath(); c.fill(); c.stroke();
+      c.shadowBlur = 0;
+      c.fillStyle = '#ffffff'; c.globalAlpha = 0.72;
+      c.beginPath(); c.moveTo(0, -11); c.lineTo(4, -2); c.lineTo(0, 3); c.lineTo(-4, -2); c.closePath(); c.fill();
+      c.globalAlpha = 1;
+    } else if (kind === 'bone') {
+      c.rotate(0.28);
+      c.fillStyle = '#fef3c7'; c.strokeStyle = '#a8a29e'; c.lineWidth = 1.2;
+      c.beginPath(); c.roundRect(-11, -3, 22, 6, 2); c.fill(); c.stroke();
+      [[-11, -3], [-11, 3], [11, -3], [11, 3]].forEach(([bx, by]) => {
+        c.beginPath(); c.arc(bx, by, 3.6, 0, Math.PI * 2); c.fill(); c.stroke();
+      });
+    } else if (kind === 'tamal_boost') {
+      c.fillStyle = 'rgba(250, 204, 21, 0.25)'; c.strokeStyle = '#fde047'; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(0, 0, 17, 0, Math.PI * 2); c.fill(); c.stroke();
+      drawMexItem(c, 'tamal_amarillo', 0, 1, 0.72, 0);
+      c.fillStyle = '#fef08a'; c.font = '800 7px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center';
+      c.fillText('+10s', 0, -19);
+    } else if (kind === 'nieve_limon' || kind === 'nieve_coco') {
+      const isLimon = kind === 'nieve_limon';
+      c.fillStyle = isLimon ? 'rgba(132, 204, 22, 0.24)' : 'rgba(224, 242, 254, 0.24)';
+      c.strokeStyle = isLimon ? '#a3e635' : '#e0f2fe'; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#f8fafc'; c.strokeStyle = '#94a3b8'; c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(-7, 0); c.lineTo(7, 0); c.lineTo(5, 11); c.lineTo(-5, 11); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = isLimon ? '#84cc16' : '#ffffff';
+      c.beginPath(); c.arc(0, -3, 7.5, Math.PI, 0); c.closePath(); c.fill();
+      c.fillStyle = isLimon ? '#bef264' : '#f8fafc';
+      c.beginPath(); c.arc(-2, -5, 3, 0, Math.PI * 2); c.fill();
+    } else {
+      c.fillStyle = 'rgba(244, 63, 94, 0.22)'; c.strokeStyle = '#fb7185'; c.lineWidth = 1.4;
+      c.beginPath(); c.arc(0, 0, 15, 0, Math.PI * 2); c.fill(); c.stroke();
+      const wig = Math.sin(time * 16) * 2;
+      c.strokeStyle = '#fef08a'; c.lineWidth = 1.4;
+      [-7, 0, 7].forEach(lx => {
+        c.beginPath(); c.moveTo(lx, 2); c.lineTo(lx - 3, 9 + wig); c.moveTo(lx, -2); c.lineTo(lx + 3, -9 - wig); c.stroke();
+      });
+      c.fillStyle = '#7c2d12'; c.strokeStyle = '#fdba74'; c.lineWidth = 1.2;
+      c.beginPath(); c.ellipse(0, 0, 10, 6, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#fef08a'; c.beginPath(); c.arc(6, -2, 1.5, 0, Math.PI * 2); c.arc(6, 2, 1.5, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+
+  function drawAbueloHook(c, ox, oy, hx, hy, angle, openAmt = 1, turbo = false) {
+    c.save();
+    c.strokeStyle = turbo ? '#67e8f9' : '#ffd87a';
+    c.lineWidth = turbo ? 3.2 : 2.5;
+    c.shadowColor = turbo ? '#38bdf8' : '#ffd87a'; c.shadowBlur = turbo ? 12 : 6;
+    c.beginPath(); c.moveTo(ox, oy); c.lineTo(hx, hy); c.stroke();
+    c.shadowBlur = 0;
+
+    c.translate(hx, hy);
+    c.rotate(angle - Math.PI * 0.5);
+    c.fillStyle = '#d97706'; c.strokeStyle = '#fffbeb'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(0, 0, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    const spread = 0.25 + openAmt * 0.42;
+    [-1, 1].forEach(dir => {
+      c.save();
+      c.rotate(dir * spread);
+      c.strokeStyle = turbo ? '#a5f3fc' : '#ffd87a'; c.lineWidth = 3.0; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0, 3); c.quadraticCurveTo(dir * 12, 10, dir * 5, 19); c.stroke();
+      c.restore();
+    });
+    c.restore();
+  }
+
   window.ARCADE_ART = {
     DINO_IDS,
     DINO_PAL,
@@ -3751,6 +4386,9 @@
     drawExamClassroomDesks,
     drawObsidianVolcanoBackdrop,
     drawObsidianShell,
-    drawMeteor
+    drawMeteor,
+    drawAbueloBackdrop,
+    drawAbueloRelic,
+    drawAbueloHook
   };
 })();

@@ -1348,3 +1348,46 @@ body.is-playing-arcade .legend-panel {
     max-height: 560px !important;
   }
 }
+
+
+/* =========================================================================
+   v71 UPGRADE — 7-Mode Centered Tab Grid & Roomy "El Gancho del Abuelo" Stage
+   ========================================================================= */
+.mode-tabs {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 9px !important;
+  max-width: 1120px !important;
+}
+.mode-tab {
+  flex: 1 1 235px;
+  max-width: 272px;
+}
+.mode-tab[data-mode="gancho"] {
+  border-color: rgba(235, 208, 140, 0.42);
+}
+.arena-frame.is-gancho-mode {
+  aspect-ratio: 16 / 10.2;
+  min-height: 510px;
+  max-height: 640px;
+}
+@media (max-width: 760px) {
+  .mode-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .mode-tab {
+    flex: none;
+    max-width: none;
+  }
+  .mode-tab[data-mode="gancho"] {
+    grid-column: 1 / -1;
+  }
+  .arena-frame.is-gancho-mode {
+    aspect-ratio: auto !important;
+    min-height: 465px !important;
+    max-height: 560px !important;
+  }
+}
