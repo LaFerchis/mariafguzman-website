@@ -2722,10 +2722,11 @@
        --------------------------------------------------------------------- */
     function spawnGanchoBoard(lvl = 1) {
       const groundY = stageH * 0.465;
-      const topY = groundY + Math.max(66, (stageH - groundY) * 0.27);
-      const botY = stageH - 28;
-      const minX = stageW * 0.13;
-      const maxX = stageW * 0.84;
+      const soilSpan = Math.max(110, stageH - groundY);
+      const topY = groundY + Math.min(118, Math.max(58, soilSpan * 0.34));
+      const botY = stageH - Math.min(34, Math.max(18, soilSpan * 0.10));
+      const minX = stageW * 0.14;
+      const maxX = stageW * 0.83;
       const items = [];
       let nextId = 1;
 
@@ -2786,7 +2787,7 @@
 
     function updateGancho(dt) {
       const winchX = stageW * 0.50;
-      const winchY = stageH * 0.465 + 24;
+      const winchY = stageH * 0.465 + Math.min(28, Math.max(16, (stageH - stageH * 0.465) * 0.08));
 
       if (gn.cheerPulse > 0) gn.cheerPulse = Math.max(0, gn.cheerPulse - dt * 1.4);
       if (gn.steamBoost > 0) gn.steamBoost = Math.max(0, gn.steamBoost - dt * 1.2);
@@ -3013,7 +3014,8 @@
         selectedDino
       });
 
-      const itemScale = stageW < 560 ? 0.80 : 0.96;
+      const isCompact = stageW < 560 || stageH < 360;
+      const itemScale = stageW < 460 ? 0.68 : (isCompact ? 0.78 : (stageH > 580 ? 1.02 : 0.92));
       gn.items.forEach(it => {
         if (it.kind === 'bug' && gn.bugRepel > 0 && !it.caught) {
           ctx.save(); ctx.globalAlpha = 0.28;
@@ -3078,17 +3080,18 @@
         ctx.restore();
       }
 
-      // Loving memorial dedication tucked softly in the twilight SKY above the houses (never covered by controls!)
+      // Radiant golden memorial dedication in the clear twilight sky band (never behind HUD or dock!)
       ctx.save();
       const memText = '✦ En memoria de mis abuelitas Elbita y Rosita, y de mi hermana, Sayrita ✦';
-      ctx.font = `italic ${stageW < 560 ? 9.5 : 12.2}px "Cormorant Garamond", Georgia, serif`;
+      const fsPx = stageW < 480 ? 9.8 : (stageW < 760 ? 11.6 : Math.min(16.5, Math.max(13, stageH * 0.024)));
+      ctx.font = `italic 600 ${fsPx.toFixed(1)}px "Cormorant Garamond", Georgia, serif`;
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      const skyY = isIdle ? 76 : 44;
-      ctx.fillStyle = 'rgba(255, 245, 218, 0.86)';
-      ctx.shadowColor = 'rgba(8, 12, 30, 0.95)';
-      ctx.shadowBlur = 8;
-      ctx.fillText(memText, stageW * 0.5, skyY);
+      ctx.textBaseline = 'middle';
+      const skyBandY = isIdle ? Math.max(96, stageH * 0.165) : Math.max(58, stageH * 0.095);
+      ctx.fillStyle = '#ffe599';
+      ctx.shadowColor = 'rgba(255, 216, 122, 0.85)';
+      ctx.shadowBlur = 12;
+      ctx.fillText(memText, stageW * 0.5, skyBandY);
       ctx.restore();
     }
 

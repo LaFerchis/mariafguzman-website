@@ -1391,3 +1391,23 @@ body.is-playing-arcade .legend-panel {
     max-height: 560px !important;
   }
 }
+
+
+/* =========================================================================
+   v75 UPGRADE — Fullscreen & Mobile Landscape/Portrait Stability for Mode 07
+   ========================================================================= */
+.arena-frame:fullscreen .arena-overlay.is-preview-dock,
+.arena-frame.is-expanded .arena-overlay.is-preview-dock {
+  padding-top: 78px !important;
+  padding-bottom: 24px !important;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .arena-frame.is-gancho-mode {
+    min-height: 310px !important;
+    max-height: 86vh !important;
+  }
+  .arena-frame.is-gancho-mode .arena-overlay.is-preview-dock {
+    padding-top: 46px !important;
+    padding-bottom: 8px !important;
+  }
+}

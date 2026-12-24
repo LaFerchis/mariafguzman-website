@@ -39,8 +39,8 @@
     SPRITES[key] = { img, loaded: false };
     img.onload = () => { SPRITES[key].loaded = true; };
   }
-  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=74');
-  loadSprite('familia', 'assets/arcade/familia-orizaba.png?v=74');
+  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=75');
+  loadSprite('familia', 'assets/arcade/familia-orizaba.png?v=75');
 
   // Reusable animated volcanic fumarola plume (for Pico de Orizaba & Popocatépetl!)
   function drawFumarola(c, x, y, time, opts = {}) {
@@ -971,13 +971,27 @@
     c.lineTo(peakX + 36, baseLine);
     c.quadraticCurveTo(peakX + 16, peakY + 72, peakX + 2, peakY);
     c.closePath(); c.fill();
-    // Snow cap & ridges
-    c.fillStyle = th.sun === 'moon' ? 'rgba(226, 232, 240, 0.72)' : 'rgba(255, 248, 240, 0.80)';
+    // Proportional snow cap & ridges following the volcanic cone silhouette
+    const snH = Math.min(54, (baseLine - peakY) * 0.36);
+    c.fillStyle = th.sun === 'moon' ? 'rgba(226, 232, 240, 0.78)' : 'rgba(255, 248, 240, 0.88)';
     c.beginPath();
-    c.moveTo(peakX - 14, peakY); c.lineTo(peakX + 14, peakY);
-    c.lineTo(peakX + 46, peakY + 46); c.lineTo(peakX + 24, peakY + 38);
-    c.lineTo(peakX + 6, peakY + 52); c.lineTo(peakX - 14, peakY + 39);
-    c.lineTo(peakX - 36, peakY + 48); c.closePath(); c.fill();
+    c.moveTo(peakX - 14, peakY);
+    c.lineTo(peakX + 14, peakY);
+    c.quadraticCurveTo(peakX + 34, peakY + snH * 0.62, peakX + 54, peakY + snH);
+    c.lineTo(peakX + 33, peakY + snH * 0.78);
+    c.lineTo(peakX + 16, peakY + snH * 1.05);
+    c.lineTo(peakX + 1,  peakY + snH * 0.74);
+    c.lineTo(peakX - 16, peakY + snH * 1.02);
+    c.lineTo(peakX - 33, peakY + snH * 0.78);
+    c.quadraticCurveTo(peakX - 44, peakY + snH * 0.88, peakX - 54, peakY + snH);
+    c.quadraticCurveTo(peakX - 34, peakY + snH * 0.62, peakX - 14, peakY);
+    c.closePath(); c.fill();
+    c.fillStyle = 'rgba(15, 23, 42, 0.22)';
+    c.beginPath();
+    c.moveTo(peakX + 2, peakY); c.lineTo(peakX + 14, peakY);
+    c.quadraticCurveTo(peakX + 34, peakY + snH * 0.62, peakX + 54, peakY + snH);
+    c.lineTo(peakX + 16, peakY + snH * 0.72);
+    c.closePath(); c.fill();
     drawFumarola(c, peakX, peakY - 1, time, { scale: 0.76, driftX: -48, riseY: 50, count: 7, speed: 0.22 });
     c.restore();
 
@@ -4250,8 +4264,9 @@
       c.beginPath(); c.ellipse((p * 67 + 22) % W, groundY + 18 + ((p * 41) % Math.max(40, H - groundY - 30)), 5 + (p % 4), 3, 0.2, 0, Math.PI * 2); c.fill();
     }
 
-    const tunY = groundY + (H - groundY) * 0.24;
-    const tunH = (H - groundY) * 0.56;
+    const soilSpan = Math.max(120, H - groundY);
+    const tunY = groundY + Math.min(82, soilSpan * 0.22);
+    const tunH = Math.max(76, Math.min(soilSpan - (tunY - groundY) - 24, soilSpan * 0.54));
     const shaftL = W * 0.12;
     const shaftR = W * 0.855;
 
@@ -4355,7 +4370,7 @@
     });
 
     // Stone winch platform centered on the underground rim
-    const winchX = W * 0.50, winchY = groundY + 16;
+    const winchX = W * 0.50, winchY = groundY + Math.min(20, Math.max(10, (H - groundY) * 0.055));
     c.fillStyle = '#57534e'; c.strokeStyle = '#ebd08c'; c.lineWidth = 1.4;
     c.beginPath(); c.roundRect(winchX - 30, winchY - 6, 60, 11, 5); c.fill(); c.stroke();
 
