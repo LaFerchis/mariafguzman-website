@@ -39,8 +39,8 @@
     SPRITES[key] = { img, loaded: false };
     img.onload = () => { SPRITES[key].loaded = true; };
   }
-  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=71');
-  loadSprite('familia', 'assets/arcade/familia-orizaba.png?v=71');
+  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=73');
+  loadSprite('familia', 'assets/arcade/familia-orizaba.png?v=73');
 
   // Reusable animated volcanic fumarola plume (for Pico de Orizaba & Popocatépetl!)
   function drawFumarola(c, x, y, time, opts = {}) {
@@ -3723,16 +3723,81 @@
 
 
   /* -----------------------------------------------------------------------
-     15. MODE 07: EL GANCHO DEL ABUELO — Dynamic Orizaba Family World (v71)
-     - Left: Pico de Orizaba + fumarola, farol, Toño & "Tamales Calientitos"
-     - Left Garden (strictly clear of the house!): Elbita, Sayra, Fer & Rosita
-       sprite with gentle live breathing & celebration hop + pink Axolotl
-     - Center: LA CASA DEL ABUELO 100% uncovered & crisp! (Zero giant star!)
-     - Right: Don Juanito ("NIEVES DON JUANITO" + "LIMÓN · COCO") & La Parroquia
-       with clock tower, palms & El Escamela hill behind!
-     - Underground: Stone-arched tunnels connecting all the way to a vaulted
-       lantern-lit staircase rising directly under La Parroquia!
+     15. MODE 07: LA GARRA DEL ABUELO — Dynamic Orizaba Family World (v72)
+     - Proportional Pico de Orizaba snow cap + live fumarola
+     - Authentic Cerro El Escamela (lush dome + exposed limestone crag)
+     - EXACT front facade of La Casa del Abuelo (from IMG-20261208-WA0018.jpg):
+       red angled fascia, white vertical strips, upper clerestory/mullioned
+       windows, right crenelated red tower, "1360" red mailbox pillar, wrought
+       iron fence, lush nopal & organ-pipe cacti
+     - Graceful arched palm + TWO vibrant green parrots (pericos verdes)
+     - Detailed stone-vaulted underground tunnels with arch keystones, beams
+       & lanterns leading up beneath La Parroquia
+     - Ultra-clear Tamal Jarocho (green banana leaf, folded!), Nieve de Limón
+       (bright green scoop + lime wedge!) & Nieve de Coco (white scoop + straw!)
      ----------------------------------------------------------------------- */
+  function drawPericoVerde(c, x, y, time, scale = 1, flip = 1, phase = 0) {
+    c.save();
+    c.translate(x, y + Math.sin(time * 3.8 + phase) * 1.4);
+    c.scale(scale * flip, scale);
+    // Tail feathers
+    c.fillStyle = '#15803d'; c.strokeStyle = '#052e16'; c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(-4, 2); c.lineTo(-14, 14); c.lineTo(-9, 15); c.lineTo(-1, 4); c.closePath(); c.fill(); c.stroke();
+    // Plump bright emerald body
+    c.fillStyle = '#22c55e';
+    c.beginPath(); c.ellipse(0, 0, 5.5, 8.2, -0.18, 0, Math.PI * 2); c.fill(); c.stroke();
+    // Lime wing
+    c.fillStyle = '#4ade80';
+    c.beginPath(); c.ellipse(-1, 1, 4.2, 6.2, -0.35, 0, Math.PI * 2); c.fill();
+    // Round head & subtle yellow forehead
+    c.fillStyle = '#22c55e';
+    c.beginPath(); c.arc(2.5, -7.5, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#fde047';
+    c.beginPath(); c.arc(4.8, -8.5, 1.9, 0, Math.PI * 2); c.fill();
+    // Curved parrot beak
+    c.fillStyle = '#f59e0b'; c.strokeStyle = '#78350f'; c.lineWidth = 0.7;
+    c.beginPath(); c.moveTo(6.2, -8.2); c.quadraticCurveTo(10.5, -7.2, 8.8, -4.0); c.lineTo(5.8, -6.0); c.closePath(); c.fill(); c.stroke();
+    // Sparkling eye
+    c.fillStyle = '#0f172a'; c.beginPath(); c.arc(4.4, -8.2, 1.0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(4.7, -8.6, 0.35, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  function drawNicePalm(c, x, y, h, time, swayPhase = 0) {
+    const sway = Math.sin(time * 1.5 + swayPhase) * 3.0;
+    const topX = x + 6 + sway, topY = y - h;
+    c.save();
+    // Segmented curved trunk
+    c.strokeStyle = '#6b4226'; c.lineWidth = 5.4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 6, y - h * 0.52, topX, topY); c.stroke();
+    c.strokeStyle = '#9a6b3e'; c.lineWidth = 3.2;
+    c.beginPath(); c.moveTo(x + 1, y); c.quadraticCurveTo(x - 5, y - h * 0.52, topX + 1, topY); c.stroke();
+    // Tiny coconuts cluster
+    c.fillStyle = '#78350f';
+    [[-3, 3], [3, 3], [0, 5]].forEach(([dx, dy]) => {
+      c.beginPath(); c.arc(topX + dx, topY + dy, 2.8, 0, Math.PI * 2); c.fill();
+    });
+    // Graceful drooping arched palm fronds!
+    const fronds = [
+      { dx: -34, dy: 4,  cy: -20, col: '#15803d' },
+      { dx: -28, dy: -16, cy: -26, col: '#22c55e' },
+      { dx: -10, dy: -26, cy: -30, col: '#16a34a' },
+      { dx:  16, dy: -24, cy: -28, col: '#22c55e' },
+      { dx:  32, dy: -12, cy: -22, col: '#15803d' },
+      { dx:  34, dy: 8,   cy: -16, col: '#166534' }
+    ];
+    fronds.forEach(f => {
+      c.fillStyle = f.col;
+      c.beginPath();
+      c.moveTo(topX, topY);
+      c.quadraticCurveTo(topX + f.dx * 0.55, topY + f.cy, topX + f.dx, topY + f.dy);
+      c.quadraticCurveTo(topX + f.dx * 0.55, topY + f.cy + 8.5, topX, topY + 2);
+      c.closePath(); c.fill();
+    });
+    c.restore();
+    return { topX, topY };
+  }
+
   function drawAbueloBackdrop(c, W, H, time, opts = {}) {
     const {
       cheerPulse = 0,
@@ -3744,7 +3809,7 @@
     const isMob = W < 560;
     const groundY = H * 0.465;
 
-    // 1. Rich Orizaba Twilight Sky (NO giant Sayrita star — clean delicate stars only!)
+    // 1. Rich Orizaba Twilight Sky
     const skyG = c.createLinearGradient(0, 0, 0, groundY);
     skyG.addColorStop(0.00, '#0c1230');
     skyG.addColorStop(0.45, '#2b1846');
@@ -3773,128 +3838,185 @@
       c.fill();
     }
 
-    // 2. FAR LEFT: Snow-Capped Pico de Orizaba + Live Animated Fumarola!
-    const peakX = W * 0.24, peakY = groundY - Math.min(138, H * 0.29);
+    // 2. FAR LEFT: Proportional Snow-Capped PICO DE ORIZABA (Citlaltépetl) + Fumarola!
+    const peakX = W * 0.24;
+    const peakH = Math.min(138, H * 0.285);
+    const peakY = groundY - peakH;
     c.save();
-    c.fillStyle = '#251a40';
+    const pGrad = c.createLinearGradient(peakX - 120, groundY, peakX + 120, peakY);
+    pGrad.addColorStop(0, '#1f1636'); pGrad.addColorStop(0.55, '#302452'); pGrad.addColorStop(1, '#1a132e');
+    c.fillStyle = pGrad;
     c.beginPath();
-    c.moveTo(-20, groundY);
-    c.quadraticCurveTo(peakX - 95, peakY + 75, peakX - 10, peakY);
-    c.lineTo(peakX + 10, peakY);
-    c.quadraticCurveTo(peakX + 95, peakY + 75, peakX + 195, groundY);
+    c.moveTo(peakX - 195, groundY);
+    c.quadraticCurveTo(peakX - 88, peakY + peakH * 0.56, peakX - 11, peakY);
+    c.lineTo(peakX + 11, peakY);
+    c.quadraticCurveTo(peakX + 88, peakY + peakH * 0.56, peakX + 195, groundY);
     c.closePath(); c.fill();
-    c.fillStyle = '#f8fafc';
+    // Proportional glacial snow cap following the exact cone slope!
+    const snowDrop = peakH * 0.34;
+    const snG = c.createLinearGradient(peakX - 42, peakY, peakX + 42, peakY + snowDrop);
+    snG.addColorStop(0, '#ffffff'); snG.addColorStop(0.65, '#f1f5f9'); snG.addColorStop(1, '#cbd5e1');
+    c.fillStyle = snG;
     c.beginPath();
-    c.moveTo(peakX - 10, peakY); c.lineTo(peakX + 10, peakY);
-    c.lineTo(peakX + 38, peakY + 38); c.lineTo(peakX + 18, peakY + 31);
-    c.lineTo(peakX + 2, peakY + 42); c.lineTo(peakX - 16, peakY + 32);
-    c.lineTo(peakX - 34, peakY + 39); c.closePath(); c.fill();
-    drawFumarola(c, peakX, peakY - 1, time, { scale: 0.52, driftX: -32, riseY: 36, count: 6, speed: 0.22 });
+    c.moveTo(peakX - 11, peakY);
+    c.lineTo(peakX + 11, peakY);
+    c.lineTo(peakX + 54, peakY + snowDrop);
+    c.lineTo(peakX + 34, peakY + snowDrop - 9);
+    c.lineTo(peakX + 18, peakY + snowDrop + 6);
+    c.lineTo(peakX + 2,  peakY + snowDrop - 10);
+    c.lineTo(peakX - 18, peakY + snowDrop + 4);
+    c.lineTo(peakX - 36, peakY + snowDrop - 8);
+    c.lineTo(peakX - 54, peakY + snowDrop);
+    c.closePath(); c.fill();
+    // Subtle shaded eastern snow ridge
+    c.fillStyle = 'rgba(100, 116, 139, 0.28)';
+    c.beginPath();
+    c.moveTo(peakX + 2, peakY); c.lineTo(peakX + 11, peakY);
+    c.lineTo(peakX + 54, peakY + snowDrop); c.lineTo(peakX + 18, peakY + snowDrop * 0.65);
+    c.closePath(); c.fill();
+    drawFumarola(c, peakX, peakY - 1, time, { scale: 0.52, driftX: -34, riseY: 36, count: 6, speed: 0.22 });
     c.restore();
 
-    // 3. FAR RIGHT: Lush Green Cerro El Escamela behind Don Juanito & La Parroquia!
-    const escG = c.createLinearGradient(W * 0.72, groundY - 96, W * 0.72, groundY);
-    escG.addColorStop(0, '#3a7a47'); escG.addColorStop(0.6, '#275c39'); escG.addColorStop(1, '#193d2b');
+    // 3. FAR RIGHT: Authentic CERRO EL ESCAMELA (inspired by B628D3EF photo: lush rounded green dome + limestone crag on right!)
+    const escX = W * 0.77;
+    const escH = Math.min(118, H * 0.25);
+    c.save();
+    const escG = c.createLinearGradient(escX, groundY - escH, escX, groundY);
+    escG.addColorStop(0.0, '#448b48');
+    escG.addColorStop(0.55, '#2b6639');
+    escG.addColorStop(1.0, '#183c26');
     c.fillStyle = escG;
     c.beginPath();
-    c.moveTo(W * 0.56, groundY);
-    c.quadraticCurveTo(W * 0.74, groundY - Math.min(108, H * 0.23), W * 0.88, groundY - Math.min(72, H * 0.15));
-    c.quadraticCurveTo(W * 0.96, groundY - 40, W + 20, groundY - 18);
-    c.lineTo(W + 20, groundY); c.closePath(); c.fill();
+    c.moveTo(W * 0.55, groundY);
+    c.bezierCurveTo(W * 0.62, groundY - escH * 0.65, W * 0.70, groundY - escH * 0.96, escX, groundY - escH);
+    c.bezierCurveTo(W * 0.85, groundY - escH * 0.95, W * 0.92, groundY - escH * 0.58, W + 24, groundY - 8);
+    c.lineTo(W + 24, groundY); c.closePath(); c.fill();
 
-    // 4. CENTER (100% UNCOVERED!): LA CASA DEL ABUELO (Terracotta red, white gable, fence & cacti)
+    // Subtle lush rounded tree-canopy texture domes across El Escamela
+    const cCols = ['#1f502d', '#337541', '#4b914c', '#235933'];
+    for (let i = 0; i < 16; i++) {
+      const u = (i / 15) * 0.82 - 0.41;
+      const bx = escX + u * (W * 0.36);
+      const arch = Math.max(0, 1 - (u / 0.46) * (u / 0.46));
+      const by = groundY - escH * arch * 0.62 + Math.sin(i * 2.4) * 8;
+      c.fillStyle = cCols[i % cCols.length];
+      c.beginPath(); c.arc(bx, by, 13 + (i % 4) * 4, 0, Math.PI * 2); c.fill();
+    }
+    // Signature pale limestone rocky cliff crag on right slope of El Escamela!
+    c.fillStyle = '#cbd5e1'; c.globalAlpha = 0.52;
+    c.beginPath();
+    c.moveTo(escX + W * 0.088, groundY - escH * 0.66);
+    c.lineTo(escX + W * 0.118, groundY - escH * 0.46);
+    c.lineTo(escX + W * 0.098, groundY - escH * 0.36);
+    c.lineTo(escX + W * 0.072, groundY - escH * 0.54);
+    c.closePath(); c.fill();
+    c.globalAlpha = 1;
+    c.restore();
+
+    // 4. CENTER (100% UNCOVERED!): EXACT FRONT FACADE OF LA CASA DEL ABUELO (from IMG-20261208-WA0018.jpg)
     const houseX = W * 0.50;
     const hSc = Math.min(1.02, Math.max(0.58, W / 880));
     c.save();
     c.translate(houseX, groundY);
     c.scale(hSc, hSc);
 
-    const palmSway = Math.sin(time * 1.6) * 2.5;
-    c.strokeStyle = '#6b4226'; c.lineWidth = 4.2;
-    c.beginPath(); c.moveTo(-108, -14); c.quadraticCurveTo(-114, -56, -110 + palmSway, -88); c.stroke();
-    c.fillStyle = '#2f7a44';
-    [[-132, -92], [-124, -104], [-108, -106], [-92, -96], [-96, -82]].forEach(([fx, fy]) => {
-      c.beginPath();
-      c.moveTo(-110 + palmSway, -88);
-      c.quadraticCurveTo((fx - 110) * 0.5 - 110 + palmSway, fy - 8, fx + palmSway, fy);
-      c.quadraticCurveTo((fx - 110) * 0.5 - 110 + palmSway, fy + 2, -110 + palmSway, -85);
-      c.fill();
-    });
+    // Graceful tall arched palm tree at left side of house
+    drawNicePalm(c, -110, -10, 86, time, 0.2);
 
-    // Upper white second floor & dual pitched roof gables
-    c.fillStyle = '#f8fafc'; c.strokeStyle = '#991b1b'; c.lineWidth = 1.6;
-    c.fillRect(-74, -84, 146, 36);
-    c.fillStyle = '#b91c1c';
-    c.beginPath(); c.moveTo(-80, -82); c.lineTo(-42, -102); c.lineTo(-4, -82); c.closePath(); c.fill();
-    c.fillStyle = '#ffffff';
-    c.beginPath(); c.moveTo(-74, -80); c.lineTo(-42, -97); c.lineTo(-10, -80); c.closePath(); c.fill();
-    c.fillStyle = '#b91c1c';
-    c.beginPath(); c.moveTo(-8, -82); c.lineTo(30, -102); c.lineTo(68, -82); c.closePath(); c.fill();
-    c.fillStyle = '#ffffff';
-    c.beginPath(); c.moveTo(-2, -80); c.lineTo(30, -97); c.lineTo(62, -80); c.closePath(); c.fill();
-    c.fillStyle = '#475569';
-    [[-56, -78, 28, 16], [14, -78, 30, 16]].forEach(([wx, wy, ww, wh]) => {
-      c.fillRect(wx, wy, ww, wh);
-      c.strokeStyle = '#e2e8f0'; c.lineWidth = 0.9;
-      for (let gx = wx + 7; gx < wx + ww; gx += 7) { c.beginPath(); c.moveTo(gx, wy); c.lineTo(gx, wy + wh); c.stroke(); }
-      c.beginPath(); c.moveTo(wx, wy + wh * 0.5); c.lineTo(wx + ww, wy + wh * 0.5); c.stroke();
-    });
-
-    // Right-side tall terracotta turret + white side wing
-    c.fillStyle = '#b91c1c';
-    c.fillRect(68, -96, 34, 96);
-    c.fillStyle = '#991b1b';
-    c.fillRect(73, -88, 10, 16); c.fillRect(87, -88, 10, 16);
-    c.fillStyle = '#f1f5f9';
-    c.fillRect(102, -52, 38, 52);
-    c.fillStyle = '#cbd5e1';
-    c.fillRect(108, -42, 26, 42);
-
-    // Main ground-floor facade (crisp white walls + terracotta center gable)
+    // Upper white second story (recessed with dual low white/red gables + barred windows)
     c.fillStyle = '#f8fafc';
-    c.fillRect(-98, -56, 174, 56);
-    c.fillStyle = '#c83e32';
-    c.beginPath(); c.moveTo(-48, -54); c.lineTo(-10, -72); c.lineTo(28, -54); c.lineTo(28, 0); c.lineTo(-48, 0); c.closePath(); c.fill();
-    c.strokeStyle = '#ffffff'; c.lineWidth = 3.2;
-    c.beginPath(); c.moveTo(-100, -52); c.lineTo(-10, -74); c.lineTo(76, -52); c.stroke();
-    c.fillStyle = '#b91c1c';
-    c.fillRect(-98, -54, 11, 54);
-    c.fillRect(62, -54, 12, 54);
+    c.fillRect(-72, -84, 142, 34);
+    // Left upper gable
+    c.fillStyle = '#b93126';
+    c.beginPath(); c.moveTo(-76, -82); c.lineTo(-40, -96); c.lineTo(-4, -82); c.closePath(); c.fill();
+    c.fillStyle = '#f8fafc';
+    c.beginPath(); c.moveTo(-72, -80); c.lineTo(-40, -92); c.lineTo(-8, -80); c.closePath(); c.fill();
+    // Center-right upper gable
+    c.fillStyle = '#b93126';
+    c.beginPath(); c.moveTo(-4, -82); c.lineTo(32, -96); c.lineTo(68, -82); c.closePath(); c.fill();
+    c.fillStyle = '#f8fafc';
+    c.beginPath(); c.moveTo(0, -80); c.lineTo(32, -92); c.lineTo(64, -80); c.closePath(); c.fill();
+    // Upper mullioned windows with white frames
     c.fillStyle = '#334155';
-    [[-82, -46, 30, 28], [32, -46, 26, 28]].forEach(([wx, wy, ww, wh]) => {
+    [[-52, -79, 26, 15], [14, -79, 28, 15]].forEach(([wx, wy, ww, wh]) => {
       c.fillRect(wx, wy, ww, wh);
-      c.strokeStyle = '#cbd5e1'; c.lineWidth = 0.9;
-      for (let gx = wx + 6; gx < wx + ww; gx += 6) { c.beginPath(); c.moveTo(gx, wy); c.lineTo(gx, wy + wh); c.stroke(); }
+      c.strokeStyle = '#f1f5f9'; c.lineWidth = 0.85;
+      for (let gx = wx + 4.5; gx < wx + ww; gx += 4.5) { c.beginPath(); c.moveTo(gx, wy); c.lineTo(gx, wy + wh); c.stroke(); }
       c.beginPath(); c.moveTo(wx, wy + wh * 0.5); c.lineTo(wx + ww, wy + wh * 0.5); c.stroke();
     });
 
-    // Yard hedges & tall cacti inside front garden
+    // Iconic right-side terracotta-red crenelated tower
+    c.fillStyle = '#b93126';
+    c.fillRect(68, -94, 34, 94);
+    c.fillRect(68, -99, 8, 6); c.fillRect(81, -99, 8, 6); c.fillRect(94, -99, 8, 6);
+    c.fillStyle = '#7f1d1d';
+    c.fillRect(73, -86, 8, 14); c.fillRect(87, -86, 8, 14);
+
+    // Side driveway alcove & long red side perimeter wall
+    c.fillStyle = '#f1f5f9';
+    c.fillRect(102, -50, 26, 50);
+    c.fillStyle = '#1e293b';
+    c.fillRect(106, -42, 16, 42);
+    c.fillStyle = '#b93126';
+    c.fillRect(126, -54, 42, 54);
+
+    // MAIN GROUND-FLOOR FRONT FACADE (Terracotta red angled roof + crisp vertical white stripes!)
+    c.fillStyle = '#f8fafc';
+    c.fillRect(-98, -56, 172, 56);
+    // Bold terracotta-red wide facade wings & center pitched wedge
+    c.fillStyle = '#c0392b';
+    c.beginPath();
+    c.moveTo(-100, -54); c.lineTo(-10, -72); c.lineTo(74, -54);
+    c.lineTo(74, 0); c.lineTo(-100, 0); c.closePath(); c.fill();
+    // Crisp white angled roofline fascia trim (exact photo signature!)
+    c.strokeStyle = '#ffffff'; c.lineWidth = 3.6;
+    c.beginPath(); c.moveTo(-102, -52); c.lineTo(-10, -72); c.lineTo(76, -52); c.stroke();
+    // Vertical white architectural stripes flanking the front windows!
+    c.fillStyle = '#f8fafc';
+    [-92, -85, -36, -30, 12, 18, 52, 59].forEach(sx => {
+      c.fillRect(sx, -54, 3.6, 54);
+    });
+    // Left & Right large ground-floor barred windows (white steel security bars!)
+    c.fillStyle = '#1e293b';
+    [[-81, -46, 38, 30], [23, -46, 26, 30]].forEach(([wx, wy, ww, wh]) => {
+      c.fillRect(wx, wy, ww, wh);
+      c.strokeStyle = '#e2e8f0'; c.lineWidth = 0.85;
+      for (let gx = wx + 4.5; gx < wx + ww; gx += 4.5) { c.beginPath(); c.moveTo(gx, wy); c.lineTo(gx, wy + wh); c.stroke(); }
+      c.beginPath(); c.moveTo(wx, wy + wh * 0.5); c.lineTo(wx + ww, wy + wh * 0.5); c.stroke();
+    });
+
+    // Lush garden shrubs, nopal & tall organ-pipe cacti right behind the fence!
     c.fillStyle = '#2d7a47';
-    c.beginPath(); c.ellipse(-62, -16, 28, 12, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(-66, -15, 24, 11, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#389652';
-    [[-30, -34, 4.5, 24], [-14, -42, 5.5, 32], [2, -32, 4.5, 22], [18, -36, 4.5, 26], [42, -28, 4.2, 18]].forEach(([cx, cy, cw, ch]) => {
+    [[-34, -36, 4.5, 26], [-20, -44, 5.2, 34], [-8, -33, 4.2, 23], [6, -35, 4.2, 25], [34, -27, 4.0, 17]].forEach(([cx, cy, cw, ch]) => {
       c.beginPath(); c.roundRect(cx - cw * 0.5, cy, cw, ch, 3); c.fill();
     });
 
-    // Front wrought-iron fence + terracotta brick wall + red mailbox gate pillar
-    c.fillStyle = '#c83e32';
-    c.fillRect(-108, -12, 188, 12);
-    c.fillStyle = '#e2e8f0';
-    c.fillRect(-108, -14, 188, 2.5);
-    c.strokeStyle = '#111827'; c.lineWidth = 1.3;
-    for (let fx = -104; fx <= 76; fx += 7) {
-      c.beginPath(); c.moveTo(fx, -14); c.lineTo(fx, -30); c.stroke();
+    // Red front perimeter wall with crisp white top trim stripe + black wrought-iron fence!
+    c.fillStyle = '#c0392b';
+    c.fillRect(-108, -11, 186, 11);
+    c.fillStyle = '#f8fafc';
+    c.fillRect(-108, -13.5, 186, 2.5);
+    c.strokeStyle = '#0f172a'; c.lineWidth = 1.3;
+    for (let fx = -104; fx <= 76; fx += 6.5) {
+      c.beginPath(); c.moveTo(fx, -13.5); c.lineTo(fx, -29); c.stroke();
     }
-    c.beginPath(); c.moveTo(-108, -28); c.lineTo(80, -28); c.stroke();
-    c.strokeStyle = '#111827'; c.lineWidth = 1.4;
-    for (let fx = 82; fx <= 116; fx += 6) { c.beginPath(); c.moveTo(fx, 0); c.lineTo(fx, -30); c.stroke(); }
-    c.beginPath(); c.moveTo(80, -28); c.lineTo(120, -28); c.stroke();
-    c.fillStyle = '#b91c1c';
-    c.fillRect(118, -32, 15, 32);
-    c.fillStyle = '#f8fafc'; c.fillRect(122, -24, 7, 5);
+    c.beginPath(); c.moveTo(-108, -27.5); c.lineTo(78, -27.5); c.stroke();
+
+    // Right-side black gate + iconic red mailbox pillar numbered "1360"!
+    c.strokeStyle = '#0f172a'; c.lineWidth = 1.4;
+    for (let fx = 80; fx <= 112; fx += 6) { c.beginPath(); c.moveTo(fx, 0); c.lineTo(fx, -29); c.stroke(); }
+    c.beginPath(); c.moveTo(78, -27.5); c.lineTo(116, -27.5); c.stroke();
+    c.fillStyle = '#b93126';
+    c.fillRect(114, -33, 18, 33);
+    c.fillStyle = '#0f172a';
+    c.fillRect(118, -28, 10, 8);
+    c.fillStyle = '#ffffff'; c.font = '800 5.2px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center';
+    c.fillText('1360', 123, -15);
     c.restore();
 
-    // 5. FAR LEFT SIDEWALK: Streetlamp + Toño & "Tamales Calientitos" Cart!
+    // 5. FAR LEFT SIDEWALK: Streetlamp + Toño & "Tamales Jarochos" Cart!
     const tonoX = W * (isMob ? 0.105 : 0.10);
     const lSc = Math.min(0.98, Math.max(0.58, W / 880));
     c.save();
@@ -3912,7 +4034,7 @@
     c.fillStyle = '#1e293b';
     c.beginPath(); c.moveTo(lampX - 9, -90); c.lineTo(lampX, -98); c.lineTo(lampX + 9, -90); c.closePath(); c.fill();
 
-    // Friendly Tamalero Toño
+    // Friendly Tamalero
     const tx = -42;
     const tBob = Math.sin(time * 3.0) * 1.2 + steamBoost * 3;
     c.save(); c.translate(tx, -tBob);
@@ -3955,7 +4077,7 @@
       }
     });
 
-    const awCols = ['#dc2626', '#ffffff'];
+    const awCols = ['#15803d', '#ffffff'];
     for (let i = 0; i < 6; i++) {
       c.fillStyle = awCols[i % 2];
       const ax = -14 + i * 11.5;
@@ -3965,19 +4087,18 @@
 
     c.fillStyle = '#e2e8f0'; c.strokeStyle = '#475569'; c.lineWidth = 1.4;
     c.fillRect(-10, -42, 60, 34); c.strokeRect(-10, -42, 60, 34);
-    c.fillStyle = '#fff8e7'; c.strokeStyle = '#b45309'; c.lineWidth = 1.2;
+    c.fillStyle = '#f7fee7'; c.strokeStyle = '#4d7c0f'; c.lineWidth = 1.3;
     c.beginPath(); c.roundRect(-5, -37, 50, 24, 4); c.fill(); c.stroke();
-    c.fillStyle = '#9a3412'; c.font = '800 8.5px "Cormorant Garamond", Georgia, serif';
+    c.fillStyle = '#365314'; c.font = '800 8.2px "Cormorant Garamond", Georgia, serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('Tamales', 20, -29);
-    c.fillText('Calientitos', 20, -20);
+    c.fillText('Tamal', 20, -29);
+    c.fillText('Jarocho', 20, -20);
     c.fillStyle = '#1e293b'; c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.6;
     c.beginPath(); c.arc(4, -7, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
     c.beginPath(); c.arc(38, -7, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
     c.restore();
 
-    // 6. LEFT SIDEWALK GARDEN (Strictly to the LEFT of La Casa del Abuelo so the house is 100% visible!):
-    //    ELBITA + SAYRA + FER + ROSITA (exact approved transparent sprite!) + subtle live motion!
+    // 6. LEFT SIDEWALK GARDEN: ELBITA + SAYRA + FER + ROSITA
     const famSp = SPRITES.familia;
     const famX = W * (isMob ? 0.275 : 0.27);
     const famH = Math.min(78, H * (isMob ? 0.15 : 0.175));
@@ -4005,10 +4126,9 @@
     }
     c.restore();
 
-    // Cute smiling pink Axolotl cheering next to the left garden fence
     drawAxolotl(c, W * (isMob ? 0.362 : 0.364), groundY - 12 - cheerPulse * 6, time, isMob ? 0.56 : 0.68);
 
-    // 7. RIGHT SIDE: Don Juanito & "NIEVES DON JUANITO" + Crisp "LIMÓN · COCO" Chalkboard!
+    // 7. RIGHT SIDE: Don Juanito & "NIEVES DON JUANITO" + "LIMÓN · COCO"
     const juanX = W * (isMob ? 0.745 : 0.728);
     c.save();
     c.translate(juanX, groundY);
@@ -4058,7 +4178,7 @@
     c.fillStyle = '#ffffff'; c.fillText('COCO', 57.5, -11);
     c.restore();
 
-    // 8. FAR RIGHT: LA PARROQUIA DE SAN MIGUEL ARCÁNGEL
+    // 8. FAR RIGHT: LA PARROQUIA DE SAN MIGUEL ARCÁNGEL + NICE PALM + TWO GREEN PARROTS (pericos verdes)!
     const parX = W * (isMob ? 0.905 : 0.895);
     c.save();
     c.translate(parX, groundY);
@@ -4103,64 +4223,95 @@
     c.strokeStyle = '#fde68a'; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(34, -129); c.lineTo(34, -140); c.moveTo(30, -136); c.lineTo(38, -136); c.stroke();
 
-    c.strokeStyle = '#6b4226'; c.lineWidth = 3.2;
-    c.beginPath(); c.moveTo(56, 0); c.quadraticCurveTo(60, -24, 58 + palmSway, -42); c.stroke();
-    c.fillStyle = '#2f7a44';
-    [[44, -46], [58, -54], [72, -46], [68, -36]].forEach(([fx, fy]) => {
-      c.beginPath(); c.moveTo(58 + palmSway, -42); c.lineTo(fx + palmSway, fy); c.lineTo(58 + palmSway, -38); c.fill();
-    });
+    // Lush pretty arched palm tree beside La Parroquia + EXACTLY TWO green parrots perched together!
+    const palmTop = drawNicePalm(c, 58, 0, 62, time, 1.4);
+    drawPericoVerde(c, palmTop.topX - 16, palmTop.topY - 12, time, 0.92, 1, 0);
+    drawPericoVerde(c, palmTop.topX + 16, palmTop.topY - 14, time, 0.92, -1, 1.7);
     c.restore();
 
     // 9. Sidewalk Strip & Golden Ground Line
     c.fillStyle = '#e7d5b2'; c.fillRect(0, groundY - 3, W, 6);
     c.fillStyle = '#d4a359'; c.fillRect(0, groundY + 3, W, 4);
 
-    // 10. UNDERGROUND CROSS-SECTION: Soil, Roots, Stone Arches & Tunnel Staircase to La Parroquia!
+    // 10. UPGRADED UNDERGROUND CROSS-SECTION: Multi-strata soil, wooden mine beams, stone arches, keystones & lanterns!
     const soilG = c.createLinearGradient(0, groundY + 6, 0, H);
-    soilG.addColorStop(0.00, '#965a31');
-    soilG.addColorStop(0.26, '#753f1f');
-    soilG.addColorStop(0.68, '#4e2712');
-    soilG.addColorStop(1.00, '#2e1509');
+    soilG.addColorStop(0.00, '#8f522c');
+    soilG.addColorStop(0.24, '#6e3a1c');
+    soilG.addColorStop(0.60, '#4a2410');
+    soilG.addColorStop(1.00, '#2a1207');
     c.fillStyle = soilG; c.fillRect(0, groundY + 6, W, H - groundY - 6);
 
-    c.fillStyle = 'rgba(28, 12, 4, 0.22)';
-    c.fillRect(0, groundY + (H - groundY) * 0.34, W, 14);
-    c.fillRect(0, groundY + (H - groundY) * 0.68, W, 18);
+    // Geological strata waves & subtle pebbles
+    c.fillStyle = 'rgba(28, 12, 4, 0.24)';
+    c.fillRect(0, groundY + (H - groundY) * 0.30, W, 12);
+    c.fillRect(0, groundY + (H - groundY) * 0.64, W, 16);
+    c.fillStyle = 'rgba(214, 178, 138, 0.14)';
+    for (let p = 0; p < 18; p++) {
+      c.beginPath(); c.ellipse((p * 67 + 22) % W, groundY + 18 + ((p * 41) % Math.max(40, H - groundY - 30)), 5 + (p % 4), 3, 0.2, 0, Math.PI * 2); c.fill();
+    }
 
     const tunY = groundY + (H - groundY) * 0.24;
     const tunH = (H - groundY) * 0.56;
     const shaftL = W * 0.12;
     const shaftR = W * 0.855;
 
-    c.fillStyle = 'rgba(26, 12, 6, 0.72)';
+    // Deep warm cavern backdrop + brick retaining backwall texture
+    const cavG = c.createLinearGradient(0, tunY, 0, tunY + tunH);
+    cavG.addColorStop(0, '#180c06'); cavG.addColorStop(0.5, '#261209'); cavG.addColorStop(1, '#140804');
+    c.fillStyle = cavG;
     c.beginPath(); c.roundRect(shaftL, tunY + 14, shaftR - shaftL, tunH, 16); c.fill();
+    c.strokeStyle = 'rgba(168, 138, 108, 0.18)'; c.lineWidth = 2;
+    c.beginPath(); c.roundRect(shaftL, tunY + 14, shaftR - shaftL, tunH, 16); c.stroke();
 
-    c.fillStyle = 'rgba(26, 12, 6, 0.82)';
+    // Wooden timber support beams framing the tunnels
+    c.fillStyle = '#5c3317'; c.strokeStyle = '#291508'; c.lineWidth = 1.2;
+    [W * 0.22, W * 0.46, W * 0.70].forEach(bx => {
+      c.fillRect(bx - 5, tunY + 14, 10, tunH);
+      c.strokeRect(bx - 5, tunY + 14, 10, tunH);
+    });
+    // Cross-beam lintel
+    c.fillRect(shaftL + 10, tunY + 14, shaftR - shaftL - 20, 8);
+
+    // Left vertical shaft with iron ladder rungs!
+    c.fillStyle = 'rgba(20, 9, 4, 0.88)';
     c.fillRect(shaftL, groundY + 6, 26, tunY - groundY + 26);
-    c.strokeStyle = '#78716c'; c.lineWidth = 4;
+    c.strokeStyle = '#9ca3af'; c.lineWidth = 3.2;
     c.strokeRect(shaftL, groundY + 6, 26, tunY - groundY + 24);
+    c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.8;
+    for (let ly = groundY + 14; ly < tunY + 24; ly += 10) {
+      c.beginPath(); c.moveTo(shaftL + 5, ly); c.lineTo(shaftL + 21, ly); c.stroke();
+    }
 
-    // Two stone-brick tunnel arches beneath La Casa del Abuelo
-    [W * 0.34, W * 0.58].forEach(ax => {
-      const aw = Math.min(118, W * 0.145), ah = 46;
-      const ay = tunY + 4;
+    // Two detailed colonial stone-brick arches beneath La Casa del Abuelo with keystones & flickering sconces!
+    [W * 0.34, W * 0.58].forEach((ax, idx) => {
+      const aw = Math.min(126, W * 0.15), ah = 50;
+      const ay = tunY + 2;
       c.fillStyle = '#78716c'; c.strokeStyle = '#292524'; c.lineWidth = 1.4;
       c.fillRect(ax - aw * 0.5, ay, aw, ah); c.strokeRect(ax - aw * 0.5, ay, aw, ah);
       c.strokeStyle = 'rgba(28, 25, 23, 0.55)'; c.lineWidth = 1;
-      for (let by = ay + 9; by < ay + ah; by += 9) {
+      for (let by = ay + 10; by < ay + ah; by += 10) {
         c.beginPath(); c.moveTo(ax - aw * 0.5, by); c.lineTo(ax + aw * 0.5, by); c.stroke();
       }
-      c.fillStyle = '#1c100a';
-      c.beginPath(); c.roundRect(ax - 17, ay + 12, 34, ah - 11, [17, 17, 0, 0]); c.fill();
-      c.strokeStyle = '#a8a29e'; c.lineWidth = 2.0;
-      c.beginPath(); c.arc(ax, ay + 29, 17, Math.PI, 0); c.stroke();
+      // Arch void
+      c.fillStyle = '#120905';
+      c.beginPath(); c.roundRect(ax - 19, ay + 12, 38, ah - 11, [19, 19, 0, 0]); c.fill();
+      c.strokeStyle = '#d6d3d1'; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(ax, ay + 31, 19, Math.PI, 0); c.stroke();
+      // Keystone at top of arch
+      c.fillStyle = '#a8a29e'; c.fillRect(ax - 4, ay + 8, 8, 7);
+      // Warm tiny tunnel wall lantern beside each arch
+      const lx = ax + (idx === 0 ? -aw * 0.36 : aw * 0.36), ly = ay + 24;
+      const sG = c.createRadialGradient(lx, ly, 1, lx, ly, 20 + Math.sin(time * 5 + idx) * 2);
+      sG.addColorStop(0, 'rgba(255, 232, 148, 0.72)'); sG.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      c.fillStyle = sG; c.beginPath(); c.arc(lx, ly, 22, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fef08a'; c.beginPath(); c.arc(lx, ly, 2.5, 0, Math.PI * 2); c.fill();
     });
 
     // Secret vaulted stone exit staircase rising directly beneath La Parroquia!
     const exitX = shaftR - 6;
     const exitW = W * 0.135;
     c.save();
-    c.fillStyle = '#1a0e09';
+    c.fillStyle = '#160b06';
     c.beginPath();
     c.moveTo(exitX - 10, tunY + tunH - 8);
     c.lineTo(exitX + exitW * 0.35, tunY + 12);
@@ -4193,7 +4344,7 @@
     c.beginPath(); c.roundRect(lanX + lanSway - 4, lanY, 8, 11, 2); c.fill(); c.stroke();
     c.restore();
 
-    // Branching organic tree roots under the yard surface
+    // Branching organic tree roots
     c.strokeStyle = '#3f1e0e'; c.lineWidth = 2.4; c.lineCap = 'round';
     [W * 0.26, W * 0.44, W * 0.68].forEach((rx, idx) => {
       c.beginPath();
@@ -4203,20 +4354,16 @@
       c.stroke();
     });
 
-    // Stone winch platform centered on the underground rim (below the house — never overlaps house!)
+    // Stone winch platform centered on the underground rim
     const winchX = W * 0.50, winchY = groundY + 16;
     c.fillStyle = '#57534e'; c.strokeStyle = '#ebd08c'; c.lineWidth = 1.4;
     c.beginPath(); c.roundRect(winchX - 30, winchY - 6, 60, 11, 5); c.fill(); c.stroke();
 
-    // YOUR SELECTED DINO operating the winch with a glowing miner headlamp!
     c.save();
     const hlG = c.createRadialGradient(winchX + 12, winchY - 6, 2, winchX + 12, winchY + 28, 58);
     hlG.addColorStop(0, 'rgba(255, 245, 185, 0.36)'); hlG.addColorStop(1, 'rgba(255, 245, 185, 0)');
     c.fillStyle = hlG; c.beginPath(); c.arc(winchX + 12, winchY + 20, 58, 0, Math.PI * 2); c.fill();
-    drawDino(c, selectedDino, winchX - 6, winchY + 2, {
-      scale: isMob ? 0.56 : 0.68,
-      legPhase: time * 4
-    });
+    drawDino(c, selectedDino, winchX - 6, winchY + 2, { scale: isMob ? 0.56 : 0.68, legPhase: time * 4 });
     c.fillStyle = '#d97706'; c.strokeStyle = '#fef08a'; c.lineWidth = 1.8;
     c.beginPath(); c.arc(winchX, winchY + 8, 8.2, 0, Math.PI * 2); c.fill(); c.stroke();
     c.fillStyle = '#fffbeb'; c.beginPath(); c.arc(winchX, winchY + 8, 2.4, 0, Math.PI * 2); c.fill();
@@ -4301,22 +4448,60 @@
         c.beginPath(); c.arc(bx, by, 3.6, 0, Math.PI * 2); c.fill(); c.stroke();
       });
     } else if (kind === 'tamal_boost') {
-      c.fillStyle = 'rgba(250, 204, 21, 0.25)'; c.strokeStyle = '#fde047'; c.lineWidth = 1.8;
-      c.beginPath(); c.arc(0, 0, 17, 0, Math.PI * 2); c.fill(); c.stroke();
-      drawMexItem(c, 'tamal_amarillo', 0, 1, 0.72, 0);
-      c.fillStyle = '#fef08a'; c.font = '800 7px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center';
-      c.fillText('+10s', 0, -19);
+      // Unmistakable TAMAL JAROCHO wrapped in folded green banana leaf (+14s + turbo)
+      c.fillStyle = 'rgba(132, 204, 22, 0.24)'; c.strokeStyle = '#a3e635'; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(0, 0, 18.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.save(); c.rotate(-0.18);
+      const lfG = c.createLinearGradient(-14, -9, 14, 9);
+      lfG.addColorStop(0, '#65a30d'); lfG.addColorStop(0.5, '#4d7c0f'); lfG.addColorStop(1, '#365314');
+      c.fillStyle = lfG; c.strokeStyle = '#1a2e05'; c.lineWidth = 1.3;
+      c.beginPath(); c.roundRect(-14, -8.5, 28, 17, 2.5); c.fill(); c.stroke();
+      c.fillStyle = '#3f6212';
+      c.beginPath(); c.moveTo(-14, -8.5); c.lineTo(14, -1.5); c.lineTo(14, 8.5); c.lineTo(-14, 3); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(217, 249, 157, 0.52)'; c.lineWidth = 0.85;
+      [-4.5, -1, 2.5, 5.5].forEach(ry => { c.beginPath(); c.moveTo(-12, ry); c.lineTo(12, ry); c.stroke(); });
+      c.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      c.beginPath(); c.ellipse(-3, -4, 7, 1.8, -0.1, 0, Math.PI * 2); c.fill();
+      c.restore();
+      c.fillStyle = '#bef264'; c.font = '800 7px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center';
+      c.fillText('+14s', 0, -21);
+    } else if (kind === 'reloj_tiempo') {
+      // Golden hourglass / pocket clock (+10s time boost!)
+      c.fillStyle = 'rgba(250, 204, 21, 0.22)'; c.strokeStyle = '#fde047'; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(0, 0, 17.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#fef3c7'; c.strokeStyle = '#b45309'; c.lineWidth = 1.3;
+      c.beginPath(); c.arc(0, 1, 10.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#78350f'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(0, 1); c.lineTo(0, -5.5); c.moveTo(0, 1); c.lineTo(5.5, 2.5); c.stroke();
+      c.fillStyle = '#fde047'; c.font = '800 7px "Plus Jakarta Sans", sans-serif'; c.textAlign = 'center';
+      c.fillText('+10s', 0, -20);
     } else if (kind === 'nieve_limon' || kind === 'nieve_coco') {
+      // Unmistakable artisanal NIEVES DE LIMÓN (bright lime scoop + lime wedge!) & COCO!
       const isLimon = kind === 'nieve_limon';
-      c.fillStyle = isLimon ? 'rgba(132, 204, 22, 0.24)' : 'rgba(224, 242, 254, 0.24)';
-      c.strokeStyle = isLimon ? '#a3e635' : '#e0f2fe'; c.lineWidth = 1.8;
-      c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = '#f8fafc'; c.strokeStyle = '#94a3b8'; c.lineWidth = 1.1;
-      c.beginPath(); c.moveTo(-7, 0); c.lineTo(7, 0); c.lineTo(5, 11); c.lineTo(-5, 11); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = isLimon ? '#84cc16' : '#ffffff';
-      c.beginPath(); c.arc(0, -3, 7.5, Math.PI, 0); c.closePath(); c.fill();
-      c.fillStyle = isLimon ? '#bef264' : '#f8fafc';
-      c.beginPath(); c.arc(-2, -5, 3, 0, Math.PI * 2); c.fill();
+      c.fillStyle = isLimon ? 'rgba(132, 204, 22, 0.22)' : 'rgba(224, 242, 254, 0.22)';
+      c.strokeStyle = isLimon ? '#a3e635' : '#e0f2fe'; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(0, 0, 17.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      // Little tiny plastic tasting spoon peeking out
+      c.strokeStyle = '#fde047'; c.lineWidth = 2.0;
+      c.beginPath(); c.moveTo(-3, -5); c.lineTo(-9, -13); c.stroke();
+      // Fluffy double-scoop artisanal nieve!
+      c.fillStyle = isLimon ? '#84cc16' : '#f8fafc';
+      c.strokeStyle = isLimon ? '#365314' : '#94a3b8'; c.lineWidth = 1.0;
+      c.beginPath(); c.arc(0, -3.5, 8.2, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = isLimon ? '#bef264' : '#ffffff';
+      c.beginPath(); c.arc(-2.5, -6, 2.8, 0, Math.PI * 2); c.fill();
+      // Crisp fresh green lime wedge perched on the rim for Nieve de Limón!
+      if (isLimon) {
+        c.fillStyle = '#15803d';
+        c.beginPath(); c.arc(7.5, -5, 4.6, -Math.PI * 0.4, Math.PI * 0.6); c.closePath(); c.fill();
+        c.fillStyle = '#d9f99d';
+        c.beginPath(); c.arc(7.2, -5, 3.3, -Math.PI * 0.4, Math.PI * 0.6); c.closePath(); c.fill();
+      }
+      // Classic striped paper nieve cup ("vasito")
+      c.fillStyle = '#ffffff'; c.strokeStyle = '#475569'; c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(-8.5, -2.5); c.lineTo(8.5, -2.5); c.lineTo(6, 10.5); c.lineTo(-6, 10.5); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = isLimon ? '#65a30d' : '#38bdf8';
+      c.fillRect(-7.5, 2, 15, 2.8);
     } else {
       c.fillStyle = 'rgba(244, 63, 94, 0.22)'; c.strokeStyle = '#fb7185'; c.lineWidth = 1.4;
       c.beginPath(); c.arc(0, 0, 15, 0, Math.PI * 2); c.fill(); c.stroke();

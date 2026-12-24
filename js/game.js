@@ -62,7 +62,7 @@
         modeExamSub: 'Axolotl Prof · Arrow Memory · 3 ♥',
         modeObsidianTitle: 'Escudo de Obsidiana',
         modeObsidianSub: 'Dino vs. Meteors · Parry & Survive',
-        modeGanchoTitle: 'El Gancho del Abuelo',
+        modeGanchoTitle: 'La Garra del Abuelo',
         modeGanchoSub: 'Orizaba Tunnels · Relics & Family',
         pauseKicker: 'Paused',
         pauseTitle: 'Take a breath',
@@ -96,7 +96,7 @@
           pinata:   'LIVE PREVIEW · 04 ROMPE LA PIÑATA (ORIZABA)',
           exam:     'LIVE PREVIEW · 05 EXAMEN RELÁMPAGO (3 ♥)',
           obsidian: 'LIVE PREVIEW · 06 ESCUDO DE OBSIDIANA (METEORS)',
-          gancho:   'LIVE PREVIEW · 07 EL GANCHO DEL ABUELO (ORIZABA)'
+          gancho:   'LIVE PREVIEW · 07 LA GARRA DEL ABUELO (ORIZABA)'
         },
         trackNames: {
           horizon:  '♪ The Perfect Run',
@@ -140,7 +140,7 @@
           },
           gancho: {
             avoid: 'Watch out for crawling underground bugs (-4s & breaks combo!)',
-            collect: 'Hook Grandpa’s 6 relics + Toño’s Tamal (+10s) & Don Juanito’s Nieves!',
+            collect: 'Hook Grandpa’s 6 relics + Tamal Jarocho (+14s), Clocks (+10s) & Nieves (+6s)!',
             trick: 'One tap / Space / Click launches the golden hook · clear 6 relics to unlock La Parroquia!'
           }
         },
@@ -209,7 +209,7 @@
         modeExamSub: 'Ajolote Profe · Memoria · 3 ♥',
         modeObsidianTitle: 'Escudo de Obsidiana',
         modeObsidianSub: 'Dinos vs. Meteoritos · Parry y Vida',
-        modeGanchoTitle: 'El Gancho del Abuelo',
+        modeGanchoTitle: 'La Garra del Abuelo',
         modeGanchoSub: 'Túneles de Orizaba · Reliquias',
         pauseKicker: 'Pausa',
         pauseTitle: 'Respira tantito',
@@ -243,7 +243,7 @@
           pinata:   'VISTA PREVIA · 04 ROMPE LA PIÑATA (ORIZABA)',
           exam:     'VISTA PREVIA · 05 EXAMEN RELÁMPAGO (3 ♥)',
           obsidian: 'VISTA PREVIA · 06 ESCUDO DE OBSIDIANA (VOLCÁN)',
-          gancho:   'VISTA PREVIA · 07 EL GANCHO DEL ABUELO (ORIZABA)'
+          gancho:   'VISTA PREVIA · 07 LA GARRA DEL ABUELO (ORIZABA)'
         },
         trackNames: {
           horizon:  '♪ The Perfect Run',
@@ -287,7 +287,7 @@
           },
           gancho: {
             avoid: '¡Evita enganchar bichos subterráneos (-4s y cortan tu combo)!',
-            collect: 'Saca las 6 reliquias del abuelo + Tamal de Toño (+10s) y Nieves Don Juanito',
+            collect: 'Saca las 6 reliquias del abuelo + Tamal Jarocho (+14s), Relojes (+10s) y Nieves (+6s)',
             trick: 'Un toque / Espacio / Clic lanza el gancho · ¡junta las 6 para abrir La Parroquia!'
           }
         },
@@ -872,7 +872,8 @@
           grab: [
             { label: isEs ? 'Casco' : 'Helmet', draw: (c) => ART.drawAbueloRelic(c, 'viking', 44, 40, 0, 0.95) },
             { label: isEs ? 'Cofre ★' : 'Chest ★', draw: (c) => ART.drawAbueloRelic(c, 'chest', 44, 40, 0, 0.95) },
-            { label: isEs ? 'Tamal +10s' : 'Tamal +10s', draw: (c) => ART.drawAbueloRelic(c, 'tamal_boost', 44, 42, 0, 0.92) },
+            { label: isEs ? 'Jarocho +14s' : 'Jarocho +14s', draw: (c) => ART.drawAbueloRelic(c, 'tamal_boost', 44, 42, 0, 0.94) },
+            { label: isEs ? 'Reloj +10s' : 'Clock +10s', draw: (c) => ART.drawAbueloRelic(c, 'reloj_tiempo', 44, 42, 0, 0.94) },
             { label: isEs ? 'Limón ⏱' : 'Lime ⏱', draw: (c) => ART.drawAbueloRelic(c, 'nieve_limon', 44, 40, 0, 0.95) },
             { label: isEs ? 'Coco 🛡' : 'Coco 🛡', draw: (c) => ART.drawAbueloRelic(c, 'nieve_coco', 44, 40, 0, 0.95) },
             { label: isEs ? 'Gema ★' : 'Gem ★', draw: (c) => ART.drawAbueloRelic(c, 'gem', 44, 40, 0, 1.05) }
@@ -996,7 +997,7 @@
     const ex = { hp: 3, round: 1, seq: [], state: 'watch', showIdx: 0, showTimer: 0, inputIdx: 0, activeDir: null, marks: [], mood: 'teach', feedbackTxt: '', feedbackCol: '#ffd87a', feedbackTimer: 0, dinoHop: 0, perfectStreak: 0, roundHadMistake: false };
     // Mode 06: Escudo de Obsidiana (Dino vs. Meteors · Pico de Orizaba · 1B Life-Cost + Parry!)
     const ob = { hp: 100, maxHp: 100, shielding: false, shieldStart: 0, parryFlash: 0, parryCount: 0, blocks: 0, wave: 1, elapsed: 0, meteors: [], spawnCd: 1.1, intensity: 0.25, flash: 0, hurtFlash: 0, pendingQueue: [] };
-    // Mode 07: El Gancho del Abuelo (Orizaba Pendulum Relics · Family + Toño + Don Juanito + La Parroquia!)
+    // Mode 07: La Garra del Abuelo (Orizaba Pendulum Relics · Family + Toño + Don Juanito + La Parroquia!)
     const GANCHO_KEY_TYPES = ['viking', 'morrion', 'sword', 'rifle', 'cannon', 'chest'];
     const gn = {
       state: 'swing', angle: Math.PI * 0.5, swingDir: 1, len: 24, minLen: 24,
@@ -1176,7 +1177,7 @@
 
       // Mode 07 reset
       gn.state = 'swing'; gn.angle = Math.PI * 0.5; gn.swingDir = 1; gn.len = 24; gn.caught = null;
-      gn.timeLeft = diff === 'easy' ? 68 : (diff === 'hard' ? 52 : 60);
+      gn.timeLeft = diff === 'easy' ? 92 : (diff === 'hard' ? 74 : 84);
       gn.level = 1; gn.collectedKeys = new Set(); gn.totalRelics = 0;
       gn.cheerPulse = 0; gn.steamBoost = 0; gn.nievePulse = 0; gn.parroquiaGlow = 0;
       gn.turboReel = 0; gn.slowSwing = 0; gn.bugRepel = 0;
@@ -2717,7 +2718,7 @@
 
 
     /* ---------------------------------------------------------------------
-       MODE 07: EL GANCHO DEL ABUELO (Orizaba Tunnels · Gold Miner Pendulum!)
+       MODE 07: LA GARRA DEL ABUELO (Orizaba Tunnels · Gold Miner Pendulum!)
        --------------------------------------------------------------------- */
     function spawnGanchoBoard(lvl = 1) {
       const groundY = stageH * 0.465;
@@ -2758,14 +2759,17 @@
       ];
       relicSpecs.forEach(s => placeItem(s, s.zone));
 
-      placeItem({ kind: 'tamal_boost', r: 17, weight: 0.9, pts: 90 }, 'mid');
-      placeItem({ kind: 'nieve_limon', r: 16, weight: 0.9, pts: 80 }, 'mid');
-      placeItem({ kind: 'nieve_coco',  r: 16, weight: 0.9, pts: 80 }, 'shallow');
+      placeItem({ kind: 'tamal_boost', r: 17, weight: 0.85, pts: 110 }, 'mid');
+      placeItem({ kind: 'tamal_boost', r: 17, weight: 0.85, pts: 110 }, 'shallow');
+      placeItem({ kind: 'reloj_tiempo', r: 16, weight: 0.78, pts: 100 }, 'mid');
+      placeItem({ kind: 'reloj_tiempo', r: 16, weight: 0.78, pts: 100 }, 'deep');
+      placeItem({ kind: 'nieve_limon', r: 16, weight: 0.85, pts: 90 }, 'mid');
+      placeItem({ kind: 'nieve_coco',  r: 16, weight: 0.85, pts: 90 }, 'shallow');
 
       for (let i = 0; i < 3; i++) placeItem({ kind: 'gem',  r: 14, weight: 0.72, pts: 110 }, 'any');
       for (let i = 0; i < 3; i++) placeItem({ kind: 'bone', r: 15, weight: 0.85, pts: 65  }, 'shallow');
 
-      const bugCount = (diff === 'easy' ? 1 : (diff === 'hard' ? 3 : 2)) + Math.min(2, lvl - 1);
+      const bugCount = (diff === 'easy' ? 1 : (diff === 'hard' ? 3 : 2)) + Math.min(6, (lvl - 1) * 2);
       const bugSpd = (diff === 'easy' ? 34 : (diff === 'hard' ? 68 : 48)) + (lvl - 1) * 10;
       for (let b = 0; b < bugCount; b++) {
         placeItem({ kind: 'bug', r: 15, weight: 1.3, pts: 0, vx: (b % 2 === 0 ? 1 : -1) * bugSpd, patrol: 70 + Math.random() * 45 }, 'mid');
@@ -2824,7 +2828,7 @@
         }
       }
 
-      const baseSwing = (diff === 'easy' ? 1.48 : (diff === 'hard' ? 2.15 : 1.78)) + Math.min(0.65, (gn.level - 1) * 0.14);
+      const baseSwing = (diff === 'easy' ? 1.45 : (diff === 'hard' ? 2.02 : 1.72)) + Math.min(0.45, (gn.level - 1) * 0.09);
       const swingSpd = baseSwing * (gn.slowSwing > 0 ? 0.45 : 1.0) * (selectedDino === 'ptero' ? 0.88 : 1.0);
       const extSpd = (selectedDino === 'ptero' ? 560 : 475) * (gn.turboReel > 0 ? 1.24 : 1.0);
       const maxReach = Math.hypot(stageW * 0.52, stageH - winchY);
@@ -2888,7 +2892,7 @@
       }
 
       hudFever.classList.toggle('is-hidden', gn.turboReel <= 0);
-      if (gn.turboReel > 0) hudFever.textContent = lang === 'es' ? '🌽 TAMAL TURBO' : '🌽 TAMAL TURBO';
+      if (gn.turboReel > 0) hudFever.textContent = lang === 'es' ? '🌿 TAMAL JAROCHO' : '🌿 TAMAL JAROCHO';
       hudGravity.classList.toggle('is-hidden', gn.slowSwing <= 0);
       if (gn.slowSwing > 0) hudGravity.textContent = lang === 'es' ? '🍋 NIEVE LIMÓN' : '🍋 LIME SLOW';
       hudAxolotl.classList.toggle('is-hidden', gn.bugRepel <= 0);
@@ -2908,10 +2912,10 @@
           addToast(lang === 'es' ? '🛡️ ¡GLOSATOPS TE PROTEGIÓ!' : '🛡️ GLOSATOPS SHIELDED YOU!', ox, oy - 24, '#5eead4');
           ArcadeSound.sfx('shield');
         } else {
-          gn.timeLeft = Math.max(0, gn.timeLeft - 4);
+          gn.timeLeft = Math.max(0, gn.timeLeft - 3);
           combo = 1; streak = 0; screenShake = 9;
           addBurst(ox, oy, '#fb7185', 14);
-          addToast(lang === 'es' ? '🪲 ¡BICHO! -4s' : '🪲 TUNNEL BUG! -4s', ox, oy - 24, '#fb7185');
+          addToast(lang === 'es' ? '🪲 ¡BICHO! -3s' : '🪲 TUNNEL BUG! -3s', ox, oy - 24, '#fb7185');
           ArcadeSound.sfx('bonk');
         }
         return;
@@ -2922,32 +2926,42 @@
       const rexMult = selectedDino === 'rex' ? 1.25 : 1.0;
 
       if (it.kind === 'tamal_boost') {
-        gn.timeLeft = Math.min(99, gn.timeLeft + 10);
-        gn.turboReel = 8.0;
+        gn.timeLeft = Math.min(150, gn.timeLeft + 14);
+        gn.turboReel = 8.5;
         gn.steamBoost = 1.6;
         gn.cheerPulse = 0.9;
         const pts = Math.round(it.pts * lvlMult * diffMult);
         score += pts;
+        addBurst(ox, oy, '#84cc16', 16);
+        addToast(lang === 'es' ? '🌿 ¡TAMAL JAROCHO! +14s · TURBO' : '🌿 TAMAL JAROCHO! +14s · TURBO', ox, oy - 26, '#bef264');
+        ArcadeSound.sfx('item');
+      } else if (it.kind === 'reloj_tiempo') {
+        gn.timeLeft = Math.min(150, gn.timeLeft + 10);
+        gn.cheerPulse = 0.8;
+        const pts = Math.round(it.pts * lvlMult * diffMult);
+        score += pts;
         addBurst(ox, oy, '#fde047', 16);
-        addToast(lang === 'es' ? '🌽 ¡TAMAL DE TOÑO! +10s · TURBO' : '🌽 TOÑO’S TAMAL! +10s · TURBO', ox, oy - 26, '#fde047');
+        addToast(lang === 'es' ? '⏱ ¡RELOJ EXTRA! +10s' : '⏱ EXTRA CLOCK! +10s', ox, oy - 26, '#fde047');
         ArcadeSound.sfx('item');
       } else if (it.kind === 'nieve_limon') {
-        gn.slowSwing = 7.5;
+        gn.timeLeft = Math.min(150, gn.timeLeft + 6);
+        gn.slowSwing = 8.0;
         gn.nievePulse = 1.5;
         gn.cheerPulse = 0.8;
         const pts = Math.round(it.pts * lvlMult * diffMult);
         score += pts;
         addBurst(ox, oy, '#a3e635', 14);
-        addToast(lang === 'es' ? '🍋 ¡NIEVE DE LIMÓN! PÉNDULO LENTO' : '🍋 LIME NIEVE! SLOW PRECISION', ox, oy - 26, '#a3e635');
+        addToast(lang === 'es' ? '🍋 ¡NIEVE DE LIMÓN! +6s · LENTO' : '🍋 LIME NIEVE! +6s · SLOW', ox, oy - 26, '#a3e635');
         ArcadeSound.sfx('item');
       } else if (it.kind === 'nieve_coco') {
-        gn.bugRepel = 8.5;
+        gn.timeLeft = Math.min(150, gn.timeLeft + 6);
+        gn.bugRepel = 9.0;
         gn.nievePulse = 1.5;
         gn.cheerPulse = 0.8;
         const pts = Math.round(120 * lvlMult * diffMult);
         score += pts;
         addBurst(ox, oy, '#e0f2fe', 16);
-        addToast(lang === 'es' ? `🥥 ¡NIEVE DE COCO! SIN BICHOS +${pts}` : `🥥 COCO NIEVE! BUGS GONE +${pts}`, ox, oy - 26, '#e0f2fe');
+        addToast(lang === 'es' ? `🥥 ¡NIEVE DE COCO! +6s · SIN BICHOS` : `🥥 COCO NIEVE! +6s · BUGS GONE`, ox, oy - 26, '#e0f2fe');
         ArcadeSound.sfx('item');
       } else {
         const pts = Math.round(it.pts * combo * lvlMult * diffMult * rexMult);
@@ -2977,13 +2991,14 @@
       if (remainingKeys === 0) {
         const clearBonus = Math.round(300 * gn.level * diffMult);
         score += clearBonus;
-        gn.timeLeft = Math.min(99, gn.timeLeft + 18);
+        const bonusSec = Math.min(45, 32 + (gn.level - 1) * 4);
+        gn.timeLeft = Math.min(150, gn.timeLeft + bonusSec);
         gn.levelClearT = 1.65;
         gn.parroquiaGlow = 1.0;
         gn.cheerPulse = 1.0;
         ArcadeSound.sfx('overtake');
         addBurst(stageW * 0.90, stageH * 0.54, '#ffd87a', 26);
-        addToast(lang === 'es' ? `⛪ ¡SALIDA A LA PARROQUIA! +${clearBonus} · +18s` : `⛪ LA PARROQUIA EXIT! +${clearBonus} · +18s`, stageW * 0.5, stageH * 0.36, '#fef08a');
+        addToast(lang === 'es' ? `⛪ ¡SALIDA A LA PARROQUIA! +${clearBonus} · +${bonusSec}s` : `⛪ LA PARROQUIA EXIT! +${clearBonus} · +${bonusSec}s`, stageW * 0.5, stageH * 0.36, '#fef08a');
       }
     }
 
@@ -3061,6 +3076,18 @@
         });
         ctx.restore();
       }
+
+      // Discreet, loving memorial dedication floating softly at the bottom edge (never blocks play!)
+      ctx.save();
+      const memText = '✦ En memoria de mis abuelitas Elbita y Rosita, y de mi hermana, Sayrita ✦';
+      ctx.font = `italic ${stageW < 560 ? 9.2 : 11.2}px "Cormorant Garamond", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = 'rgba(255, 243, 214, 0.72)';
+      ctx.shadowColor = 'rgba(10, 6, 18, 0.92)';
+      ctx.shadowBlur = 6;
+      ctx.fillText(memText, stageW * 0.5, stageH - (phase === 'playing' && stageW >= 760 ? 34 : 7));
+      ctx.restore();
     }
 
     function drawCallout(text, x, y, strokeCol) {
