@@ -139,8 +139,8 @@
             trick: 'Shield right before impact for PERFECT PARRY (+HP & Combo)!'
           },
           gancho: {
-            avoid: 'Watch out for crawling underground bugs (-4s & breaks combo!)',
-            collect: 'Hook Grandpa’s 6 relics + Tamal Jarocho (+14s), Clocks (+10s) & Nieves (+6s)!',
+            avoid: 'Watch out for cockroaches (-22s to -30s!)',
+            collect: 'Hook Grandpa’s 6 relics + Tamal Jarocho (+10s), Clocks (+8s) & Nieves (+5s)!',
             trick: 'One tap / Space / Click launches the golden hook · clear 6 relics to unlock La Parroquia!'
           }
         },
@@ -286,8 +286,8 @@
             trick: 'Endurece al impacto = ¡PARRY PERFECTO! (+Vida y Combo)'
           },
           gancho: {
-            avoid: '¡Evita enganchar bichos subterráneos (-4s y cortan tu combo)!',
-            collect: 'Saca las 6 reliquias del abuelo + Tamal Jarocho (+14s), Relojes (+10s) y Nieves (+6s)',
+            avoid: '¡Evita las cucarachas (-22s a -30s)!',
+            collect: 'Saca las 6 reliquias del abuelo + Tamal Jarocho (+10s), Relojes (+8s) y Nieves (+5s)',
             trick: 'Un toque / Espacio / Clic lanza el gancho · ¡junta las 6 para abrir La Parroquia!'
           }
         },
@@ -872,14 +872,14 @@
           grab: [
             { label: isEs ? 'Casco' : 'Helmet', draw: (c) => ART.drawAbueloRelic(c, 'viking', 44, 40, 0, 0.95) },
             { label: isEs ? 'Cofre ★' : 'Chest ★', draw: (c) => ART.drawAbueloRelic(c, 'chest', 44, 40, 0, 0.95) },
-            { label: isEs ? 'Jarocho +14s' : 'Jarocho +14s', draw: (c) => ART.drawAbueloRelic(c, 'tamal_boost', 44, 42, 0, 0.94) },
-            { label: isEs ? 'Reloj +10s' : 'Clock +10s', draw: (c) => ART.drawAbueloRelic(c, 'reloj_tiempo', 44, 42, 0, 0.94) },
+            { label: isEs ? 'Jarocho +10s' : 'Jarocho +10s', draw: (c) => ART.drawAbueloRelic(c, 'tamal_boost', 44, 42, 0, 0.94) },
+            { label: isEs ? 'Reloj +8s' : 'Clock +8s', draw: (c) => ART.drawAbueloRelic(c, 'reloj_tiempo', 44, 42, 0, 0.94) },
             { label: isEs ? 'Limón ⏱' : 'Lime ⏱', draw: (c) => ART.drawAbueloRelic(c, 'nieve_limon', 44, 40, 0, 0.95) },
             { label: isEs ? 'Coco 🛡' : 'Coco 🛡', draw: (c) => ART.drawAbueloRelic(c, 'nieve_coco', 44, 40, 0, 0.95) },
             { label: isEs ? 'Gema ★' : 'Gem ★', draw: (c) => ART.drawAbueloRelic(c, 'gem', 44, 40, 0, 1.05) }
           ],
           avoid: [
-            { label: isEs ? 'Bicho -4s' : 'Bug -4s', draw: (c) => ART.drawAbueloRelic(c, 'bug', 44, 40, 0, 1.05) }
+            { label: isEs ? 'Cucaracha -25s' : 'Roach -25s', draw: (c) => ART.drawAbueloRelic(c, 'bug', 44, 40, 0, 1.05) }
           ]
         }
       };
@@ -998,7 +998,7 @@
     // Mode 06: Escudo de Obsidiana (Dino vs. Meteors · Pico de Orizaba · 1B Life-Cost + Parry!)
     const ob = { hp: 100, maxHp: 100, shielding: false, shieldStart: 0, parryFlash: 0, parryCount: 0, blocks: 0, wave: 1, elapsed: 0, meteors: [], spawnCd: 1.1, intensity: 0.25, flash: 0, hurtFlash: 0, pendingQueue: [] };
     // Mode 07: La Garra del Abuelo (Orizaba Pendulum Relics · Family + Toño + Don Juanito + La Parroquia!)
-    const GANCHO_KEY_TYPES = ['viking', 'morrion', 'sword', 'rifle', 'cannon', 'chest'];
+    const GANCHO_KEY_TYPES = ['viking', 'brujula', 'sword', 'rifle', 'cannon', 'chest'];
     const gn = {
       state: 'swing', angle: Math.PI * 0.5, swingDir: 1, len: 24, minLen: 24,
       caught: null, timeLeft: 60, level: 1, items: [], collectedKeys: new Set(),
@@ -1177,7 +1177,7 @@
 
       // Mode 07 reset
       gn.state = 'swing'; gn.angle = Math.PI * 0.5; gn.swingDir = 1; gn.len = 24; gn.caught = null;
-      gn.timeLeft = diff === 'easy' ? 92 : (diff === 'hard' ? 74 : 84);
+      gn.timeLeft = diff === 'easy' ? 78 : (diff === 'hard' ? 58 : 68);
       gn.level = 1; gn.collectedKeys = new Set(); gn.totalRelics = 0;
       gn.cheerPulse = 0; gn.steamBoost = 0; gn.nievePulse = 0; gn.parroquiaGlow = 0;
       gn.turboReel = 0; gn.slowSwing = 0; gn.bugRepel = 0;
@@ -2751,7 +2751,7 @@
 
       const relicSpecs = [
         { kind: 'viking',  r: 20, weight: 2.0, pts: 240, isKey: true, zone: 'deep' },
-        { kind: 'morrion', r: 19, weight: 1.8, pts: 220, isKey: true, zone: 'deep' },
+        { kind: 'brujula', r: 19, weight: 1.8, pts: 220, isKey: true, zone: 'deep' },
         { kind: 'sword',   r: 19, weight: 1.5, pts: 210, isKey: true, zone: 'mid'  },
         { kind: 'rifle',   r: 20, weight: 1.7, pts: 230, isKey: true, zone: 'mid'  },
         { kind: 'cannon',  r: 23, weight: 2.7, pts: 340, isKey: true, zone: 'deep' },
@@ -2912,10 +2912,11 @@
           addToast(lang === 'es' ? '🛡️ ¡GLOSATOPS TE PROTEGIÓ!' : '🛡️ GLOSATOPS SHIELDED YOU!', ox, oy - 24, '#5eead4');
           ArcadeSound.sfx('shield');
         } else {
-          gn.timeLeft = Math.max(0, gn.timeLeft - 3);
-          combo = 1; streak = 0; screenShake = 9;
-          addBurst(ox, oy, '#fb7185', 14);
-          addToast(lang === 'es' ? '🪲 ¡BICHO! -3s' : '🪲 TUNNEL BUG! -3s', ox, oy - 24, '#fb7185');
+          const pen = diff === 'easy' ? 22 : (diff === 'hard' ? 30 : 26);
+          gn.timeLeft = Math.max(0, gn.timeLeft - pen);
+          combo = 1; streak = 0; screenShake = 12;
+          addBurst(ox, oy, '#fb7185', 16);
+          addToast(lang === 'es' ? `🪳 ¡CUCARACHA! -${pen}s` : `🪳 ROACH! -${pen}s`, ox, oy - 24, '#fb7185');
           ArcadeSound.sfx('bonk');
         }
         return;
@@ -2926,42 +2927,42 @@
       const rexMult = selectedDino === 'rex' ? 1.25 : 1.0;
 
       if (it.kind === 'tamal_boost') {
-        gn.timeLeft = Math.min(150, gn.timeLeft + 14);
+        gn.timeLeft = Math.min(120, gn.timeLeft + 10);
         gn.turboReel = 8.5;
         gn.steamBoost = 1.6;
         gn.cheerPulse = 0.9;
         const pts = Math.round(it.pts * lvlMult * diffMult);
         score += pts;
         addBurst(ox, oy, '#84cc16', 16);
-        addToast(lang === 'es' ? '🌿 ¡TAMAL JAROCHO! +14s · TURBO' : '🌿 TAMAL JAROCHO! +14s · TURBO', ox, oy - 26, '#bef264');
+        addToast(lang === 'es' ? '🌿 ¡TAMAL JAROCHO! +10s · TURBO' : '🌿 TAMAL JAROCHO! +10s · TURBO', ox, oy - 26, '#bef264');
         ArcadeSound.sfx('item');
       } else if (it.kind === 'reloj_tiempo') {
-        gn.timeLeft = Math.min(150, gn.timeLeft + 10);
+        gn.timeLeft = Math.min(120, gn.timeLeft + 8);
         gn.cheerPulse = 0.8;
         const pts = Math.round(it.pts * lvlMult * diffMult);
         score += pts;
         addBurst(ox, oy, '#fde047', 16);
-        addToast(lang === 'es' ? '⏱ ¡RELOJ EXTRA! +10s' : '⏱ EXTRA CLOCK! +10s', ox, oy - 26, '#fde047');
+        addToast(lang === 'es' ? '⏱ ¡RELOJ EXTRA! +8s' : '⏱ EXTRA CLOCK! +8s', ox, oy - 26, '#fde047');
         ArcadeSound.sfx('item');
       } else if (it.kind === 'nieve_limon') {
-        gn.timeLeft = Math.min(150, gn.timeLeft + 6);
+        gn.timeLeft = Math.min(120, gn.timeLeft + 5);
         gn.slowSwing = 8.0;
         gn.nievePulse = 1.5;
         gn.cheerPulse = 0.8;
         const pts = Math.round(it.pts * lvlMult * diffMult);
         score += pts;
         addBurst(ox, oy, '#a3e635', 14);
-        addToast(lang === 'es' ? '🍋 ¡NIEVE DE LIMÓN! +6s · LENTO' : '🍋 LIME NIEVE! +6s · SLOW', ox, oy - 26, '#a3e635');
+        addToast(lang === 'es' ? '🍋 ¡NIEVE DE LIMÓN! +5s · LENTO' : '🍋 LIME NIEVE! +5s · SLOW', ox, oy - 26, '#a3e635');
         ArcadeSound.sfx('item');
       } else if (it.kind === 'nieve_coco') {
-        gn.timeLeft = Math.min(150, gn.timeLeft + 6);
+        gn.timeLeft = Math.min(120, gn.timeLeft + 5);
         gn.bugRepel = 9.0;
         gn.nievePulse = 1.5;
         gn.cheerPulse = 0.8;
         const pts = Math.round(120 * lvlMult * diffMult);
         score += pts;
         addBurst(ox, oy, '#e0f2fe', 16);
-        addToast(lang === 'es' ? `🥥 ¡NIEVE DE COCO! +6s · SIN BICHOS` : `🥥 COCO NIEVE! +6s · BUGS GONE`, ox, oy - 26, '#e0f2fe');
+        addToast(lang === 'es' ? '🥥 ¡NIEVE DE COCO! +5s · SIN BICHOS' : '🥥 COCO NIEVE! +5s · BUGS GONE', ox, oy - 26, '#e0f2fe');
         ArcadeSound.sfx('item');
       } else {
         const pts = Math.round(it.pts * combo * lvlMult * diffMult * rexMult);
@@ -2973,7 +2974,7 @@
           gn.collectedKeys.add(it.kind);
           const relicNames = {
             viking:  lang === 'es' ? 'CASCO VIKINGO' : 'VIKING HELM',
-            morrion: lang === 'es' ? 'MORRIÓN' : 'MORIÓN HELM',
+            brujula: lang === 'es' ? 'BRÚJULA' : 'COMPASS',
             sword:   lang === 'es' ? 'ESPADA ANTIGUA' : 'ANCIENT SWORD',
             rifle:   lang === 'es' ? 'RIFLE HISTÓRICO' : 'HISTORIC RIFLE',
             cannon:  lang === 'es' ? 'CAÑÓN DEL ABUELO' : 'GRANDPA’S CANNON',
@@ -2991,8 +2992,8 @@
       if (remainingKeys === 0) {
         const clearBonus = Math.round(300 * gn.level * diffMult);
         score += clearBonus;
-        const bonusSec = Math.min(45, 32 + (gn.level - 1) * 4);
-        gn.timeLeft = Math.min(150, gn.timeLeft + bonusSec);
+        const bonusSec = Math.min(32, 22 + (gn.level - 1) * 2);
+        gn.timeLeft = Math.min(120, gn.timeLeft + bonusSec);
         gn.levelClearT = 1.65;
         gn.parroquiaGlow = 1.0;
         gn.cheerPulse = 1.0;
@@ -3077,16 +3078,17 @@
         ctx.restore();
       }
 
-      // Discreet, loving memorial dedication floating softly at the bottom edge (never blocks play!)
+      // Loving memorial dedication tucked softly in the twilight SKY above the houses (never covered by controls!)
       ctx.save();
       const memText = '✦ En memoria de mis abuelitas Elbita y Rosita, y de mi hermana, Sayrita ✦';
-      ctx.font = `italic ${stageW < 560 ? 9.2 : 11.2}px "Cormorant Garamond", Georgia, serif`;
+      ctx.font = `italic ${stageW < 560 ? 9.5 : 12.2}px "Cormorant Garamond", Georgia, serif`;
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillStyle = 'rgba(255, 243, 214, 0.72)';
-      ctx.shadowColor = 'rgba(10, 6, 18, 0.92)';
-      ctx.shadowBlur = 6;
-      ctx.fillText(memText, stageW * 0.5, stageH - (phase === 'playing' && stageW >= 760 ? 34 : 7));
+      ctx.textBaseline = 'top';
+      const skyY = isIdle ? 76 : 44;
+      ctx.fillStyle = 'rgba(255, 245, 218, 0.86)';
+      ctx.shadowColor = 'rgba(8, 12, 30, 0.95)';
+      ctx.shadowBlur = 8;
+      ctx.fillText(memText, stageW * 0.5, skyY);
       ctx.restore();
     }
 

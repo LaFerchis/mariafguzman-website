@@ -39,8 +39,8 @@
     SPRITES[key] = { img, loaded: false };
     img.onload = () => { SPRITES[key].loaded = true; };
   }
-  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=73');
-  loadSprite('familia', 'assets/arcade/familia-orizaba.png?v=73');
+  loadSprite('tren', 'assets/arcade/tren-chipi-shipi.png?v=74');
+  loadSprite('familia', 'assets/arcade/familia-orizaba.png?v=74');
 
   // Reusable animated volcanic fumarola plume (for Pico de Orizaba & Popocatépetl!)
   function drawFumarola(c, x, y, time, opts = {}) {
@@ -4394,13 +4394,18 @@
       c.beginPath(); c.arc(0, 0, 14, Math.PI, 0); c.lineTo(14, 8); c.lineTo(-14, 8); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#d97706'; c.fillRect(-14, 2, 28, 4); c.fillRect(-2, -14, 4, 22);
       c.fillStyle = '#1e293b'; c.fillRect(-9, 6, 6, 4); c.fillRect(3, 6, 6, 4);
-    } else if (kind === 'morrion') {
-      c.fillStyle = '#64748b'; c.strokeStyle = '#e2e8f0'; c.lineWidth = 1.5;
-      c.beginPath(); c.arc(0, -2, 12, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
-      c.beginPath(); c.moveTo(-4, -14); c.quadraticCurveTo(0, -22, 4, -14); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#94a3b8';
-      c.beginPath(); c.moveTo(-20, 4); c.quadraticCurveTo(0, 12, 20, 4); c.quadraticCurveTo(0, 1, -20, 4); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#ebd08c'; c.beginPath(); c.arc(0, -4, 2.2, 0, Math.PI * 2); c.fill();
+    } else if (kind === 'brujula') {
+      // Antique brass compass (brújula) — simple, recognizable, iconic!
+      c.fillStyle = '#d97706'; c.strokeStyle = '#fef08a'; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(0, 0, 14.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#fef3c7'; c.strokeStyle = '#78350f'; c.lineWidth = 1.1;
+      c.beginPath(); c.arc(0, 0, 10.8, 0, Math.PI * 2); c.fill(); c.stroke();
+      // Compass rose needle
+      c.fillStyle = '#dc2626';
+      c.beginPath(); c.moveTo(0, -8.5); c.lineTo(3.2, 0); c.lineTo(-3.2, 0); c.closePath(); c.fill();
+      c.fillStyle = '#1e293b';
+      c.beginPath(); c.moveTo(0, 8.5); c.lineTo(3.2, 0); c.lineTo(-3.2, 0); c.closePath(); c.fill();
+      c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(0, 0, 2.1, 0, Math.PI * 2); c.fill();
     } else if (kind === 'sword') {
       c.rotate(-0.55);
       c.fillStyle = '#e2e8f0'; c.strokeStyle = '#94a3b8'; c.lineWidth = 1.2;
